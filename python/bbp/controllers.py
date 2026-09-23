@@ -1,0 +1,197 @@
+"""Discrete controllers and estimators (mirror of matlab/controllers/*.m and matlab/estimators/*.m).
+
+All controllers run at Ts = sensor.sample_time, use the DESIGN parameters passed at construction
+(which may differ from the truth plant), and share this interface:
+    reset();  cmd = step(t, y_meas, ref, ac_meas);  attribute xhat (logged estimate [x, y, vx, vy]).
+Sign convention: +alpha accelerates the ball towards +x (docs/model_derivation.md section 2).
+"""
+import numpy as np
+from scipy.linalg import solve_discrete_are
+
+from . import model as M
+
+
+def pid_gains(p):
+    """Analytic pole placement on k/s^2: s^3 + k Kd s^2 + k Kp s + k Ki = (s + p)(s^2 + 2 zeta wn s + wn^2)."""
+    c, k = p["pid"], p["k"]
+    wn, z = c["wn"], c["zeta"]
+    pp = c["p_factor"] * wn
+    return dict(Kp=(wn ** 2 + 2 * z * wn * pp) / k, Ki=pp * wn ** 2 / k, Kd=(2 * z * wn + pp) / k)
+
+
+def dlqr(Ad, Bd, Q, R):
+    P = solve_discrete_are(Ad, Bd, Q, R)
+    K = np.linalg.solve(R + Bd.T @ P @ Bd, Bd.T @ P @ Ad)
+    return K, P
+
+
+def lqr_design(p, integral=False):
+    """Bryson-rule discrete LQR (or LQI) on the ideal 4-state model discretised at Ts."""
+    Ts = p["sensor"]["sample_time"]
+    A, B, C, _, E = M.linear_model(p)
+    Ad, Bd, Ed = M.c2d(A, B, E, Ts)
+    c = p["lqr"]
+    Q = np.diag([1 / c["x_max"] ** 2] * 2 + [1 / c["v_max"] ** 2] * 2)
+    R = np.diag([1 / c["u_max"] ** 2] * 2)
+    if integral:
+        Aa = np.block([[Ad, np.zeros((4, 2))], [Ts * C, np.eye(2)]])
+        Ba = np.vstack([Bd, np.zeros((2, 2))])
+        Qa = np.block([[Q, np.zeros((4, 2))], [np.zeros((2, 4)), np.eye(2) / p["lqi"]["xi_max"] ** 2]])
+        K, P = dlqr(Aa, Ba, Qa, R)
+        return dict(K=K, P=P, Ad=Aa, Bd=Ba, Q=Qa, R=R, eig=np.linalg.eigvals(Aa - Ba @ K))
+    K, P = dlqr(Ad, Bd, Q, R)
+    return dict(K=K, P=P, Ad=Ad, Bd=Bd, Q=Q, R=R, eig=np.linalg.eigvals(Ad - Bd @ K))
+
+
+def kalman_design(p):
+    """Steady-state current-estimator Kalman gain for the ideal 4-state model.
+
+    Q_proc = sigma_a^2 G G^T with G the ZOH map of a white acceleration; R_meas = sigma_y^2 I.
+    Returns the a-priori covariance P (from the filtering DARE) and the gain Mk = P C^T (C P C^T + R)^-1.
+    """
+    Ts = p["sensor"]["sample_time"]
+    A, B, C, _, E = M.linear_model(p)
+    Ad, Bd, Ed = M.c2d(A, B, E, Ts)
+    G = np.vstack([Ts ** 2 / 2 * np.eye(2), Ts * np.eye(2)])
+    Qp = p["kalman"]["accel_noise_std"] ** 2 * G @ G.T
+    Rm = p["sensor"]["position_noise_std"] ** 2 * np.eye(2)
+    P = solve_discrete_are(Ad.T, C.T, Qp, Rm)
+    Mk = P @ C.T @ np.linalg.inv(C @ P @ C.T + Rm)
+    return dict(Mk=Mk, P=P, Q_proc=Qp, R_meas=Rm, Ad=Ad, Bd=Bd, Ed=Ed, C=C,
+                eig=np.linalg.eigvals(Ad - Ad @ Mk @ C))
+
+
+class DiffVelocity:
+    """Velocity from a first-order-filtered backward difference of the measured position."""
+    name = "diff"
+
+    def __init__(self, p):
+        self.Ts = p["sensor"]["sample_time"]
+        tf = p["pid"]["deriv_filter_tau"]
+        self.a = tf / (tf + self.Ts)
+        self.reset()
+
+    def reset(self):
+        self.y_prev, self.v = None, np.zeros(2)
+
+    def update(self, y, u_prev, ac_prev):
+        if self.y_prev is None:
+            self.v = np.zeros(2)
+        else:
+            self.v = self.a * self.v + (1 - self.a) * (y - self.y_prev) / self.Ts
+        self.y_prev = np.array(y, float)
+        return np.concatenate([y, self.v])
+
+
+class KalmanEstimator:
+    """Steady-state Kalman filter (predict with the applied command and measured ac, then correct)."""
+    name = "kf"
+
+    def __init__(self, p):
+        d = kalman_design(p)
+        self.Ad, self.Bd, self.Ed, self.C, self.Mk = d["Ad"], d["Bd"], d["Ed"], d["C"], d["Mk"]
+        self.reset()
+
+    def reset(self):
+        self.x = None
+
+    def update(self, y, u_prev, ac_prev):
+        if self.x is None:
+            self.x = np.concatenate([y, np.zeros(2)])
+        else:
+            xm = self.Ad @ self.x + self.Bd @ u_prev + self.Ed[:, 0] * ac_prev
+            self.x = xm + self.Mk @ (y - self.C @ xm)
+        return self.x.copy()
+
+
+def _split_ref(ref, p):
+    """ref = [r(2)] or [r, r_dot, r_ddot] (6). Returns (r, r_dot, u_ref = r_ddot / k)."""
+    ref = np.asarray(ref, float)
+    if ref.size == 2:
+        return ref, np.zeros(2), np.zeros(2)
+    return ref[:2], ref[2:4], ref[4:6] / p["k"]
+
+
+def _ff(p, ff, ac):
+    return np.array([np.arctan(ac / p["gravity"]), 0.0]) if ff else np.zeros(2)
+
+
+def _integrate_mask(u_unsat, lim, e):
+    """Conditional integration: freeze an axis whose command is saturated and whose error would deepen it."""
+    return ~(((u_unsat > lim) & (e < 0)) | ((u_unsat < -lim) & (e > 0)))
+
+
+class PID:
+    """Per-axis PID: u = -(Kp e + Ki int(e) + Kd (v_f - r_dot)) + r_ddot/k + u_ff, e = y - r; derivative on filtered measurement."""
+    design_model = "ideal 4-state (per-axis k/s^2), analytic pole placement"
+
+    def __init__(self, p, ff=False):
+        self.p, self.ff = p, ff
+        self.g = pid_gains(p)
+        self.lim, self.Ts = p["plate"]["tilt_limit"], p["sensor"]["sample_time"]
+        self.vel = DiffVelocity(p)
+        self.name = "PID+FF" if ff else "PID"
+        self.reset()
+
+    def reset(self):
+        self.vel.reset()
+        self.I = np.zeros(2)
+        self.xhat = np.full(4, np.nan)
+
+    def step(self, t, y, ref, ac):
+        y = np.asarray(y, float)
+        r, rd, u_ref = _split_ref(ref, self.p)
+        self.xhat = self.vel.update(y, None, None)
+        e = y - r
+        g = self.g
+        u_unsat = -(g["Kp"] * e + g["Ki"] * self.I + g["Kd"] * (self.xhat[2:] - rd)) + u_ref + _ff(self.p, self.ff, ac)
+        u = np.clip(u_unsat, -self.lim, self.lim)
+        self.I = self.I + self.Ts * e * _integrate_mask(u_unsat, self.lim, e)
+        return u
+
+
+class LQR:
+    """u = -K (xhat - [r; r_dot]) [- Ki xi] + r_ddot/k + u_ff with a selectable velocity/state estimator."""
+
+    def __init__(self, p, estimator="diff", integral=False, ff=False):
+        self.p, self.ff, self.integral = p, ff, integral
+        self.d = lqr_design(p, integral)
+        self.K = self.d["K"]
+        self.lim, self.Ts = p["plate"]["tilt_limit"], p["sensor"]["sample_time"]
+        self.est = DiffVelocity(p) if estimator == "diff" else KalmanEstimator(p)
+        self.name = ("LQI" if integral else "LQR") + f"[{self.est.name}]" + ("+FF" if ff else "")
+        self.design_model = "ideal 4-state, ZOH-discretised, Bryson-weighted DARE" + (" + position integrators" if integral else "")
+        self.reset()
+
+    def reset(self):
+        self.est.reset()
+        self.xi = np.zeros(2)
+        self.u_prev, self.ac_prev = np.zeros(2), 0.0
+        self.xhat = np.full(4, np.nan)
+
+    def step(self, t, y, ref, ac):
+        y = np.asarray(y, float)
+        r, rd, u_ref = _split_ref(ref, self.p)
+        self.xhat = self.est.update(y, self.u_prev, self.ac_prev)
+        err = self.xhat - np.concatenate([r, rd])
+        if self.integral:
+            u_unsat = -(self.K[:, :4] @ err + self.K[:, 4:] @ self.xi)
+        else:
+            u_unsat = -(self.K @ err)
+        u_unsat = u_unsat + u_ref + _ff(self.p, self.ff, ac)
+        u = np.clip(u_unsat, -self.lim, self.lim)
+        if self.integral:
+            e = y - r
+            self.xi = self.xi + self.Ts * e * _integrate_mask(u_unsat, self.lim, e)
+        self.u_prev, self.ac_prev = u, ac
+        return u
+
+
+def make_controller(cid, p):
+    """Factory from ids like 'PID', 'PID+FF', 'LQR-diff', 'LQR-kf+FF', 'LQI-kf'."""
+    ff = cid.endswith("+FF")
+    base = cid[:-3] if ff else cid
+    if base == "PID":
+        return PID(p, ff=ff)
+    kind, est = base.split("-")
+    return LQR(p, estimator=est, integral=(kind == "LQI"), ff=ff)

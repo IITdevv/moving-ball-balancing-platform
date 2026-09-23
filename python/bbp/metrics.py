@@ -1,0 +1,50 @@
+"""Engineering metrics (guide section 11), computed from logged truth states and controller logs."""
+import numpy as np
+
+
+def compute(log, ctrl, info, p, kind, t_eval_start=0.0, t_step=None):
+    t = log["t"].to_numpy()
+    ex, ey = (log["x"] - log["x_ref"]).to_numpy(), (log["y"] - log["y_ref"]).to_numpy()
+    er = np.hypot(ex, ey)
+    t0 = t_step if kind == "step" else t_eval_start
+    w = t >= t0 - 1e-12
+    m = dict(failed=info["failed"], fail_reason=info["fail_reason"], validity_ok=info["validity_ok"],
+             eps_rot_rms=info["eps_rot_rms"], eps_rot_max=info["eps_rot_max"])
+    m["rmse_mm"] = 1e3 * np.sqrt(np.mean(er[w] ** 2))
+    m["rmse_x_mm"] = 1e3 * np.sqrt(np.mean(ex[w] ** 2))
+    m["rmse_y_mm"] = 1e3 * np.sqrt(np.mean(ey[w] ** 2))
+    m["peak_err_mm"] = 1e3 * np.max(er[w])
+    if kind in ("reg", "step"):
+        i0 = np.argmax(w)
+        e0v = np.array([ex[i0], ey[i0]])
+        e0 = np.hypot(*e0v)
+        band = max(0.002, 0.02 * e0)
+        outside = np.where(w & (er > band))[0]
+        final_in = er[-1] <= band
+        m["settle_s"] = (t[outside[-1]] - t0 if len(outside) else 0.0) if final_in and not info["failed"] else np.nan
+        s = (ex[w] * e0v[0] + ey[w] * e0v[1]) / e0
+        m["overshoot_pct"] = 100 * max(0.0, -s.min()) / e0
+    else:
+        m["settle_s"], m["overshoot_pct"] = np.nan, np.nan
+    tc = ctrl["t"].to_numpy()
+    wc = tc >= t0 - 1e-12
+    u = ctrl[["alpha_cmd", "beta_cmd"]].to_numpy()[wc]
+    Ts = p["sensor"]["sample_time"]
+    m["tilt_rms_deg"] = np.rad2deg(np.sqrt(np.mean(np.sum(u ** 2, axis=1))))
+    m["tilt_isq"] = float(np.sum(u ** 2) * Ts)
+    m["sat_time_s"] = Ts * int(np.sum(np.any(np.abs(u) >= p["plate"]["tilt_limit"] - 1e-9, axis=1)))
+    last = t >= t[-1] - 0.5
+    m["terminal_mm"] = 1e3 * np.mean(er[last])
+    # estimation error at controller samples (truth sampled on the same instants)
+    nsub = int(round(Ts / p["simulation"]["dt_integrator"]))
+    xh = ctrl[["x_hat", "y_hat", "vx_hat", "vy_hat"]].to_numpy()
+    idx = np.arange(len(tc)) * nsub
+    ok = idx < len(log)
+    tru = log[["x", "y", "vx", "vy"]].to_numpy()[idx[ok]]
+    if np.isfinite(xh).all():
+        d = xh[ok] - tru
+        m["est_pos_rmse_mm"] = 1e3 * np.sqrt(np.mean(np.sum(d[:, :2] ** 2, axis=1)))
+        m["est_vel_rmse_mms"] = 1e3 * np.sqrt(np.mean(np.sum(d[:, 2:] ** 2, axis=1)))
+    else:
+        m["est_pos_rmse_mm"] = m["est_vel_rmse_mms"] = np.nan
+    return m

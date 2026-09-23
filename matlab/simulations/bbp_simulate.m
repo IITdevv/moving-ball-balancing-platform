@@ -23,6 +23,7 @@ if servo, f = @bbp_f_servo; else, f = @bbp_f_ideal; end
 th = (0:2*N*nsub)' * (dt/2);
 [Xc_h, Vc_h, ac_h] = bbp_profile_eval(prof, th);
 refs = ref_fun((0:N-1)' * Ts);
+if size(refs, 2) == 2, refs = [refs, zeros(N, 4)]; end   % [r, r_dot, r_ddot]
 noise = getopt(opts, 'noise', zeros(N, 2));
 noise = noise(1:N, :);
 
@@ -78,8 +79,8 @@ else
 end
 log.alpha_cmd = U(1:n,1); log.beta_cmd = U(1:n,2);
 log.Xc = Xc_h(1:2:2*n); log.Vc = Vc_h(1:2:2*n); log.ac = ac_h(1:2:2*n);
-rk = min(floor(t/Ts + 1e-9), kdone-1) + 1;
-log.x_ref = refs(rk, 1); log.y_ref = refs(rk, 2);
+ref_log = ref_fun(t);      % reference at every logged instant (not ZOH-held)
+log.x_ref = ref_log(:, 1); log.y_ref = ref_log(:, 2);
 kk = 1:kdone;
 ctrl = table(C_t(kk), C_y(kk,1), C_y(kk,2), C_u(kk,1), C_u(kk,2), refs(kk,1), refs(kk,2), C_ac(kk), ...
     C_xh(kk,1), C_xh(kk,2), C_xh(kk,3), C_xh(kk,4), 'VariableNames', ...

@@ -19,6 +19,8 @@ def main():
     d = REPO / "results" / a.gate
     lines, ok_all = [], True
     for fp in sorted(d.glob(f"*{a.suffix}_python.csv")):
+        if fp.name.startswith(("metrics", "summary")):
+            continue
         fm = fp.with_name(fp.name.replace("_python.csv", "_matlab.csv"))
         if not fm.exists():
             lines.append(f"MISSING  {fm.name}")

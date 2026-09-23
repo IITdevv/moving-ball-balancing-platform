@@ -1,0 +1,48 @@
+classdef LQRController < handle
+    %LQRCONTROLLER u = -K (xhat - [r; r_dot]) [- Ki xi] + r_ddot/k + u_ff with a selectable estimator.
+    properties
+        name; design_model
+        p; ff; integral; d; K; lim; Ts; est
+        xi = zeros(2, 1)
+        u_prev = zeros(2, 1)
+        ac_prev = 0
+        xhat = nan(4, 1)
+    end
+    methods
+        function obj = LQRController(p, estimator, integral, ff)
+            if nargin < 2, estimator = 'diff'; end
+            if nargin < 3, integral = false; end
+            if nargin < 4, ff = false; end
+            obj.p = p; obj.ff = ff; obj.integral = integral;
+            obj.d = bbp_lqr_design(p, integral); obj.K = obj.d.K;
+            obj.lim = p.plate.tilt_limit; obj.Ts = p.sensor.sample_time;
+            if strcmp(estimator, 'diff'), obj.est = DiffVelocity(p); else, obj.est = KalmanEstimator(p); end
+            if integral, b = 'LQI'; else, b = 'LQR'; end
+            obj.name = sprintf('%s[%s]', b, obj.est.name);
+            if ff, obj.name = [obj.name '+FF']; end
+            obj.design_model = 'ideal 4-state, ZOH-discretised, Bryson-weighted DARE';
+            if integral, obj.design_model = [obj.design_model ' + position integrators']; end
+        end
+        function reset(obj)
+            obj.est.reset(); obj.xi = zeros(2, 1); obj.u_prev = zeros(2, 1); obj.ac_prev = 0; obj.xhat = nan(4, 1);
+        end
+        function u = step(obj, ~, y, ref, ac)
+            y = y(:);
+            [r, rd, u_ref] = bbp_split_ref(ref, obj.p);
+            obj.xhat = obj.est.update(y, obj.u_prev, obj.ac_prev);
+            err = obj.xhat - [r; rd];
+            if obj.integral
+                u_unsat = -(obj.K(:, 1:4)*err + obj.K(:, 5:6)*obj.xi);
+            else
+                u_unsat = -(obj.K*err);
+            end
+            u_unsat = u_unsat + u_ref + bbp_ff(obj.p, obj.ff, ac);
+            u = min(max(u_unsat, -obj.lim), obj.lim);
+            if obj.integral
+                e = y - r;
+                obj.xi = obj.xi + obj.Ts*e.*bbp_integrate_mask(u_unsat, obj.lim, e);
+            end
+            obj.u_prev = u; obj.ac_prev = ac;
+        end
+    end
+end

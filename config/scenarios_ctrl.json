@@ -1,0 +1,19 @@
+{
+  "_note": "Controller trials shared by MATLAB and Python (guide section 9). Truth plant = servo variant with nominal parameters unless a gate says otherwise. Positions in metres.",
+  "noise_file": "config/noise_std_normal.csv",
+  "cases": [
+    {"id": "S1a", "kind": "reg",   "T": 6.0,  "z0": [0.04, 0.03],  "profile": "stationary"},
+    {"id": "S1b", "kind": "reg",   "T": 6.0,  "z0": [-0.04, 0.03], "profile": "stationary"},
+    {"id": "S1c", "kind": "reg",   "T": 6.0,  "z0": [0.06, 0.0],   "profile": "stationary"},
+    {"id": "S1d", "kind": "reg",   "T": 6.0,  "z0": [-0.03, -0.05],"profile": "stationary"},
+    {"id": "S2step", "kind": "step", "T": 6.0, "z0": [0.0, 0.0], "profile": "stationary",
+     "ref": {"type": "step", "xr": 0.03, "yr": -0.02, "t_step": 1.0}},
+    {"id": "S2circ", "kind": "track", "T": 10.0, "z0": [0.0, 0.0], "profile": "stationary",
+     "ref": {"type": "circle", "radius": 0.04, "period": 4.0, "t_start": 1.0, "t_ramp": 1.0}, "t_eval_start": 2.0}
+  ],
+  "gates": {
+    "g3": {"controllers": ["PID"], "noise": false, "cases": ["S1a", "S1b", "S1c", "S1d", "S2step", "S2circ"]},
+    "g4": {"controllers": ["PID", "LQR-diff", "LQI-diff"], "noise": false, "cases": ["S1a", "S1b", "S1c", "S1d", "S2step", "S2circ"]},
+    "g5": {"controllers": ["PID", "LQR-diff", "LQR-kf", "LQI-kf"], "noise": true, "cases": ["S1a", "S1b", "S1c", "S1d", "S2step", "S2circ"]}
+  }
+}

@@ -44,7 +44,9 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
     th = np.arange(2 * N * nsub + 1) * (dt / 2)
     Xc_h, Vc_h, ac_h = profile.evaluate(th)
     tk_all = np.arange(N) * Ts
-    refs = ref_fun(tk_all)
+    refs = np.asarray(ref_fun(tk_all), float)
+    if refs.shape[1] == 2:
+        refs = np.hstack([refs, np.zeros((N, 4))])   # [r, r_dot, r_ddot]
     noise = np.zeros((N, 2)) if noise is None else np.asarray(noise)[:N]
 
     nlog = N * nsub + 1
@@ -96,9 +98,9 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
         log["alpha"], log["beta"] = U[:n, 0], U[:n, 1]
     log["alpha_cmd"], log["beta_cmd"] = U[:n, 0], U[:n, 1]
     log["Xc"], log["Vc"], log["ac"] = Xc_h[: 2 * n : 2], Vc_h[: 2 * n : 2], ac_h[: 2 * n : 2]
-    rk = np.minimum((t / Ts + 1e-9).astype(int), len(ctrl_ref) - 1)
-    ctrl_ref = np.array(ctrl_ref)
-    log["x_ref"], log["y_ref"] = ctrl_ref[rk, 0], ctrl_ref[rk, 1]
+    ctrl_ref = np.array(ctrl_ref)[:, :2]
+    ref_log = np.asarray(ref_fun(t), float)[:, :2]      # reference at every logged instant (not ZOH-held)
+    log["x_ref"], log["y_ref"] = ref_log[:, 0], ref_log[:, 1]
     ctrl = pd.DataFrame({"t": ctrl_t, "y_x": np.array(ctrl_y)[:, 0], "y_y": np.array(ctrl_y)[:, 1],
                          "alpha_cmd": np.array(ctrl_u)[:, 0], "beta_cmd": np.array(ctrl_u)[:, 1],
                          "x_ref": ctrl_ref[:, 0], "y_ref": ctrl_ref[:, 1], "ac_meas": ctrl_ac})

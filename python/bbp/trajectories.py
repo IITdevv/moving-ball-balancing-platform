@@ -98,3 +98,15 @@ def ref_circle(t, radius=0.04, period=4.0, t_start=1.0, t_ramp=1.0):
 
 def ref_zero(t):
     return np.zeros((np.atleast_1d(t).size, 2))
+
+
+def with_derivatives(fun, smooth, h=1e-4):
+    """Return t -> [r, r_dot, r_ddot] (N x 6) by central differences; zero derivatives if not smooth (steps)."""
+    def g(t):
+        t = np.atleast_1d(np.asarray(t, float))
+        r = fun(t)
+        if not smooth:
+            return np.hstack([r, np.zeros_like(r), np.zeros_like(r)])
+        rp, rm = fun(t + h), fun(t - h)
+        return np.hstack([r, (rp - rm) / (2 * h), (rp - 2 * r + rm) / (h * h)])
+    return g

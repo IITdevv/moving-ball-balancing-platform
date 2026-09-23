@@ -1,0 +1,6 @@
+PASS  S1a__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column vy = 5.13e-16
+PASS  S1b__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column vy = 5.13e-16
+PASS  S1c__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column vx = 5.27e-16
+PASS  S1d__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 6.11e-16
+PASS  S2circ__PID                      rows 10001/10001  max|dpos| = 1.17e-11 m  worst column eps_rot = 5.84e-09
+PASS  S2step__PID                      rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 4.44e-15
