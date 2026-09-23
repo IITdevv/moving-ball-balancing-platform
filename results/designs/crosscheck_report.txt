@@ -1,0 +1,13 @@
+relative (scaled by max(1,|value|))
+PASS  kf_Mk                        max|py-ml| = 3.042e-14  (tol 1.0e-09)
+PASS  kf_P                         max|py-ml| = 3.090e-18  (tol 1.0e-09)
+PASS  kf_eig_abs                   max|py-ml| = 1.699e-14  (tol 1.0e-09)
+PASS  lqi_K                        max|py-ml| = 1.049e-13  (tol 1.0e-09)
+PASS  lqi_eig_abs                  max|py-ml| = 2.998e-15  (tol 1.0e-09)
+PASS  lqr_K                        max|py-ml| = 1.554e-14  (tol 1.0e-09)
+PASS  lqr_P                        max|py-ml| = 6.772e-15  (tol 1.0e-09)
+PASS  lqr_eig_abs                  max|py-ml| = 8.882e-16  (tol 1.0e-09)
+PASS  pid_Kd                       max|py-ml| = 0.000e+00  (tol 1.0e-09)
+PASS  pid_Ki                       max|py-ml| = 0.000e+00  (tol 1.0e-09)
+PASS  pid_Kp                       max|py-ml| = 0.000e+00  (tol 1.0e-09)
+11/11 quantities agree

@@ -43,7 +43,10 @@ def compare_figure(case, runs, p, path):
         ax[1, 1].axhline(s * lim, color="k", ls=":", lw=0.8)
     ax[0, 0].set(ylabel="ball position [mm]", xlabel="t [s]")
     ax[1, 0].set(ylabel="radial error [mm]", xlabel="t [s]", yscale="log", ylim=(1e-2, None))
-    ax[0, 1].set(xlabel="x [mm]", ylabel="y [mm]", aspect="equal", title="tray-plane path")
+    Lmm = 1e3 * p["plate"]["half_width"]
+    ax[0, 1].add_patch(plt.Rectangle((-1e3 * p["rim"],) * 2, 2e3 * p["rim"], 2e3 * p["rim"], fc="none", ec="k", ls=":", lw=0.8))
+    ax[0, 1].set(xlabel="x [mm]", ylabel="y [mm]", xlim=(-Lmm, Lmm), ylim=(-Lmm, Lmm), aspect="equal",
+                 title="tray-plane path (dotted = rim limit)")
     ax[1, 1].set(ylabel="commanded tilt [deg]", xlabel="t [s]")
     for a in ax.flat:
         a.grid(alpha=0.3)
