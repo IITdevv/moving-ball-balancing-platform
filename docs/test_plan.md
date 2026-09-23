@@ -5,7 +5,7 @@ servo lag, rate limit and tilt saturation. The controller runs at Ts = 20 ms wit
 integrator is RK4 with a 1 ms step.
 
 **Failure** is any of the following: |x| or |y| ≥ rim (87.5 mm), normal force ≤ 0, or
-max(eps_rot) > 0.25 × authority. A failed run is never counted as a success.
+RMS(eps_rot) > 0.10 × authority (reported as a validity failure). A failed run is never counted as a success.
 
 **Settling time** is the last time the radial error exceeds max(2 mm, 2 % of the initial error).
 

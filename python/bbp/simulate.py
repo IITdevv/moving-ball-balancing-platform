@@ -1,0 +1,138 @@
+"""Sampled-data simulation engine (identical algorithm in matlab/simulations/bbp_simulate.m).
+
+Plant: quasi-static nonlinear model ('ideal' 4-state or 'servo' 6-state), integrated with fixed-step
+RK4 at simulation.dt_integrator. The controller runs every sensor.sample_time and its command is held
+(ZOH) between samples. Carriage acceleration comes from a CarriageProfile evaluated on the RK4 half-step grid.
+"""
+import numpy as np
+import pandas as pd
+
+from . import model as M
+from .trajectories import ref_zero
+
+
+class OpenLoop:
+    """Open-loop command: cmd = fun(t, ac_meas)."""
+    name = "open_loop"
+    design_model = "none"
+
+    def __init__(self, fun):
+        self.fun = fun
+
+    def reset(self):
+        pass
+
+    def step(self, t, y, ref, ac_meas):
+        return np.asarray(self.fun(t, ac_meas), float)
+
+
+def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, noise=None,
+             ac_gain=1.0, latency=None, stop_on_failure=True):
+    """Run one trial. p = TRUTH plant parameters (may differ from the controller's design parameters)."""
+    Ts, dt = p["sensor"]["sample_time"], p["simulation"]["dt_integrator"]
+    nsub = int(round(Ts / dt))
+    assert abs(nsub * dt - Ts) < 1e-12, "sample time must be an integer multiple of dt"
+    N = int(round(T / Ts))
+    L = p["sensor"]["latency_samples"] if latency is None else latency
+    lim = p["plate"]["tilt_limit"]
+    nz = 6 if variant == "servo" else 4
+    z = np.zeros(nz)
+    z[: len(z0)] = z0
+    f = M.f_servo if variant == "servo" else M.f_ideal
+
+    # carriage on the half-step grid: index 2*i -> t = i*dt
+    th = np.arange(2 * N * nsub + 1) * (dt / 2)
+    Xc_h, Vc_h, ac_h = profile.evaluate(th)
+    tk_all = np.arange(N) * Ts
+    refs = ref_fun(tk_all)
+    noise = np.zeros((N, 2)) if noise is None else np.asarray(noise)[:N]
+
+    nlog = N * nsub + 1
+    Z = np.full((nlog, nz), np.nan)
+    U = np.full((nlog, 2), np.nan)
+    Z[0] = z
+    ctrl_t, ctrl_y, ctrl_u, ctrl_ref, ctrl_ac, ctrl_xhat = [], [], [], [], [], []
+    y_buf = []
+    controller.reset()
+    fail_t, fail_reason = np.nan, ""
+    i = 0
+    for k in range(N):
+        tk = k * Ts
+        y_buf.append(z[:2] + noise[k])
+        y_meas = y_buf[max(k - L, 0)]
+        ac_meas = ac_gain * ac_h[2 * i]
+        cmd = np.clip(controller.step(tk, y_meas, refs[k], ac_meas), -lim, lim)
+        ctrl_t.append(tk); ctrl_y.append(y_meas); ctrl_u.append(cmd); ctrl_ref.append(refs[k]); ctrl_ac.append(ac_meas)
+        ctrl_xhat.append(getattr(controller, "xhat", np.full(4, np.nan))[:4].copy())
+        u_apply = cmd
+        for _ in range(nsub):
+            a0, a1, a2 = ac_h[2 * i], ac_h[2 * i + 1], ac_h[2 * i + 2]
+            k1 = f(z, u_apply, a0, p)
+            k2 = f(z + dt / 2 * k1, u_apply, a1, p)
+            k3 = f(z + dt / 2 * k2, u_apply, a1, p)
+            k4 = f(z + dt * k3, u_apply, a2, p)
+            z = z + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+            U[i] = cmd
+            i += 1
+            Z[i] = z
+            if not np.isfinite(fail_t):
+                if max(abs(z[0]), abs(z[1])) >= p["rim"]:
+                    fail_t, fail_reason = i * dt, "rim"
+                else:
+                    tilt = z[4:6] if variant == "servo" else u_apply
+                    if M.normal_accel(tilt[0], tilt[1], a2, p) <= 0:
+                        fail_t, fail_reason = i * dt, "contact"
+            if stop_on_failure and np.isfinite(fail_t):
+                break
+        if stop_on_failure and np.isfinite(fail_t):
+            break
+    n = i + 1
+    U[n - 1] = U[n - 2] if n > 1 else 0.0
+    t = np.arange(n) * dt
+    log = pd.DataFrame({"t": t, "x": Z[:n, 0], "y": Z[:n, 1], "vx": Z[:n, 2], "vy": Z[:n, 3]})
+    if variant == "servo":
+        log["alpha"], log["beta"] = Z[:n, 4], Z[:n, 5]
+    else:
+        log["alpha"], log["beta"] = U[:n, 0], U[:n, 1]
+    log["alpha_cmd"], log["beta_cmd"] = U[:n, 0], U[:n, 1]
+    log["Xc"], log["Vc"], log["ac"] = Xc_h[: 2 * n : 2], Vc_h[: 2 * n : 2], ac_h[: 2 * n : 2]
+    rk = np.minimum((t / Ts + 1e-9).astype(int), len(ctrl_ref) - 1)
+    ctrl_ref = np.array(ctrl_ref)
+    log["x_ref"], log["y_ref"] = ctrl_ref[rk, 0], ctrl_ref[rk, 1]
+    ctrl = pd.DataFrame({"t": ctrl_t, "y_x": np.array(ctrl_y)[:, 0], "y_y": np.array(ctrl_y)[:, 1],
+                         "alpha_cmd": np.array(ctrl_u)[:, 0], "beta_cmd": np.array(ctrl_u)[:, 1],
+                         "x_ref": ctrl_ref[:, 0], "y_ref": ctrl_ref[:, 1], "ac_meas": ctrl_ac})
+    xh = np.array(ctrl_xhat)
+    for j, name in enumerate(["x_hat", "y_hat", "vx_hat", "vy_hat"]):
+        ctrl[name] = xh[:, j]
+    eps = rot_validity_from_log(log, p) if variant == "servo" else np.full(n, np.nan)
+    log["eps_rot"] = eps
+    info = dict(variant=variant, controller=controller.name, design_model=controller.design_model,
+                profile=profile.name, failed=bool(np.isfinite(fail_t)), fail_time=fail_t,
+                fail_reason=fail_reason, eps_rot_max=float(np.nanmax(eps)) if variant == "servo" else np.nan,
+                eps_rot_rms=float(np.sqrt(np.nanmean(eps ** 2))) if variant == "servo" else np.nan,
+                authority=float(M.authority(p)))
+    # sustained neglected acceleration must stay below 10 % of the tilt authority (docs section 6)
+    info["validity_ok"] = (variant != "servo") or info["eps_rot_rms"] <= 0.10 * info["authority"]
+    return log, ctrl, info
+
+
+def rot_validity_from_log(log, p):
+    """eps_rot from logged servo angles.
+
+    Angle rates come from the servo law. Angular accelerations are central differences of the rates
+    over one control period Ts. The first-order servo idealisation makes the rate jump instantaneously
+    at each command update; a real servo cannot, so a pointwise derivative would be an artefact of
+    the idealisation.
+    """
+    th = log[["alpha", "beta"]].to_numpy()
+    cmd = log[["alpha_cmd", "beta_cmd"]].to_numpy()
+    rates = M.servo_rates(th, cmd, p)
+    dt, Ts = p["simulation"]["dt_integrator"], p["sensor"]["sample_time"]
+    h = int(round(Ts / dt / 2))
+    idx = np.arange(len(rates))
+    hi, lo = np.minimum(idx + h, len(rates) - 1), np.maximum(idx - h, 0)
+    span = np.maximum(hi - lo, 1)[:, None] * dt
+    acc = (rates[hi] - rates[lo]) / span
+    return M.rot_validity(th[:, 0], th[:, 1], rates[:, 0], rates[:, 1], acc[:, 0], acc[:, 1],
+                          log["x"].to_numpy(), log["y"].to_numpy(), log["vx"].to_numpy(), log["vy"].to_numpy(), p)

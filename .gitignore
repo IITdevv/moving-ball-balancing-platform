@@ -9,3 +9,4 @@ slprj/
 *.slxc
 results/**/*.mp4
 results/**/*.gif
+results/**/*.csv

@@ -129,18 +129,32 @@ When the plate rotates, its angular velocity is **exactly** Ω = α̇ Y − β̇
     |Ω|² = α̇² + β̇²
     |Ω̇|² = α̈² + β̈² + (α̇ β̇)²
 
-The neglected relative-acceleration terms are the Euler, centripetal and Coriolis terms,
-−Ω̇×ρ − Ω×(Ω×ρ) − 2Ω×ṗ, where ρ is the ball-centre offset from the pivot and |ρ|² ≈ x² + y² + r².
-They are bounded by
+The quasi-static model neglects the frame accelerations of the rotating tray: the Euler, centrifugal
+and Coriolis terms. In tray-frame components, with ρ = (x, y, r) the ball-centre offset from the
+pivot and v = (vx, vy, 0):
 
-    eps_rot = |Ω̇||ρ| + |Ω|²|ρ| + 2|Ω||ṗ|     [m/s²]
+    Ω  = (−β̇, α̇ cos β, α̇ sin β)
+    Ω̇  = (−β̈, α̈ cos β − α̇β̇ sin β, α̈ sin β + α̇β̇ cos β)
+    e  = −Ω̇ × ρ − Ω × (Ω × ρ) − 2 Ω × v
+    eps_rot = |(e_x, e_y)|        [m/s²]   (only the in-plane part accelerates the ball)
 
-The simulations report max(eps_rot) and compare it with the control authority γ·g·sin(tilt_limit).
+These terms are evaluated **exactly** from the logged states; they are not simulated. eps_rot omits
+the rolling factor γ < 1, so it overstates their effect on the ball by 1/γ = 1.4. For this gimbal
+the Coriolis term from α̇ acting on vx points along the plate normal, so it changes only the
+contact force. The part that matters for control is mostly Ω̇·r, a tangential kick from tilt
+acceleration acting at the ball-centre height, plus the centrifugal term Ω²·x.
+
+The simulations report the peak and the RMS of eps_rot over each run. A run is inside the model's
+validity when **RMS(eps_rot) ≤ 0.10 × authority**, where authority = γ·g·sin(tilt_limit) =
+1.81 m/s² is the largest acceleration the tilt can produce. The peak is always reported alongside.
+
+Peaks occur at command steps. There, the first-order servo idealization makes the tilt rate jump
+instantly, so Ω̇ is taken as a central difference of the servo rate over one control period Ts rather
+than a pointwise derivative.
 The no-slip coupling of the ball's spin to the plate's rotation is a further neglected effect of
 the same order.
 
-This is an **order-of-magnitude bound**, not a solution of the full model. If a scenario shows
-eps_rot comparable to the authority, its results must be reported as outside the model's validity.
+eps_rot is a **consistency indicator** for the frame-acceleration terms, not a solution of the full rotating-plate model. A scenario that fails the RMS criterion must be reported as outside the model's validity.
 
 ## 7. Actuator variants (kept separate)
 

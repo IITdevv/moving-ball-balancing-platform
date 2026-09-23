@@ -134,3 +134,16 @@ def test_contact_never_lost_within_limits(p):
     lim, amax = p["plate"]["tilt_limit"], p["carriage"]["a_max"]
     worst = min(M.normal_accel(a, b, ac, p) for a in (-lim, lim) for b in (-lim, lim) for ac in (-amax, amax))
     assert worst > 8.6
+
+
+def test_rot_validity_closed_forms(p):
+    w, x, vx = 2.0, 0.05, 0.3
+    # constant alpha-rate only: centrifugal Omega^2 x in-plane; Coriolis (Omega x v) is normal -> no in-plane part
+    e = M.rot_validity(0.0, 0.0, w, 0.0, 0.0, 0.0, x, 0.0, vx, 0.0, p)
+    assert e == pytest.approx(w ** 2 * x, rel=1e-12)
+    # pure alpha angular acceleration with ball at centre: Euler term acts at ball-centre height r
+    e = M.rot_validity(0.0, 0.0, 0.0, 0.0, 10.0, 0.0, 0.0, 0.0, 0.0, 0.0, p)
+    assert e == pytest.approx(10.0 * p["ball"]["radius"], rel=1e-12)
+    # beta-rate with vy: Coriolis 2 Omega x v along the normal again
+    e = M.rot_validity(0.0, 0.0, 0.0, w, 0.0, 0.0, 0.0, 0.0, 0.0, vx, p)
+    assert e == pytest.approx(0.0, abs=1e-15)

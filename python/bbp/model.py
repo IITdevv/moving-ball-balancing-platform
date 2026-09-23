@@ -136,13 +136,21 @@ def analyze_linear_model(p):
     }
 
 
-def rot_validity(alpha_dot, beta_dot, alpha_ddot, beta_ddot, x, y, vx, vy, p):
-    """Order-of-magnitude bound on neglected rotating-frame accelerations (section 6)."""
-    om = np.sqrt(alpha_dot ** 2 + beta_dot ** 2)
-    om_dot = np.sqrt(alpha_ddot ** 2 + beta_ddot ** 2 + (alpha_dot * beta_dot) ** 2)
-    rho = np.sqrt(x ** 2 + y ** 2 + p["ball"]["radius"] ** 2)
-    speed = np.sqrt(vx ** 2 + vy ** 2)
-    return om_dot * rho + om ** 2 * rho + 2.0 * om * speed
+def rot_validity(alpha, beta, alpha_dot, beta_dot, alpha_ddot, beta_ddot, x, y, vx, vy, p):
+    """In-plane magnitude of the frame accelerations neglected by the quasi-static model (docs section 6).
+
+    Tray-frame components: Omega = (-b', a' cos b, a' sin b),
+    Omega' = (-b'', a'' cos b - a' b' sin b, a'' sin b + a' b' cos b), rho = (x, y, r), v = (vx, vy, 0);
+    e = -Omega' x rho - Omega x (Omega x rho) - 2 Omega x v; returns |(e_x, e_y)|.
+    """
+    cb, sb = np.cos(beta), np.sin(beta)
+    W = np.stack([-beta_dot, alpha_dot * cb, alpha_dot * sb], axis=-1)
+    Wd = np.stack([-beta_ddot, alpha_ddot * cb - alpha_dot * beta_dot * sb,
+                   alpha_ddot * sb + alpha_dot * beta_dot * cb], axis=-1)
+    rho = np.stack([x, y, np.full_like(np.asarray(x, float), p["ball"]["radius"])], axis=-1)
+    v = np.stack([vx, vy, np.zeros_like(np.asarray(vx, float))], axis=-1)
+    e = -np.cross(Wd, rho) - np.cross(W, np.cross(W, rho)) - 2.0 * np.cross(W, v)
+    return np.hypot(e[..., 0], e[..., 1])
 
 
 def authority(p):

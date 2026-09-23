@@ -1,0 +1,62 @@
+[
+  {
+    "id": "G2a_tilt_step",
+    "failed": true,
+    "fail_reason": "rim",
+    "fail_time": 1.385,
+    "max_abs_x_mm": 87.50288642904316,
+    "max_abs_y_mm": 0.0,
+    "eps_rot_max": 0.545415391248228,
+    "eps_rot_rms": 0.0588491207079046,
+    "authority": 1.8135861667904722,
+    "validity_ok": true
+  },
+  {
+    "id": "G2b_diag_tilt",
+    "failed": true,
+    "fail_reason": "rim",
+    "fail_time": 1.984,
+    "max_abs_x_mm": 87.59533671041521,
+    "max_abs_y_mm": 87.57678411504591,
+    "eps_rot_max": 0.385666921715136,
+    "eps_rot_rms": 0.03510130144781355,
+    "authority": 1.8135861667904722,
+    "validity_ok": true
+  },
+  {
+    "id": "G2c_level_scurve",
+    "failed": true,
+    "fail_reason": "rim",
+    "fail_time": 0.92,
+    "max_abs_x_mm": 87.5000000000002,
+    "max_abs_y_mm": 0.0,
+    "eps_rot_max": 0.0,
+    "eps_rot_rms": 0.0,
+    "authority": 1.8135861667904722,
+    "validity_ok": true
+  },
+  {
+    "id": "G2d_ff_scurve",
+    "failed": false,
+    "fail_reason": "",
+    "fail_time": NaN,
+    "max_abs_x_mm": 18.277209671802318,
+    "max_abs_y_mm": 0.0,
+    "eps_rot_max": 0.6367522678320173,
+    "eps_rot_rms": 0.12398592700372009,
+    "authority": 1.8135861667904722,
+    "validity_ok": true
+  },
+  {
+    "id": "G2e_ff_trapezoid",
+    "failed": false,
+    "fail_reason": "",
+    "fail_time": NaN,
+    "max_abs_x_mm": 36.13578625219875,
+    "max_abs_y_mm": 0.0,
+    "eps_rot_max": 3.147518778226899,
+    "eps_rot_rms": 0.42673793560544626,
+    "authority": 1.8135861667904722,
+    "validity_ok": false
+  }
+]

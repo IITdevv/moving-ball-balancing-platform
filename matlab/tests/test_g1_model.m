@@ -116,3 +116,10 @@ for a = [-L L], for b = [-L L], for ac = [-am am]
 end, end, end
 tc.verifyGreaterThan(worst, 8.6);
 end
+
+function test_rot_validity_closed_forms(tc)
+p = tc.TestData.p; w = 2.0; x = 0.05; vx = 0.3;
+tc.verifyEqual(bbp_rot_validity(0, 0, w, 0, 0, 0, x, 0, vx, 0, p), w^2*x, 'RelTol', 1e-12);
+tc.verifyEqual(bbp_rot_validity(0, 0, 0, 0, 10, 0, 0, 0, 0, 0, p), 10*p.ball.radius, 'RelTol', 1e-12);
+tc.verifyEqual(bbp_rot_validity(0, 0, 0, w, 0, 0, 0, 0, 0, vx, p), 0, 'AbsTol', 1e-15);
+end
