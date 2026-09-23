@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.DS_Store
+*.asv
+slprj/
+*.slxc
+results/**/*.mp4
+results/**/*.gif

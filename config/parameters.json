@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "version": "0.1.0",
+    "units": "SI (m, kg, s, rad)",
+    "state_order": ["x", "y", "vx", "vy"],
+    "input_order": ["alpha", "beta"],
+    "output_order": ["x", "y"],
+    "disturbance_order": ["ac"],
+    "status": "ALL numeric values are PROVISIONAL planning targets, not measured hardware parameters."
+  },
+  "gravity": 9.81,
+  "ball": {
+    "description": "Solid steel ball, 25 mm diameter (provisional)",
+    "radius": 0.0125,
+    "mass": 0.0642,
+    "inertia_coeff": 0.4,
+    "_note": "I_b = inertia_coeff * m * r^2; 0.4 = homogeneous solid sphere; gamma = 1/(1+inertia_coeff) = 5/7"
+  },
+  "plate": {
+    "half_width": 0.10,
+    "tilt_limit": 0.2618,
+    "pivot_height": 0.15,
+    "_note": "Square bordered plate 0.20 m; ball-centre rim limit = half_width - radius; tilt_limit = 15 deg"
+  },
+  "actuator": {
+    "tau": 0.04,
+    "rate_limit": 8.0,
+    "_note": "First-order servo lag tau*dtheta/dt = cmd - theta, with rate limit [rad/s] (provisional)"
+  },
+  "sensor": {
+    "sample_time": 0.02,
+    "position_noise_std": 0.001,
+    "latency_samples": 0,
+    "_note": "Overhead camera at 50 Hz, 1 mm position noise (provisional)"
+  },
+  "carriage": {
+    "travel": 0.50,
+    "v_max": 0.50,
+    "a_max": 2.0,
+    "j_max": 20.0,
+    "_note": "Belt carriage limits (provisional)"
+  },
+  "simulation": {
+    "dt_integrator": 0.001,
+    "ode_rtol": 1e-9,
+    "ode_atol": 1e-12
+  },
+  "pid": {
+    "tuning_method": "Analytic pole placement on k/s^2 with PID: (s+p)(s^2+2*zeta*wn*s+wn^2)",
+    "wn": 3.0,
+    "zeta": 0.8,
+    "p_factor": 1.0,
+    "deriv_filter_tau": 0.04,
+    "_note": "Gains computed from these in code; derivative on filtered measurement; back-calculation anti-windup"
+  },
+  "lqr": {
+    "design_model": "ideal 4-state angle-input model, discretised with ZOH at sensor.sample_time",
+    "x_max": 0.03,
+    "v_max": 0.15,
+    "u_max": 0.10,
+    "_note": "Bryson-rule weights Q_lqr=diag(1/x_max^2,1/x_max^2,1/v_max^2,1/v_max^2), R_lqr=diag(1/u_max^2)"
+  },
+  "lqi": {
+    "xi_max": 0.02,
+    "_note": "Integral-state weight 1/xi_max^2 with xi = integral of position error [m s]"
+  },
+  "kalman": {
+    "accel_noise_std": 0.3,
+    "_note": "Q_proc from white acceleration noise (m/s^2) through ZOH-discretised double integrator; R_meas = position_noise_std^2 I"
+  }
+}
