@@ -22,8 +22,11 @@ def compute(log, ctrl, info, p, kind, t_eval_start=0.0, t_step=None):
         outside = np.where(w & (er > band))[0]
         final_in = er[-1] <= band
         m["settle_s"] = (t[outside[-1]] - t0 if len(outside) else 0.0) if final_in and not info["failed"] else np.nan
-        s = (ex[w] * e0v[0] + ey[w] * e0v[1]) / e0
-        m["overshoot_pct"] = 100 * max(0.0, -s.min()) / e0
+        if e0 > 0:
+            s = (ex[w] * e0v[0] + ey[w] * e0v[1]) / e0
+            m["overshoot_pct"] = 100 * max(0.0, -s.min()) / e0
+        else:
+            m["overshoot_pct"] = np.nan   # no initial error (e.g. moving-base cases start centred)
     else:
         m["settle_s"], m["overshoot_pct"] = np.nan, np.nan
     tc = ctrl["t"].to_numpy()
