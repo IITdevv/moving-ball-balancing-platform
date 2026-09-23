@@ -2,7 +2,7 @@ classdef LQRController < handle
     %LQRCONTROLLER u = -K (xhat - [r; r_dot]) [- Ki xi] + r_ddot/k + u_ff with a selectable estimator.
     properties
         name; design_model
-        p; ff; integral; d; K; lim; Ts; est
+        p; ff; ff_preview = 0; integral; d; K; lim; Ts; est
         xi = zeros(2, 1)
         u_prev = zeros(2, 1)
         ac_prev = 0
@@ -13,13 +13,13 @@ classdef LQRController < handle
             if nargin < 2, estimator = 'diff'; end
             if nargin < 3, integral = false; end
             if nargin < 4, ff = false; end
-            obj.p = p; obj.ff = ff; obj.integral = integral;
+            obj.p = p; obj.ff = ~isequal(ff, false); obj.ff_preview = bbp_ff_preview_time(p, ff); obj.integral = integral;
             obj.d = bbp_lqr_design(p, integral); obj.K = obj.d.K;
             obj.lim = p.plate.tilt_limit; obj.Ts = p.sensor.sample_time;
             if strcmp(estimator, 'diff'), obj.est = DiffVelocity(p); else, obj.est = KalmanEstimator(p); end
             if integral, b = 'LQI'; else, b = 'LQR'; end
             obj.name = sprintf('%s[%s]', b, obj.est.name);
-            if ff, obj.name = [obj.name '+FF']; end
+            if ischar(ff), obj.name = [obj.name '+FFp']; elseif ff, obj.name = [obj.name '+FF']; end
             obj.design_model = 'ideal 4-state, ZOH-discretised, Bryson-weighted DARE';
             if integral, obj.design_model = [obj.design_model ' + position integrators']; end
         end
@@ -29,6 +29,7 @@ classdef LQRController < handle
         function u = step(obj, ~, y, ref, ac)
             y = y(:);
             [r, rd, u_ref] = bbp_split_ref(ref, obj.p);
+            [ac, ac_ff] = bbp_split_ac(ac);
             obj.xhat = obj.est.update(y, obj.u_prev, obj.ac_prev);
             err = obj.xhat - [r; rd];
             if obj.integral
@@ -36,7 +37,7 @@ classdef LQRController < handle
             else
                 u_unsat = -(obj.K*err);
             end
-            u_unsat = u_unsat + u_ref + bbp_ff(obj.p, obj.ff, ac);
+            u_unsat = u_unsat + u_ref + bbp_ff(obj.p, obj.ff, ac_ff);
             u = min(max(u_unsat, -obj.lim), obj.lim);
             if obj.integral
                 if any(isnan(y)), e = obj.xhat(1:2) - r; else, e = y - r; end

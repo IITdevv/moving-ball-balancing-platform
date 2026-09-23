@@ -1,7 +1,7 @@
 function c = bbp_make_controller(cid, p)
 %BBP_MAKE_CONTROLLER Factory from ids like 'PID', 'PID+FF', 'LQR-diff', 'LQR-kf+FF', 'LQI-kf'.
-ff = endsWith(cid, '+FF');
-base = cid; if ff, base = cid(1:end-3); end
+if endsWith(cid, '+FFp'), ff = 'preview'; else, ff = endsWith(cid, '+FF'); end
+parts0 = strsplit(cid, '+'); base = parts0{1};
 if strcmp(base, 'PID')
     c = PIDController(p, ff);
 else

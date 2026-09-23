@@ -122,8 +122,20 @@ def _split_ref(ref, p):
     return ref[:2], ref[2:4], ref[4:6] / p["k"]
 
 
-def _ff(p, ff, ac):
-    return np.array([np.arctan(ac / p["gravity"]), 0.0]) if ff else np.zeros(2)
+def _split_ac(ac):
+    """ac = scalar (measured now) or [ac_now, ac_for_feedforward] (preview of the planned profile)."""
+    a = np.atleast_1d(np.asarray(ac, float))
+    return (a[0], a[0]) if a.size == 1 else (a[0], a[1])
+
+
+def _ff(p, ff, ac_ff):
+    """Quasi-static carriage feedforward alpha_ff = atan(ac/g)."""
+    return np.array([np.arctan(ac_ff / p["gravity"]), 0.0]) if ff else np.zeros(2)
+
+
+def ff_preview_time(p, mode):
+    """Preview for planned carriage motion: servo lag + half a ZOH sample (0 = no preview)."""
+    return p["actuator"]["tau"] + p["sensor"]["sample_time"] / 2 if mode == "preview" else 0.0
 
 
 def _integrate_mask(u_unsat, lim, e):
@@ -136,11 +148,12 @@ class PID:
     design_model = "ideal 4-state (per-axis k/s^2), analytic pole placement"
 
     def __init__(self, p, ff=False):
-        self.p, self.ff = p, ff
+        self.p, self.ff = p, bool(ff)
+        self.ff_preview = ff_preview_time(p, ff)
         self.g = pid_gains(p)
         self.lim, self.Ts = p["plate"]["tilt_limit"], p["sensor"]["sample_time"]
         self.vel = DiffVelocity(p)
-        self.name = "PID+FF" if ff else "PID"
+        self.name = "PID" + {False: "", True: "+FF", "preview": "+FFp"}[ff]
         self.reset()
 
     def reset(self):
@@ -154,7 +167,8 @@ class PID:
         self.xhat = self.vel.update(y, None, None)
         e = self.xhat[:2] - r          # == y - r for a valid frame
         g = self.g
-        u_unsat = -(g["Kp"] * e + g["Ki"] * self.I + g["Kd"] * (self.xhat[2:] - rd)) + u_ref + _ff(self.p, self.ff, ac)
+        _, ac_ff = _split_ac(ac)
+        u_unsat = -(g["Kp"] * e + g["Ki"] * self.I + g["Kd"] * (self.xhat[2:] - rd)) + u_ref + _ff(self.p, self.ff, ac_ff)
         u = np.clip(u_unsat, -self.lim, self.lim)
         self.I = self.I + self.Ts * e * _integrate_mask(u_unsat, self.lim, e)
         return u
@@ -164,12 +178,13 @@ class LQR:
     """u = -K (xhat - [r; r_dot]) [- Ki xi] + r_ddot/k + u_ff with a selectable velocity/state estimator."""
 
     def __init__(self, p, estimator="diff", integral=False, ff=False):
-        self.p, self.ff, self.integral = p, ff, integral
+        self.p, self.ff, self.integral = p, bool(ff), integral
+        self.ff_preview = ff_preview_time(p, ff)
         self.d = lqr_design(p, integral)
         self.K = self.d["K"]
         self.lim, self.Ts = p["plate"]["tilt_limit"], p["sensor"]["sample_time"]
         self.est = DiffVelocity(p) if estimator == "diff" else KalmanEstimator(p)
-        self.name = ("LQI" if integral else "LQR") + f"[{self.est.name}]" + ("+FF" if ff else "")
+        self.name = ("LQI" if integral else "LQR") + f"[{self.est.name}]" + {False: "", True: "+FF", "preview": "+FFp"}[ff]
         self.design_model = "ideal 4-state, ZOH-discretised, Bryson-weighted DARE" + (" + position integrators" if integral else "")
         self.reset()
 
@@ -182,13 +197,14 @@ class LQR:
     def step(self, t, y, ref, ac):
         y = np.asarray(y, float)
         r, rd, u_ref = _split_ref(ref, self.p)
+        ac, ac_ff = _split_ac(ac)
         self.xhat = self.est.update(y, self.u_prev, self.ac_prev)
         err = self.xhat - np.concatenate([r, rd])
         if self.integral:
             u_unsat = -(self.K[:, :4] @ err + self.K[:, 4:] @ self.xi)
         else:
             u_unsat = -(self.K @ err)
-        u_unsat = u_unsat + u_ref + _ff(self.p, self.ff, ac)
+        u_unsat = u_unsat + u_ref + _ff(self.p, self.ff, ac_ff)
         u = np.clip(u_unsat, -self.lim, self.lim)
         if self.integral:
             e = (y if not np.isnan(y).any() else self.xhat[:2]) - r
@@ -198,9 +214,9 @@ class LQR:
 
 
 def make_controller(cid, p):
-    """Factory from ids like 'PID', 'PID+FF', 'LQR-diff', 'LQR-kf+FF', 'LQI-kf'."""
-    ff = cid.endswith("+FF")
-    base = cid[:-3] if ff else cid
+    """Factory from ids like 'PID', 'PID+FF', 'LQR-diff', 'LQR-kf+FF', 'LQR-kf+FFp' (preview), 'LQI-kf'."""
+    ff = "preview" if cid.endswith("+FFp") else cid.endswith("+FF")
+    base = cid.split("+")[0]
     if base == "PID":
         return PID(p, ff=ff)
     kind, est = base.split("-")

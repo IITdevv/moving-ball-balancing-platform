@@ -43,7 +43,13 @@ for k = 0:N-1
     if drop(k+1), y_buf(k+1, :) = NaN; else, y_buf(k+1, :) = z(1:2)' + noise(k+1, :); end   % dropped frame -> NaN
     y_meas = y_buf(max(k-L, 0)+1, :)';
     ac_meas = ac_gain * ac_h(2*i+1);
-    cmd = min(max(controller.step(tk, y_meas, refs(k+1, :)', ac_meas), -lim), lim);
+    pv = 0; if isprop(controller, 'ff_preview'), pv = controller.ff_preview; end
+    if pv == 0
+        ac_in = ac_meas;
+    else
+        [~, ~, a_pv] = bbp_profile_eval(prof, tk + pv); ac_in = [ac_meas; ac_gain*a_pv];
+    end
+    cmd = min(max(controller.step(tk, y_meas, refs(k+1, :)', ac_in), -lim), lim);
     C_t(k+1) = tk; C_y(k+1, :) = y_meas'; C_u(k+1, :) = cmd'; C_ac(k+1) = ac_meas;
     xh = controller.xhat; C_xh(k+1, :) = xh(1:4)';
     kdone = k + 1;

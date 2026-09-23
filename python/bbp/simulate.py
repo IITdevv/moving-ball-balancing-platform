@@ -66,7 +66,9 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
         y_buf.append(np.full(2, np.nan) if drop[k] else z[:2] + noise[k])   # dropped frame -> NaN
         y_meas = y_buf[max(k - L, 0)]
         ac_meas = ac_gain * ac_h[2 * i]
-        cmd = np.clip(controller.step(tk, y_meas, refs[k], ac_meas), -lim, lim)
+        pv = getattr(controller, "ff_preview", 0.0)
+        ac_in = ac_meas if pv == 0.0 else np.array([ac_meas, ac_gain * profile.evaluate(tk + pv)[2][0]])
+        cmd = np.clip(controller.step(tk, y_meas, refs[k], ac_in), -lim, lim)
         ctrl_t.append(tk); ctrl_y.append(y_meas); ctrl_u.append(cmd); ctrl_ref.append(refs[k]); ctrl_ac.append(ac_meas)
         ctrl_xhat.append(getattr(controller, "xhat", np.full(4, np.nan))[:4].copy())
         u_apply = cmd

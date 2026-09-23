@@ -48,3 +48,23 @@ the stated weights, not at equal bandwidth.
 \* Noise-driven true-ball motion re-enters the 2 mm band late in the run. The same noise sequence is
 used for every controller, so they share the exit time. The settling metric is noise-limited for
 these controllers, not transient-limited.
+
+## G6: moving carriage and feedforward (camera noise σ = 1 mm; `results/g6/metrics_python.csv`)
+
+| G6 | Status | Evidence |
+|---|---|---|
+| G6 Disturbances | PASSED 2026-09-23 | 4 pytest + 1 MATLAB test (FF law, preview plumbing, KF uses the current ac, FF ordering on the full plant). `results/g6` 21/21 trajectories plus metrics. Carriage Xc, Vc and ac are continuous (S-curve) and enter the dynamics |
+
+Peak radial ball displacement and RMSE during an out-and-back move (0.4 m, 0.5 m/s):
+
+| Profile | PID | PID+FF | LQR-kf | LQR-kf+FF | **LQR-kf+FFp** | LQI-kf | LQI-kf+FF |
+|---|---|---|---|---|---|---|---|
+| S-curve, 2 m/s², 20 m/s³ | 52.1 / 18.7 mm | 14.0 / 4.4 | 40.3 / 16.3 | 14.4 / 5.1 | **5.3 / 2.0** | 43.2 / 15.3 | 12.8 / 5.3 |
+| S-curve, half limits | 23.9 / 7.9 | 6.6 / 2.5 | 20.8 / 7.3 | 7.1 / 2.5 | **2.8 / 1.1** | 20.0 / 6.6 | 6.9 / 2.8 |
+| Trapezoid, 2 m/s² | 54.2 / 19.8 | 13.0 / 4.1 | 41.7 / 16.5 | 13.7 / 4.8 | **4.7 / 1.6** | 44.0 / 15.6 | 13.4 / 4.9 |
+
+- No run failed. Feedback-only PID comes closest to the rim (54 of 87.5 mm).
+- Feedforward cuts the peak by a factor of about 3. Preview feedforward cuts it by 7.6–8.8×.
+- Tilt saturation occurs for up to 0.72 s without feedforward. With preview feedforward it is zero.
+- The quasi-static model deviates from the full model by 1.6–8.2 mm in these runs. The quasi-static
+  model is **not** adequate for moving-base transients. Results use the full model.

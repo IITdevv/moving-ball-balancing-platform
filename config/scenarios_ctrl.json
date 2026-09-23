@@ -107,6 +107,39 @@
         ]
       },
       "_desc": "S1a with dropped camera frames: every 7th frame plus a 10-frame burst at t = 3.0-3.2 s"
+    },
+    {
+      "id": "S4scurve",
+      "kind": "reg",
+      "T": 7.0,
+      "z0": [
+        0.0,
+        0.0
+      ],
+      "profile": "scurve:1.0",
+      "_desc": "S-curve out-and-back 0.4 m, 0.5 m/s, 2 m/s^2, 20 m/s^3"
+    },
+    {
+      "id": "S4scurve_half",
+      "kind": "reg",
+      "T": 8.5,
+      "z0": [
+        0.0,
+        0.0
+      ],
+      "profile": "scurve:0.5",
+      "_desc": "S-curve at half limits"
+    },
+    {
+      "id": "S4trap",
+      "kind": "reg",
+      "T": 7.0,
+      "z0": [
+        0.0,
+        0.0
+      ],
+      "profile": "trapezoid:1.0",
+      "_desc": "trapezoidal velocity (acceleration steps) 0.4 m, 0.5 m/s, 2 m/s^2"
     }
   ],
   "gates": {
@@ -157,6 +190,23 @@
         "S2circ",
         "S5a",
         "S5b"
+      ]
+    },
+    "g6": {
+      "controllers": [
+        "PID",
+        "PID+FF",
+        "LQR-kf",
+        "LQR-kf+FF",
+        "LQR-kf+FFp",
+        "LQI-kf",
+        "LQI-kf+FF"
+      ],
+      "noise": true,
+      "cases": [
+        "S4scurve",
+        "S4scurve_half",
+        "S4trap"
       ]
     }
   },
