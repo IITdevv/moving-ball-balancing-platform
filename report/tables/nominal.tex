@@ -1,0 +1,16 @@
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & $t_s$ S1 [s] & OS S1 [\%] & $t_s$ step [s] & RMSE circ. [mm] & $\hat v$ RMSE [mm/s]\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Noise-free camera (G4)}}\\
+PID & 2.26--2.35 & 24--25 & 2.07 & 2.09 & 11--13\\
+LQR-diff & 0.97--1.02 & 0 & 0.90 & 1.90 & 9--11\\
+LQI-diff & 2.27--2.40 & 15--23 & 2.03 & 1.70 & 16--18\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Camera noise $\sigma=1$ mm (G5)}}\\
+PID & 5.16 & 24--27 & 4.17 & 2.12 & 28--29\\
+LQR-diff & 5.16 & 3--5 & 4.15 & 1.92 & 27--28\\
+LQR-kf & 0.75--1.01 & 2--3 & 0.62 & 1.00 & 8--10\\
+LQI-kf & 5.18 & 25--27 & 4.17 & 1.15 & 10--12\\
+\bottomrule
+\end{tabular}

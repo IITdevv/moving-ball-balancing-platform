@@ -1,0 +1,41 @@
+{
+  "max_cancellable_ac_at_15deg": 2.628581577749314,
+  "nominal": [
+    {
+      "a_max": 2.0,
+      "tilt_limit_deg": 15,
+      "controller": "LQR-kf+FFp",
+      "failed": false,
+      "peak_err_mm": 5.29143670912604,
+      "rmse_mm": 1.9680595240560046,
+      "sat_time_s": 0.0,
+      "peak_tilt_deg": 12.877838769174108,
+      "peak_rate_rad_s": 2.304143385246952,
+      "peak_ang_acc_rad_s2": 69.88321800728367
+    },
+    {
+      "a_max": 2.0,
+      "tilt_limit_deg": 15,
+      "controller": "LQRs-kf+FFp",
+      "failed": false,
+      "peak_err_mm": 2.690685971067857,
+      "rmse_mm": 1.023532287499807,
+      "sat_time_s": 0.0,
+      "peak_tilt_deg": 12.251172659735497,
+      "peak_rate_rad_s": 2.7333445266313454,
+      "peak_ang_acc_rad_s2": 82.21209831225869
+    },
+    {
+      "a_max": 2.0,
+      "tilt_limit_deg": 15,
+      "controller": "PID+FF",
+      "failed": false,
+      "peak_err_mm": 13.987597923320934,
+      "rmse_mm": 4.424139139484037,
+      "sat_time_s": 0.58,
+      "peak_tilt_deg": 14.873657505472453,
+      "peak_rate_rad_s": 4.280530598865692,
+      "peak_ang_acc_rad_s2": 169.5145548925359
+    }
+  ]
+}

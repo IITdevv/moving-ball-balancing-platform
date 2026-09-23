@@ -109,3 +109,14 @@ the servo-augmented model recovers it.
   compensation needs the servo to be identified.
 - Settling times in the noisy S1 runs are noise-limited (see G5). Terminal error: LQRs-kf is lowest
   in every condition (0.35–1.72 mm).
+
+## Additional verification and sizing
+- **Simulink block model** (`matlab/simulink/build_bbp_simulink.m`, `verify_simulink.m`): discrete
+  LQR-kf state-space block, saturation, MATLAB Function plant, `ode4` at 1 ms. It matches the script
+  engine to **6.9e-17 m** (position) and 2.7e-16 rad (tilt) over 6000 steps (`results/simulink_crosscheck.txt`).
+- **Actuator sizing** (`python/scripts/actuator_sizing.py`, `docs/actuator_recommendation.md`): keep
+  **two** gimbal actuators with at least ±15° range. A 2 m/s² S-curve move uses at most 12.3–12.9°.
+
+| G9 | Status | Evidence |
+|---|---|---|
+| G9 Submission (simulation scope) | DONE 2026-09-23 | `report/ieee_report.pdf` (6-page IEEE paper), `report/presentation.pdf` (12 slides, about 9 min), `docs/presentation_script.md`, demo `report/demo_feedforward_comparison.mp4`, `docs/requirements_traceability.md`. Every table is generated from the result CSVs. G8 (hardware) is not done |

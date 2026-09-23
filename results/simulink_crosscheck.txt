@@ -1,0 +1,4 @@
+Simulink model bbp_lqr_kf (ode4, 1 ms) vs script engine, LQR-kf, S1a noise-free, servo plant
+max |position difference| = 6.939e-17 m
+max |tilt difference| = 2.741e-16 rad
+steps = 6001

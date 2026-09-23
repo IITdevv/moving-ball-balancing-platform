@@ -1,0 +1,181 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{dove}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\insertframenumber/\inserttotalframenumber\hspace{2mm}\vspace{1mm}}
+\usepackage{graphicx,booktabs,amsmath,bm,siunitx}
+\graphicspath{{figures/}}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+\title{Moving Ball-Balancing Platform}
+\subtitle{Modeling, optimal control and simulation-based validation}
+\author{Devarshi Patel}
+\institute{MMAE 543 Modern Control Systems --- Illinois Institute of Technology}
+\date{Fall 2026 --- final project (simulation; parameters provisional)}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% 1 --------------------------------------------------------------
+\begin{frame}{Problem: balance a ball on a tray that rides a moving carriage}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\small
+\begin{itemize}\setlength\itemsep{4pt}
+\item 2 tilt inputs $(\alpha,\beta)$, 2 camera outputs $(x,y)$: \textbf{MIMO}, open-loop unstable
+\item Carriage acceleration $a_c$ (up to \SI{2}{m/s^2}) pushes the ball: a \textbf{large, measurable disturbance}
+\item Camera gives position only: velocities must be \textbf{estimated}
+\item Course requirements: MIMO model, modern + baseline controller, estimator, system analysis,
+      quantitative comparison, uncertainty/noise study
+\end{itemize}
+\column{0.58\textwidth}
+\vspace{4mm}
+\includegraphics[width=\linewidth]{frames_g6.png}\\[1mm]
+{\scriptsize Animation frames drawn only from logged simulation states}
+\end{columns}
+\end{frame}
+
+% 2 --------------------------------------------------------------
+\begin{frame}{Model: reduced for design, full for truth}
+\small
+\textbf{Reduced (quasi-static)}: $\ \ddot x=\gamma(g\sin\alpha-a_c\cos\alpha),\ \ \ddot y=\gamma(g\cos\alpha\sin\beta+a_c\sin\alpha\sin\beta)$,\ \ $\gamma=5/7$
+
+\medskip
+\textbf{Full rotating-plate rolling model} (derived; truth plant):
+\[
+\ddot{\bm\rho}=\gamma\Big\{\big[\bm f-\dot{\bm\Omega}\times\bm\rho-\bm\Omega\times(\bm\Omega\times\bm\rho)-2\bm\Omega\times\dot{\bm\rho}\big]_t
+-c\,r\big[\dot{\bm\Omega}\times\bm n+(\bm\Omega\times\bm\omega_r)\times\bm n\big]_t\Big\}
+\]
+\begin{itemize}\setlength\itemsep{3pt}
+\item Verified against an independent inertial rigid-body simulation: \textbf{agreement to \SI{1e-8}{m}}
+\item Reduced model errs by 1--8\,mm in fast transients $\Rightarrow$ used for design only
+\item Linearized: $A$ = two double integrators, rank$\,\mathcal C$ = rank$\,\mathcal O$ = 4,
+      Jordan blocks $\Rightarrow$ not Lyapunov stable; $E\in\mathrm{range}(B)$: \textbf{matched disturbance}
+      $\Rightarrow$ feedforward $\tan\alpha_{ff}=a_c/g$
+\end{itemize}
+\end{frame}
+
+% 3 --------------------------------------------------------------
+\begin{frame}{Controllers and estimator (all at \SI{50}{Hz}, same limits, same noise)}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+PID & pole placement $(s+3)(s^2+4.8s+9)$, filtered derivative, anti-windup\\
+LQR & discrete DARE, Bryson weights, $K=[3.07I\ \ 1.12I]$\\
+LQI & LQR + position integrators (removes constant-disturbance offset)\\
+Kalman filter & steady-state, uses command and measured $a_c$; predicts through dropped frames\\
+FF / FFp & $\alpha_{ff}=\arctan(a_c/g)$; \textbf{preview} of the planned profile by $\tau+T_s/2$\\
+LQRs-kf & LQR + KF on the \textbf{servo-augmented} 6-state model (robustness mitigation)\\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\textbf{Verification}: MATLAB and Python written independently; every trajectory agrees to
+$\le\SI{1.2e-11}{m}$ (215 checks); gains = toolbox \texttt{dlqr}/\texttt{kalman};
+Simulink block model matches to \SI{7e-17}{m}; 65 + 29 unit tests.
+\end{frame}
+
+% 4 --------------------------------------------------------------
+\begin{frame}{Open loop: why feedback and the full model are needed}
+\begin{columns}[c]
+\column{0.52\textwidth}
+\includegraphics[width=\linewidth]{openloop.pdf}
+\column{0.46\textwidth}
+\begin{itemize}\setlength\itemsep{5pt}
+\item Level plate: ball hits the rim in \SI{0.92}{s}
+\item Feedforward tilt alone: reduced model predicts \SI{18}{mm}, full model gives \textbf{\SI{80}{mm}} drift
+\item Tilt spin-up kicks the ball at its center height; the open-loop double integrator accumulates it
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 5 --------------------------------------------------------------
+\begin{frame}{Regulation and estimation}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{regulation_s1c.pdf}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{estimation_s5b.pdf}
+\end{columns}
+\small
+Noise-free: LQR settles in \SI{1.0}{s} with 0\% overshoot vs.\ PID \SI{2.3}{s}, 24\%.
+With \SI{1}{mm} camera noise: Kalman velocity error \SIrange{8}{10}{mm/s} vs.\ \SIrange{27}{29}{mm/s};
+LQR-kf settles in \SI{0.8}{s} even with dropped frames (others \SIrange{5.6}{5.9}{s}).
+\end{frame}
+
+% 6 --------------------------------------------------------------
+\begin{frame}{Moving base: feedforward and preview}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{feedforward_s4.pdf}
+\column{0.5\textwidth}
+\resizebox{\linewidth}{!}{\input{tables/feedforward.tex}}\\[2mm]
+\small
+Peak / RMS [mm]. Preview FF: \textbf{40.3 $\to$ 5.3\,mm}, no tilt saturation.
+S-curve profiles preferred over trapezoids.
+\end{columns}
+\end{frame}
+
+% 7 --------------------------------------------------------------
+\begin{frame}{Live simulation demo}
+\centering
+\includegraphics[width=0.78\linewidth]{demo_frame.png}\\[1mm]
+\small Play \texttt{report/demo\_feedforward\_comparison.mp4} (7\,s): same carriage move,
+feedback only vs.\ preview feedforward. Re-run live: \texttt{./run\_all.sh g6}.
+\end{frame}
+
+% 8 --------------------------------------------------------------
+\begin{frame}{MIMO robustness}
+\begin{columns}[c]
+\column{0.45\textwidth}
+\includegraphics[width=\linewidth]{sigma.pdf}
+\column{0.55\textwidth}
+\resizebox{\linewidth}{!}{\input{tables/margins.tex}}\\[2mm]
+\small
+Ideal-angle designs keep only 26--34$^\circ$ PM: the \SI{40}{ms} servo eats phase.
+\textbf{Servo-aware LQG}: 42$^\circ$ PM, $M_s=1.71$, \SI{133}{ms} delay margin.
+\end{columns}
+\end{frame}
+
+% 9 --------------------------------------------------------------
+\begin{frame}{Uncertainty, noise and disturbance grid (120 nonlinear runs)}
+\includegraphics[width=\linewidth]{robustness_bars.pdf}
+\small
+Only failure: LQI with a \SI{120}{ms} servo. LQRs-kf+FFp is best in 13 of 15 conditions;
+it loses when the real servo is \emph{faster} than modeled $\Rightarrow$ identify the servo first.
+\end{frame}
+
+% 10 -------------------------------------------------------------
+\begin{frame}{Actuators: are two tilt motors enough?}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{tilt_sizing.pdf}
+\column{0.5\textwidth}
+\small
+\begin{itemize}\setlength\itemsep{4pt}
+\item Cancelling \SI{2}{m/s^2} needs $\arctan(2/g)=11.5^\circ$; controllers use $\le 13^\circ$
+\item $\pm15^\circ$ gimbal never saturates; handles up to \SI{2.63}{m/s^2}
+\item A 3-motor (3-RRS) platform adds heave (unused) and coupled kinematics, \textbf{not} tilt range
+\item \textbf{Keep 2 motors}, $\ge\pm15^\circ$, $a_{max}\le\SI{2}{m/s^2}$, servo $\tau\le\SI{40}{ms}$, $\ge\SI{3}{rad/s}$
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 11 -------------------------------------------------------------
+\begin{frame}{Conclusions and next steps}
+\begin{itemize}\setlength\itemsep{5pt}
+\item Estimation matters as much as the control law: Kalman filter $\gg$ differentiated camera data
+\item Matched, measurable disturbance $\Rightarrow$ feedforward; planned motion $\Rightarrow$ preview
+\item The servo, not the ball, limits robustness $\Rightarrow$ design on the augmented plant
+\item Reduced model fine for design, not as a truth model for fast transients
+\item Next: build the 2-axis gimbal prototype, identify servo lag/latency, repeat S1/S4 on hardware
+\end{itemize}
+\vfill
+\scriptsize All numbers are simulation results with provisional parameters. Code development was
+assisted by an AI coding assistant; every number comes from executed, cross-checked simulations.
+\end{frame}
+
+\end{document}

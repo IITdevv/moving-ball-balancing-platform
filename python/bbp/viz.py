@@ -64,6 +64,53 @@ def _cuboid(c, s):
     return [v[i] for i in f]
 
 
+def sphere_mesh(r):
+    u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 16), np.linspace(0, np.pi, 9))
+    return r * np.cos(u) * np.sin(v), r * np.sin(u) * np.sin(v), r * np.cos(v)
+
+
+def draw_world(ax3, row, p, su=None, sv=None, sw=None, labels=True, still=False):
+    """3D world view of rail, carriage, gimbal post, tilted plate, ball and reference from ONE logged row."""
+    L, r, h = p["plate"]["half_width"], p["ball"]["radius"], p["plate"]["pivot_height"]
+    travel = p["carriage"]["travel"]
+    if su is None:
+        su, sv, sw = sphere_mesh(r)
+    ax3.cla()
+    R = M.rotation(row["alpha"], row["beta"])
+    piv = np.array([row["Xc"], 0.0, h])
+    ax3.plot([-travel / 2 - 0.05, travel / 2 + 0.05], [0.03, 0.03], [0, 0], color="0.4", lw=2)
+    ax3.plot([-travel / 2 - 0.05, travel / 2 + 0.05], [-0.03, -0.03], [0, 0], color="0.4", lw=2)
+    ax3.add_collection3d(Poly3DCollection(_cuboid((row["Xc"], 0, 0.015), (0.06, 0.05, 0.015)),
+                                          facecolor="#8c8c8c", edgecolor="k", lw=0.3, alpha=0.9))
+    ax3.plot([row["Xc"]] * 2, [0, 0], [0.03, h], color="k", lw=3)
+    corners = np.array([piv + R @ np.array([sx * L, sy * L, 0]) for sx, sy in [(-1, -1), (1, -1), (1, 1), (-1, 1)]])
+    ax3.add_collection3d(Poly3DCollection([corners], facecolor="#cfe3f5", edgecolor="#1f4e79", lw=1.2,
+                                          alpha=0.55 if still else 0.75))
+    c = piv + R @ np.array([row["x"], row["y"], r])
+    ax3.plot_surface(c[0] + su, c[1] + sv, c[2] + sw, color="#3a3a3a" if still else "#b0b0b0", shade=True, linewidth=0)
+    refw = piv + R @ np.array([row["x_ref"], row["y_ref"], 0.001])
+    if still:   # close-up that follows the carriage; plate-centre marker instead of axis arrows
+        ax3.scatter(*refw, marker="+", color="#e34948", s=30, depthshade=False)
+        ax3.set_xlim(row["Xc"] - 0.16, row["Xc"] + 0.16)
+        ax3.set_ylim(-0.13, 0.13)
+        ax3.set_zlim(0.0, 0.22)
+        ax3.set_box_aspect((0.32, 0.26, 0.22))
+        ax3.view_init(elev=24, azim=-58)
+        return
+    ax3.scatter(*refw, marker="x", color="r", s=40)
+    ax3.quiver(*piv, *(0.06 * R[:, 0]), color=COL["x"], lw=1)
+    ax3.quiver(*piv, *(0.06 * R[:, 1]), color=COL["y"], lw=1)
+    ax3.set_xlim(-travel / 2 - 0.08, travel / 2 + 0.08)
+    ax3.set_ylim(-0.2, 0.2)
+    ax3.set_zlim(0, 0.3)
+    ax3.set_box_aspect((travel + 0.16, 0.4, 0.3))
+    ax3.view_init(elev=22, azim=-60)
+    if labels:
+        ax3.set_xlabel("world X [m]")
+        ax3.set_ylabel("world Y [m]")
+        ax3.set_zlabel("Z [m]")
+
+
 def frame_indices(t, fps):
     """Pick LOGGED samples nearest to display times; verify the timestamp error is below half a step."""
     dt = t[1] - t[0]
@@ -96,30 +143,7 @@ def animate(log, info, p, title, path, fps=30, trail=1.0):
     def draw(n):
         i = idx[n]
         row = log.iloc[i]
-        ax3.cla()
-        R = M.rotation(row["alpha"], row["beta"])
-        piv = np.array([row["Xc"], 0.0, h])
-        ax3.plot([-travel / 2 - 0.05, travel / 2 + 0.05], [0.03, 0.03], [0, 0], color="0.4", lw=2)
-        ax3.plot([-travel / 2 - 0.05, travel / 2 + 0.05], [-0.03, -0.03], [0, 0], color="0.4", lw=2)
-        ax3.add_collection3d(Poly3DCollection(_cuboid((row["Xc"], 0, 0.015), (0.06, 0.05, 0.015)),
-                                              facecolor="#8c8c8c", edgecolor="k", lw=0.3, alpha=0.9))
-        ax3.plot([row["Xc"]] * 2, [0, 0], [0.03, h], color="k", lw=3)
-        corners = np.array([piv + R @ np.array([sx * L, sy * L, 0]) for sx, sy in [(-1, -1), (1, -1), (1, 1), (-1, 1)]])
-        ax3.add_collection3d(Poly3DCollection([corners], facecolor="#cfe3f5", edgecolor="#1f4e79", lw=1.2, alpha=0.75))
-        c = piv + R @ np.array([row["x"], row["y"], r])
-        ax3.plot_surface(c[0] + su, c[1] + sv, c[2] + sw, color="#b0b0b0", shade=True, linewidth=0)
-        refw = piv + R @ np.array([row["x_ref"], row["y_ref"], 0.001])
-        ax3.scatter(*refw, marker="x", color="r", s=40)
-        ax3.quiver(*piv, *(0.06 * R[:, 0]), color=COL["x"], lw=1)
-        ax3.quiver(*piv, *(0.06 * R[:, 1]), color=COL["y"], lw=1)
-        ax3.set_xlim(-travel / 2 - 0.08, travel / 2 + 0.08)
-        ax3.set_ylim(-0.2, 0.2)
-        ax3.set_zlim(0, 0.3)
-        ax3.set_box_aspect((travel + 0.16, 0.4, 0.3))
-        ax3.view_init(elev=22, azim=-60)
-        ax3.set_xlabel("world X [m]")
-        ax3.set_ylabel("world Y [m]")
-        ax3.set_zlabel("Z [m]")
+        draw_world(ax3, row, p, su, sv, sw)
         ax3.set_title(f"World view   t = {row['t']:.3f} s (logged)", fontsize=10)
 
         axt.cla()
@@ -144,5 +168,48 @@ def animate(log, info, p, title, path, fps=30, trail=1.0):
     fig.suptitle(title, fontsize=11, x=0.5, y=0.985)
     anim = animation.FuncAnimation(fig, draw, frames=len(idx), blit=False)
     anim.save(path, writer=animation.FFMpegWriter(fps=fps, bitrate=3000))
+    plt.close(fig)
+    return len(idx)
+
+
+def animate_compare(logs, p, title, path, fps=30):
+    """Side-by-side demo: one close-up 3D view per controller plus a shared displacement strip.
+
+    logs: {label: log}. All logs must share the same time grid; frames are logged samples only.
+    """
+    labels = list(logs)
+    t = logs[labels[0]]["t"].to_numpy()
+    for lb in labels[1:]:
+        assert np.array_equal(logs[lb]["t"].to_numpy()[: len(t)], t), "logs must share the time grid"
+    idx = frame_indices(t, fps)
+    su, sv, sw = sphere_mesh(p["ball"]["radius"])
+    n = len(labels)
+    fig = plt.figure(figsize=(12.8, 7.2), dpi=100)
+    axs3 = [fig.add_axes([i / n, 0.30, 1 / n, 0.54], projection="3d") for i in range(n)]
+    axs = fig.add_axes([0.07, 0.07, 0.88, 0.2])
+    cols = ["#2a78d6", "#1baf7a", "#eb6834", "#e87ba4"]
+    for lb, c in zip(labels, cols):
+        axs.plot(t, 1e3 * logs[lb]["x"], color=c, lw=1.4, label=lb)
+    axs.set(xlim=(t[0], t[-1]), xlabel="t [s]", ylabel="ball x [mm]")
+    axs.grid(alpha=0.3)
+    axs.legend(loc="upper right", fontsize=9)
+    cursor = axs.axvline(0, color="k", lw=0.8)
+
+    def draw(k):
+        i = idx[k]
+        for ax, lb, c in zip(axs3, labels, cols):
+            row = logs[lb].iloc[i]
+            draw_world(ax, row, p, su, sv, sw, labels=False, still=True)
+            ax.set_xticklabels([]); ax.set_yticklabels([]); ax.set_zticklabels([])
+            ax.set_title(f"{lb}\nball x = {1e3 * row['x']:+6.1f} mm   α = {np.rad2deg(row['alpha']):+5.1f}°",
+                         fontsize=11, color=c)
+        row = logs[labels[0]].iloc[i]
+        fig.suptitle(f"{title}\nt = {row['t']:.2f} s   carriage Xc = {row['Xc']:+.3f} m   "
+                     f"ac = {row['ac']:+.2f} m/s²   (logged states)", fontsize=12, y=0.985)
+        cursor.set_xdata([row["t"], row["t"]])
+        return []
+
+    anim = animation.FuncAnimation(fig, draw, frames=len(idx), blit=False)
+    anim.save(path, writer=animation.FFMpegWriter(fps=fps, bitrate=4000))
     plt.close(fig)
     return len(idx)
