@@ -3,25 +3,27 @@
     "id": "G2a_tilt_step",
     "failed": true,
     "fail_reason": "rim",
-    "fail_time": 1.385,
-    "max_abs_x_mm": 87.50288642904316,
+    "fail_time": 1.3880000000000001,
+    "max_abs_x_mm": 87.6865196320901,
     "max_abs_y_mm": 0.0,
     "eps_rot_max": 0.545415391248228,
-    "eps_rot_rms": 0.0588491207079046,
+    "eps_rot_rms": 0.05878367911415408,
     "authority": 1.8135861667904722,
-    "validity_ok": true
+    "a1_dev_max_mm": 0.4373920358616695,
+    "a1_ok": false
   },
   {
     "id": "G2b_diag_tilt",
     "failed": true,
     "fail_reason": "rim",
-    "fail_time": 1.984,
-    "max_abs_x_mm": 87.59533671041521,
-    "max_abs_y_mm": 87.57678411504591,
+    "fail_time": 1.987,
+    "max_abs_x_mm": 87.58432093454752,
+    "max_abs_y_mm": 87.57272710644324,
     "eps_rot_max": 0.385666921715136,
-    "eps_rot_rms": 0.03510130144781355,
+    "eps_rot_rms": 0.03507435997188006,
     "authority": 1.8135861667904722,
-    "validity_ok": true
+    "a1_dev_max_mm": 0.7596766592332109,
+    "a1_ok": false
   },
   {
     "id": "G2c_level_scurve",
@@ -33,30 +35,33 @@
     "eps_rot_max": 0.0,
     "eps_rot_rms": 0.0,
     "authority": 1.8135861667904722,
-    "validity_ok": true
+    "a1_dev_max_mm": 0.0,
+    "a1_ok": true
   },
   {
     "id": "G2d_ff_scurve",
     "failed": false,
     "fail_reason": "",
     "fail_time": NaN,
-    "max_abs_x_mm": 18.277209671802318,
+    "max_abs_x_mm": 80.25952424826224,
     "max_abs_y_mm": 0.0,
-    "eps_rot_max": 0.6367522678320173,
-    "eps_rot_rms": 0.12398592700372009,
+    "eps_rot_max": 0.6797982201655083,
+    "eps_rot_rms": 0.12402213274005533,
     "authority": 1.8135861667904722,
-    "validity_ok": true
+    "a1_dev_max_mm": 80.26388684692917,
+    "a1_ok": false
   },
   {
     "id": "G2e_ff_trapezoid",
     "failed": false,
     "fail_reason": "",
     "fail_time": NaN,
-    "max_abs_x_mm": 36.13578625219875,
+    "max_abs_x_mm": 15.225599940086386,
     "max_abs_y_mm": 0.0,
-    "eps_rot_max": 3.147518778226899,
-    "eps_rot_rms": 0.42673793560544626,
+    "eps_rot_max": 3.147512128126106,
+    "eps_rot_rms": 0.42327327094497236,
     "authority": 1.8135861667904722,
-    "validity_ok": false
+    "a1_dev_max_mm": 30.723178299173036,
+    "a1_ok": false
   }
 ]

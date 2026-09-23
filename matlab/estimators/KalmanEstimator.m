@@ -14,11 +14,13 @@ classdef KalmanEstimator < handle
             obj.x = [];
         end
         function xo = update(obj, y, u_prev, ac_prev)
+            % Dropped frame (NaN): prediction only, no correction.
             if isempty(obj.x)
+                if any(isnan(y)), xo = nan(4, 1); return; end
                 obj.x = [y; 0; 0];
             else
                 xm = obj.Ad*obj.x + obj.Bd*u_prev + obj.Ed*ac_prev;
-                obj.x = xm + obj.Mk*(y - obj.C*xm);
+                if any(isnan(y)), obj.x = xm; else, obj.x = xm + obj.Mk*(y - obj.C*xm); end
             end
             xo = obj.x;
         end

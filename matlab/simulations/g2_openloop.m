@@ -21,11 +21,14 @@ for n = 1:numel(cases)
         ctl = OpenLoopController(@(t, ac) v*(t >= ton));
     end
     [log, ~, info] = bbp_simulate(p, ctl, prof, c.T, c.z0(:), struct('variant', c.variant));
+    log_q = bbp_simulate(p, ctl, prof, c.T, c.z0(:), struct('variant', 'servo'));
+    a1 = bbp_a1_check(log_q, log);
     writetable(log, fullfile(out, [c.id '_matlab.csv']));
     bbp_plot_timeseries(log, info, p, [c.id ': ' c.desc], fullfile(out, [c.id '_matlab.png']));
     row = struct('id', c.id, 'failed', info.failed, 'fail_reason', info.fail_reason, 'fail_time', info.fail_time, ...
         'max_abs_x_mm', 1e3*max(abs(log.x)), 'max_abs_y_mm', 1e3*max(abs(log.y)), ...
-        'eps_rot_max', info.eps_rot_max, 'eps_rot_rms', info.eps_rot_rms, 'validity_ok', info.validity_ok);
+        'eps_rot_max', info.eps_rot_max, 'eps_rot_rms', info.eps_rot_rms, ...
+        'a1_dev_max_mm', a1.a1_dev_max_mm, 'a1_ok', a1.a1_ok);
     summary = [summary, row]; %#ok<AGROW>
     disp(row);
     if any(strcmp(c.id, animate_ids))

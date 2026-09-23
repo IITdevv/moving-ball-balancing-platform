@@ -42,8 +42,8 @@ def plot_timeseries(log, info, p, title, path, ctrl=None):
     ax[2].legend(fontsize=7, ncol=3)
     if np.isfinite(log["eps_rot"]).any():
         ax[3].plot(t, log["eps_rot"], color="k", label="eps_rot (neglected rotating-frame bound)")
-        ax[3].axhline(0.10 * info["authority"], color="r", ls="--", lw=0.8,
-                      label=f"10 % of tilt authority (RMS criterion); run RMS = {info['eps_rot_rms']:.3f}")
+        ax[3].set_title(f"indicator only; run RMS = {info['eps_rot_rms']:.3f} m/s², "
+                        f"tilt authority = {info['authority']:.2f} m/s²", fontsize=8)
         ax[3].legend(fontsize=7)
     else:
         ax[3].text(0.5, 0.5, "eps_rot undefined for the ideal-angle variant", ha="center", transform=ax[3].transAxes)

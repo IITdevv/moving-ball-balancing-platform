@@ -51,7 +51,7 @@ def compare_figure(case, runs, p, path):
     for a in ax.flat:
         a.grid(alpha=0.3)
         a.legend(fontsize=6, ncol=2)
-    fig.suptitle(f"{case['id']} ({case['kind']}), truth plant = servo variant, identical limits/reference/noise", fontsize=10)
+    fig.suptitle(f"{case['id']} ({case['kind']}), truth plant = full rotating-plate model + servo, identical limits/reference/noise", fontsize=10)
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -76,12 +76,15 @@ def main():
         for cid in g["controllers"]:
             ctrl = Ct.make_controller(cid, p)
             log, clog, info = simulate(p, ctrl, Sc.profile(case, p), case["T"], Sc.z0(case),
-                                       ref_fun=Sc.ref_fun(case), noise=nz)
+                                       ref_fun=Sc.ref_fun(case), noise=nz, drop=Sc.drop_mask(case, N), variant="full")
             runs[cid] = (log, clog, info)
+            # reduced (quasi-static) model with identical inputs -> assumption-A1 deviation
+            log_q, _, _ = simulate(p, Ct.make_controller(cid, p), Sc.profile(case, p), case["T"], Sc.z0(case),
+                                   ref_fun=Sc.ref_fun(case), noise=nz, drop=Sc.drop_mask(case, N), variant="servo")
             log.to_csv(out / f"{case['id']}__{fname(cid)}_python.csv", index=False, float_format="%.17g")
             m = metrics.compute(log, clog, info, p, case["kind"], case.get("t_eval_start", 0.0),
                                 case.get("ref", {}).get("t_step"))
-            rows.append(dict(case=case["id"], controller=cid, **m))
+            rows.append(dict(case=case["id"], controller=cid, **m, **metrics.a1_check(log_q, log)))
             if f"{case['id']}:{cid}" in a.animate:
                 viz.animate(log, info, p, f"{a.gate.upper()} {case['id']} — {cid} (servo plant{', noisy camera' if g['noise'] else ''})",
                             out / f"{case['id']}__{fname(cid)}_python.mp4")
@@ -89,7 +92,7 @@ def main():
     df = pd.DataFrame(rows)
     df.to_csv(out / "metrics_python.csv", index=False, float_format="%.6g")
     with pd.option_context("display.width", 250, "display.max_columns", 30):
-        print(df[["case", "controller", "failed", "validity_ok", "rmse_mm", "peak_err_mm", "settle_s", "overshoot_pct",
+        print(df[["case", "controller", "failed", "a1_ok", "a1_dev_max_mm", "rmse_mm", "peak_err_mm", "settle_s", "overshoot_pct",
                   "tilt_rms_deg", "sat_time_s", "terminal_mm", "est_vel_rmse_mms", "eps_rot_rms"]].round(3).to_string(index=False))
 
 

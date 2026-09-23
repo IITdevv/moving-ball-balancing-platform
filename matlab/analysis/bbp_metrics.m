@@ -3,7 +3,7 @@ function m = bbp_metrics(log, ctrl, info, p, kind, t_eval_start, t_step)
 t = log.t; ex = log.x - log.x_ref; ey = log.y - log.y_ref; er = hypot(ex, ey);
 if strcmp(kind, 'step'), t0 = t_step; else, t0 = t_eval_start; end
 w = t >= t0 - 1e-12;
-m.failed = info.failed; m.fail_reason = info.fail_reason; m.validity_ok = info.validity_ok;
+m.failed = info.failed; m.fail_reason = info.fail_reason;
 m.eps_rot_rms = info.eps_rot_rms; m.eps_rot_max = info.eps_rot_max;
 m.rmse_mm = 1e3*sqrt(mean(er(w).^2));
 m.rmse_x_mm = 1e3*sqrt(mean(ex(w).^2)); m.rmse_y_mm = 1e3*sqrt(mean(ey(w).^2));

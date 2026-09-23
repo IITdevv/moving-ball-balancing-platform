@@ -72,13 +72,20 @@ class DiffVelocity:
         self.reset()
 
     def reset(self):
-        self.y_prev, self.v = None, np.zeros(2)
+        self.y_prev, self.v, self.missed = None, np.zeros(2), 0
 
     def update(self, y, u_prev, ac_prev):
+        """Dropped frame (NaN): hold the last valid position and velocity; the next difference spans the gap."""
+        if np.isnan(y).any():
+            self.missed += 1
+            if self.y_prev is None:
+                return np.full(4, np.nan)
+            return np.concatenate([self.y_prev, self.v])
         if self.y_prev is None:
             self.v = np.zeros(2)
         else:
-            self.v = self.a * self.v + (1 - self.a) * (y - self.y_prev) / self.Ts
+            self.v = self.a * self.v + (1 - self.a) * (y - self.y_prev) / (self.Ts * (self.missed + 1))
+        self.missed = 0
         self.y_prev = np.array(y, float)
         return np.concatenate([y, self.v])
 
@@ -96,11 +103,14 @@ class KalmanEstimator:
         self.x = None
 
     def update(self, y, u_prev, ac_prev):
+        """Dropped frame (NaN): prediction only, no correction."""
         if self.x is None:
+            if np.isnan(y).any():
+                return np.full(4, np.nan)
             self.x = np.concatenate([y, np.zeros(2)])
         else:
             xm = self.Ad @ self.x + self.Bd @ u_prev + self.Ed[:, 0] * ac_prev
-            self.x = xm + self.Mk @ (y - self.C @ xm)
+            self.x = xm if np.isnan(y).any() else xm + self.Mk @ (y - self.C @ xm)
         return self.x.copy()
 
 
@@ -142,7 +152,7 @@ class PID:
         y = np.asarray(y, float)
         r, rd, u_ref = _split_ref(ref, self.p)
         self.xhat = self.vel.update(y, None, None)
-        e = y - r
+        e = self.xhat[:2] - r          # == y - r for a valid frame
         g = self.g
         u_unsat = -(g["Kp"] * e + g["Ki"] * self.I + g["Kd"] * (self.xhat[2:] - rd)) + u_ref + _ff(self.p, self.ff, ac)
         u = np.clip(u_unsat, -self.lim, self.lim)
@@ -181,7 +191,7 @@ class LQR:
         u_unsat = u_unsat + u_ref + _ff(self.p, self.ff, ac)
         u = np.clip(u_unsat, -self.lim, self.lim)
         if self.integral:
-            e = y - r
+            e = (y if not np.isnan(y).any() else self.xhat[:2]) - r
             self.xi = self.xi + self.Ts * e * _integrate_mask(u_unsat, self.lim, e)
         self.u_prev, self.ac_prev = u, ac
         return u

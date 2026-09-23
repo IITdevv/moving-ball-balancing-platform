@@ -39,7 +39,7 @@ classdef LQRController < handle
             u_unsat = u_unsat + u_ref + bbp_ff(obj.p, obj.ff, ac);
             u = min(max(u_unsat, -obj.lim), obj.lim);
             if obj.integral
-                e = y - r;
+                if any(isnan(y)), e = obj.xhat(1:2) - r; else, e = y - r; end
                 obj.xi = obj.xi + obj.Ts*e.*bbp_integrate_mask(u_unsat, obj.lim, e);
             end
             obj.u_prev = u; obj.ac_prev = ac;

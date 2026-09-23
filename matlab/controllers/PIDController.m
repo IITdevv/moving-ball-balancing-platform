@@ -21,7 +21,7 @@ classdef PIDController < handle
         function u = step(obj, ~, y, ref, ac)
             [r, rd, u_ref] = bbp_split_ref(ref, obj.p);
             obj.xhat = obj.vel.update(y(:), [], []);
-            e = y(:) - r;
+            e = obj.xhat(1:2) - r;          % == y - r for a valid frame
             u_unsat = -(obj.g.Kp*e + obj.g.Ki*obj.I + obj.g.Kd*(obj.xhat(3:4) - rd)) + u_ref + bbp_ff(obj.p, obj.ff, ac);
             u = min(max(u_unsat, -obj.lim), obj.lim);
             obj.I = obj.I + obj.Ts*e.*bbp_integrate_mask(u_unsat, obj.lim, e);

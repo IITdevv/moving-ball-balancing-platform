@@ -26,7 +26,7 @@ ylabel(ax, 'carriage'); legend(ax, 'FontSize', 7, 'NumColumns', 3); grid(ax, 'on
 ax = nexttile(tl); hold(ax, 'on');
 if any(isfinite(log.eps_rot))
     plot(ax, log.t, log.eps_rot, 'k', 'DisplayName', 'eps_{rot}');
-    yline(ax, 0.10*info.authority, 'r--', 'DisplayName', sprintf('10%% authority; run RMS = %.3f', info.eps_rot_rms));
+    title(ax, sprintf('indicator only; run RMS = %.3f m/s^2, tilt authority = %.2f m/s^2', info.eps_rot_rms, info.authority), 'FontSize', 8);
     legend(ax, 'FontSize', 7);
 end
 ylabel(ax, '[m/s^2]'); xlabel(ax, 't [s]'); grid(ax, 'on');

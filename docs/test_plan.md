@@ -1,11 +1,15 @@
 # Test plan and acceptance thresholds
 
-The trial IDs follow guide §9. The **nominal truth plant** is the quasi-static nonlinear model with
-servo lag, rate limit and tilt saturation. The controller runs at Ts = 20 ms with ZOH, and the
+The trial IDs follow guide §9. The **nominal truth plant** is the full rotating-plate rolling model
+(model_derivation §6.2) with servo lag, rate limit and tilt saturation. The controller runs at Ts = 20 ms with ZOH, and the
 integrator is RK4 with a 1 ms step.
 
 **Failure** is any of the following: |x| or |y| ≥ rim (87.5 mm), normal force ≤ 0, or
-RMS(eps_rot) > 0.10 × authority (reported as a validity failure). A failed run is never counted as a success.
+a failed run is never counted as a success.
+
+**Reduced-model validity** is reported as `a1_dev_max_mm`: the maximum ball-position difference
+between the quasi-static model and the full model under identical inputs. `a1_ok` means a deviation
+of 1 mm or less.
 
 **Settling time** is the last time the radial error exceeds max(2 mm, 2 % of the initial error).
 

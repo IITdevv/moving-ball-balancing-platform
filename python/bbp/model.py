@@ -155,3 +155,62 @@ def rot_validity(alpha, beta, alpha_dot, beta_dot, alpha_ddot, beta_ddot, x, y, 
 
 def authority(p):
     return p["gamma"] * p["gravity"] * np.sin(p["plate"]["tilt_limit"])
+
+
+def _omega(beta, ad, bd, add, bdd):
+    cb, sb = np.cos(beta), np.sin(beta)
+    W = np.array([-bd, ad * cb, ad * sb])
+    Wd = np.array([-bdd, add * cb - ad * bd * sb, add * sb + ad * bd * cb])
+    return W, Wd
+
+
+def accel_full(q, alpha, beta, ad, bd, add, bdd, ac, p):
+    """Rigid-body rolling (no slip) on a rotating, translating plate (docs section 6.2).
+
+    q = [x, y, vx, vy, w_n] with w_n the ball's spin about the plate normal RELATIVE to the plate.
+    rho'' = gamma * { [f - W' x rho - W x (W x rho) - 2 W x v]_t - c r [W' x n + (W x w_r) x n]_t },
+    w_n'  = -(W')_n - (W x w_r)_n,   w_r = (n x v)/r + w_n n,   c = I/(m r^2).
+    Returns (ax, ay, w_n_dot).
+    """
+    r, c = p["ball"]["radius"], p["ball"]["inertia_coeff"]
+    W, Wd = _omega(beta, ad, bd, add, bdd)
+    R = rotation(alpha, beta)
+    f = R.T @ np.array([-ac, 0.0, -p["gravity"]])
+    rho = np.array([q[0], q[1], r])
+    v = np.array([q[2], q[3], 0.0])
+    n = np.array([0.0, 0.0, 1.0])
+    wr = np.array([-q[3] / r, q[2] / r, q[4]])
+    Wxwr = np.cross(W, wr)
+    br = f - np.cross(Wd, rho) - np.cross(W, np.cross(W, rho)) - 2.0 * np.cross(W, v) \
+        - c * r * (np.cross(Wd, n) + np.cross(Wxwr, n))
+    g = p["gamma"]
+    return g * br[0], g * br[1], -Wd[2] - Wxwr[2]
+
+
+def _servo_kin(z, cmd, p):
+    th = z[4:6]
+    lim, tau, rl = p["plate"]["tilt_limit"], p["actuator"]["tau"], p["actuator"]["rate_limit"]
+    unsat = (np.clip(np.asarray(cmd, float), -lim, lim) - th) / tau
+    rate = servo_rates(th, cmd, p)
+    thdd = np.where(np.abs(unsat) < rl, -rate / tau, 0.0)   # d/dt of the first-order servo rate
+    return rate, thdd
+
+
+def f_servo_full(z, cmd, ac, p):
+    """7-state full model z = [x, y, vx, vy, alpha, beta, w_n] with first-order rate-limited servos.
+
+    Command-update rate jumps are applied as impulses by the engine (full_impulse).
+    """
+    rate, thdd = _servo_kin(z, cmd, p)
+    ax, ay, wnd = accel_full(np.r_[z[:4], z[6]], z[4], z[5], rate[0], rate[1], thdd[0], thdd[1], ac, p)
+    return np.array([z[2], z[3], ax, ay, rate[0], rate[1], wnd])
+
+
+def full_impulse(z, cmd_old, cmd_new, p):
+    """Jumps (dvx, dvy, dw_n) from integrating the W' terms across a servo-rate jump dW."""
+    dr = servo_rates(z[4:6], np.asarray(cmd_new, float), p) - servo_rates(z[4:6], np.asarray(cmd_old, float), p)
+    dW, _ = _omega(z[5], dr[0], dr[1], 0.0, 0.0)
+    r, c, g = p["ball"]["radius"], p["ball"]["inertia_coeff"], p["gamma"]
+    rho, n = np.array([z[0], z[1], r]), np.array([0.0, 0.0, 1.0])
+    j = -g * (np.cross(dW, rho) + c * r * np.cross(dW, n))
+    return np.array([j[0], j[1], -dW[2]])

@@ -1,5 +1,5 @@
-PASS  G2a_tilt_step                    rows 1386/1386  max|dpos| = 1.11e-16 m  worst column vx = 5.13e-16
-PASS  G2b_diag_tilt                    rows 1985/1985  max|dpos| = 1.11e-16 m  worst column vx = 5.27e-16
+PASS  G2a_tilt_step                    rows 1389/1389  max|dpos| = 1.11e-16 m  worst column vx = 5.00e-16
+PASS  G2b_diag_tilt                    rows 1988/1988  max|dpos| = 1.11e-16 m  worst column vy = 5.13e-16
 PASS  G2c_level_scurve                 rows 921/921  max|dpos| = 1.11e-16 m  worst column ac = 1.33e-15
-PASS  G2d_ff_scurve                    rows 7001/7001  max|dpos| = 1.01e-16 m  worst column ac = 4.88e-15
-PASS  G2e_ff_trapezoid                 rows 7001/7001  max|dpos| = 2.01e-16 m  worst column eps_rot = 5.77e-15
+PASS  G2d_ff_scurve                    rows 7001/7001  max|dpos| = 3.05e-16 m  worst column ac = 4.88e-15
+PASS  G2e_ff_trapezoid                 rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 4.88e-15

@@ -36,5 +36,13 @@ def profile(case, p):
 
 def z0(case):
     z = np.zeros(6)
-    z[:2] = case["z0"]
+    z[: len(case["z0"])] = case["z0"]
     return z
+
+
+def drop_mask(case, N):
+    d = case.get("drop")
+    k = np.arange(N)
+    if d is None:
+        return np.zeros(N, bool)
+    return (k % d["every"] == d["offset"]) | ((k >= d["burst"][0]) & (k < d["burst"][1]))

@@ -8,7 +8,7 @@ def compute(log, ctrl, info, p, kind, t_eval_start=0.0, t_step=None):
     er = np.hypot(ex, ey)
     t0 = t_step if kind == "step" else t_eval_start
     w = t >= t0 - 1e-12
-    m = dict(failed=info["failed"], fail_reason=info["fail_reason"], validity_ok=info["validity_ok"],
+    m = dict(failed=info["failed"], fail_reason=info["fail_reason"],
              eps_rot_rms=info["eps_rot_rms"], eps_rot_max=info["eps_rot_max"])
     m["rmse_mm"] = 1e3 * np.sqrt(np.mean(er[w] ** 2))
     m["rmse_x_mm"] = 1e3 * np.sqrt(np.mean(ex[w] ** 2))
@@ -48,3 +48,15 @@ def compute(log, ctrl, info, p, kind, t_eval_start=0.0, t_step=None):
     else:
         m["est_pos_rmse_mm"] = m["est_vel_rmse_mms"] = np.nan
     return m
+
+
+A1_TOL_MM = 1.0   # model-validity threshold: max position change between the quasi-static and full models
+
+
+def a1_check(log, log_frame):
+    # log = reduced quasi-static model, log_frame = full model (truth)
+    """Assumption-A1 sensitivity: max |ball position difference| between the quasi-static (servo) and full rotating-plate model."""
+    n = min(len(log), len(log_frame))
+    d = np.hypot(log["x"].to_numpy()[:n] - log_frame["x"].to_numpy()[:n], log["y"].to_numpy()[:n] - log_frame["y"].to_numpy()[:n])
+    dev = 1e3 * float(np.max(d))
+    return dict(a1_dev_max_mm=dev, a1_ok=bool(dev <= A1_TOL_MM and len(log) == len(log_frame)))

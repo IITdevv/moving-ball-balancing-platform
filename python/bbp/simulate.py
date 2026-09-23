@@ -27,7 +27,7 @@ class OpenLoop:
 
 
 def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, noise=None,
-             ac_gain=1.0, latency=None, stop_on_failure=True):
+             ac_gain=1.0, latency=None, stop_on_failure=True, drop=None):
     """Run one trial. p = TRUTH plant parameters (may differ from the controller's design parameters)."""
     Ts, dt = p["sensor"]["sample_time"], p["simulation"]["dt_integrator"]
     nsub = int(round(Ts / dt))
@@ -35,10 +35,12 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
     N = int(round(T / Ts))
     L = p["sensor"]["latency_samples"] if latency is None else latency
     lim = p["plate"]["tilt_limit"]
-    nz = 6 if variant == "servo" else 4
+    servo = variant in ("servo", "full")
+    nz = {"ideal": 4, "servo": 6, "full": 7}[variant]
     z = np.zeros(nz)
-    z[: len(z0)] = z0
-    f = M.f_servo if variant == "servo" else M.f_ideal
+    z[: min(len(z0), nz)] = np.asarray(z0)[:nz]
+    f = {"servo": M.f_servo, "full": M.f_servo_full, "ideal": M.f_ideal}[variant]
+    cmd_old = np.zeros(2)
 
     # carriage on the half-step grid: index 2*i -> t = i*dt
     th = np.arange(2 * N * nsub + 1) * (dt / 2)
@@ -48,6 +50,7 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
     if refs.shape[1] == 2:
         refs = np.hstack([refs, np.zeros((N, 4))])   # [r, r_dot, r_ddot]
     noise = np.zeros((N, 2)) if noise is None else np.asarray(noise)[:N]
+    drop = np.zeros(N, bool) if drop is None else np.asarray(drop, bool)[:N]
 
     nlog = N * nsub + 1
     Z = np.full((nlog, nz), np.nan)
@@ -60,13 +63,18 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
     i = 0
     for k in range(N):
         tk = k * Ts
-        y_buf.append(z[:2] + noise[k])
+        y_buf.append(np.full(2, np.nan) if drop[k] else z[:2] + noise[k])   # dropped frame -> NaN
         y_meas = y_buf[max(k - L, 0)]
         ac_meas = ac_gain * ac_h[2 * i]
         cmd = np.clip(controller.step(tk, y_meas, refs[k], ac_meas), -lim, lim)
         ctrl_t.append(tk); ctrl_y.append(y_meas); ctrl_u.append(cmd); ctrl_ref.append(refs[k]); ctrl_ac.append(ac_meas)
         ctrl_xhat.append(getattr(controller, "xhat", np.full(4, np.nan))[:4].copy())
         u_apply = cmd
+        if variant == "full":
+            jmp = M.full_impulse(z, cmd_old, cmd, p)
+            z[2:4] += jmp[:2]
+            z[6] += jmp[2]
+            cmd_old = cmd
         for _ in range(nsub):
             a0, a1, a2 = ac_h[2 * i], ac_h[2 * i + 1], ac_h[2 * i + 2]
             k1 = f(z, u_apply, a0, p)
@@ -81,7 +89,7 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
                 if max(abs(z[0]), abs(z[1])) >= p["rim"]:
                     fail_t, fail_reason = i * dt, "rim"
                 else:
-                    tilt = z[4:6] if variant == "servo" else u_apply
+                    tilt = z[4:6] if servo else u_apply
                     if M.normal_accel(tilt[0], tilt[1], a2, p) <= 0:
                         fail_t, fail_reason = i * dt, "contact"
             if stop_on_failure and np.isfinite(fail_t):
@@ -92,7 +100,9 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
     U[n - 1] = U[n - 2] if n > 1 else 0.0
     t = np.arange(n) * dt
     log = pd.DataFrame({"t": t, "x": Z[:n, 0], "y": Z[:n, 1], "vx": Z[:n, 2], "vy": Z[:n, 3]})
-    if variant == "servo":
+    if variant == "full":
+        log["w_n"] = Z[:n, 6]
+    if servo:
         log["alpha"], log["beta"] = Z[:n, 4], Z[:n, 5]
     else:
         log["alpha"], log["beta"] = U[:n, 0], U[:n, 1]
@@ -107,15 +117,14 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
     xh = np.array(ctrl_xhat)
     for j, name in enumerate(["x_hat", "y_hat", "vx_hat", "vy_hat"]):
         ctrl[name] = xh[:, j]
-    eps = rot_validity_from_log(log, p) if variant == "servo" else np.full(n, np.nan)
+    eps = rot_validity_from_log(log, p) if servo else np.full(n, np.nan)
     log["eps_rot"] = eps
     info = dict(variant=variant, controller=controller.name, design_model=controller.design_model,
                 profile=profile.name, failed=bool(np.isfinite(fail_t)), fail_time=fail_t,
-                fail_reason=fail_reason, eps_rot_max=float(np.nanmax(eps)) if variant == "servo" else np.nan,
-                eps_rot_rms=float(np.sqrt(np.nanmean(eps ** 2))) if variant == "servo" else np.nan,
+                fail_reason=fail_reason, eps_rot_max=float(np.nanmax(eps)) if servo else np.nan,
+                eps_rot_rms=float(np.sqrt(np.nanmean(eps ** 2))) if servo else np.nan,
                 authority=float(M.authority(p)))
-    # sustained neglected acceleration must stay below 10 % of the tilt authority (docs section 6)
-    info["validity_ok"] = (variant != "servo") or info["eps_rot_rms"] <= 0.10 * info["authority"]
+    # eps_rot is an INDICATOR only; the A1 deviation (quasi-static vs full model) is the validity measure
     return log, ctrl, info
 
 

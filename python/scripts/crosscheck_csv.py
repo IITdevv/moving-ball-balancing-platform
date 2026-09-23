@@ -7,7 +7,7 @@ import pandas as pd
 
 from bbp.model import REPO
 
-COLS = ["x", "y", "vx", "vy", "alpha", "beta", "alpha_cmd", "beta_cmd", "Xc", "Vc", "ac", "x_ref", "y_ref", "eps_rot"]
+COLS = ["x", "y", "vx", "vy", "w_n", "alpha", "beta", "alpha_cmd", "beta_cmd", "Xc", "Vc", "ac", "x_ref", "y_ref", "eps_rot"]
 
 
 def main():

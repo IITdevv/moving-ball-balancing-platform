@@ -1,20 +1,123 @@
 {
-  "_note": "G2 open-loop cases shared by MATLAB and Python. cmd.type: 'step' (value applied for t >= t_on) or 'ff' (alpha = atan(ac_meas/g), beta = 0).",
+  "_note": "G2 open-loop cases shared by MATLAB and Python. cmd.type: 'step' (value applied for t >= t_on) or 'ff' (alpha = atan(ac_meas/g), beta = 0). Truth plant: 'full' = verified rotating-plate rolling model with servo; A1 deviation vs the quasi-static 'servo' model is reported.",
   "cases": [
-    {"id": "G2a_tilt_step", "desc": "Stationary base, 2 deg alpha step at 0.5 s: ball rolls downhill to the rim",
-     "variant": "servo", "profile": {"kind": "stationary"}, "T": 4.0, "z0": [0, 0, 0, 0, 0, 0],
-     "cmd": {"type": "step", "t_on": 0.5, "value": [0.03490658503988659, 0.0]}},
-    {"id": "G2b_diag_tilt", "desc": "Stationary base, 1 deg on both axes from (-40,-40) mm: two-axis coupling",
-     "variant": "servo", "profile": {"kind": "stationary"}, "T": 4.0, "z0": [-0.04, -0.04, 0, 0, 0, 0],
-     "cmd": {"type": "step", "t_on": 0.5, "value": [0.017453292519943295, 0.017453292519943295]}},
-    {"id": "G2c_level_scurve", "desc": "S-curve carriage move with plate commanded level: ball lags and hits the rim",
-     "variant": "servo", "profile": {"kind": "scurve", "scale": 1.0}, "T": 7.0, "z0": [0, 0, 0, 0, 0, 0],
-     "cmd": {"type": "step", "t_on": 0.0, "value": [0.0, 0.0]}},
-    {"id": "G2d_ff_scurve", "desc": "S-curve carriage move with open-loop tilt alpha = atan(ac/g) only",
-     "variant": "servo", "profile": {"kind": "scurve", "scale": 1.0}, "T": 7.0, "z0": [0, 0, 0, 0, 0, 0],
-     "cmd": {"type": "ff"}},
-    {"id": "G2e_ff_trapezoid", "desc": "Trapezoidal carriage move with open-loop tilt alpha = atan(ac/g) only",
-     "variant": "servo", "profile": {"kind": "trapezoid", "scale": 1.0}, "T": 7.0, "z0": [0, 0, 0, 0, 0, 0],
-     "cmd": {"type": "ff"}}
+    {
+      "id": "G2a_tilt_step",
+      "desc": "Stationary base, 2 deg alpha step at 0.5 s: ball rolls downhill to the rim",
+      "variant": "full",
+      "profile": {
+        "kind": "stationary"
+      },
+      "T": 4.0,
+      "z0": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cmd": {
+        "type": "step",
+        "t_on": 0.5,
+        "value": [
+          0.03490658503988659,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "G2b_diag_tilt",
+      "desc": "Stationary base, 1 deg on both axes from (-40,-40) mm: two-axis coupling",
+      "variant": "full",
+      "profile": {
+        "kind": "stationary"
+      },
+      "T": 4.0,
+      "z0": [
+        -0.04,
+        -0.04,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cmd": {
+        "type": "step",
+        "t_on": 0.5,
+        "value": [
+          0.017453292519943295,
+          0.017453292519943295
+        ]
+      }
+    },
+    {
+      "id": "G2c_level_scurve",
+      "desc": "S-curve carriage move with plate commanded level: ball lags and hits the rim",
+      "variant": "full",
+      "profile": {
+        "kind": "scurve",
+        "scale": 1.0
+      },
+      "T": 7.0,
+      "z0": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cmd": {
+        "type": "step",
+        "t_on": 0.0,
+        "value": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "G2d_ff_scurve",
+      "desc": "S-curve carriage move with open-loop tilt alpha = atan(ac/g) only",
+      "variant": "full",
+      "profile": {
+        "kind": "scurve",
+        "scale": 1.0
+      },
+      "T": 7.0,
+      "z0": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cmd": {
+        "type": "ff"
+      }
+    },
+    {
+      "id": "G2e_ff_trapezoid",
+      "desc": "Trapezoidal carriage move with open-loop tilt alpha = atan(ac/g) only",
+      "variant": "full",
+      "profile": {
+        "kind": "trapezoid",
+        "scale": 1.0
+      },
+      "T": 7.0,
+      "z0": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cmd": {
+        "type": "ff"
+      }
+    }
   ]
 }

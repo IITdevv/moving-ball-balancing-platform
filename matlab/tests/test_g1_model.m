@@ -123,3 +123,22 @@ tc.verifyEqual(bbp_rot_validity(0, 0, w, 0, 0, 0, x, 0, vx, 0, p), w^2*x, 'RelTo
 tc.verifyEqual(bbp_rot_validity(0, 0, 0, 0, 10, 0, 0, 0, 0, 0, p), 10*p.ball.radius, 'RelTol', 1e-12);
 tc.verifyEqual(bbp_rot_validity(0, 0, 0, w, 0, 0, 0, 0, 0, vx, p), 0, 'AbsTol', 1e-15);
 end
+
+function test_full_model_limits(tc)
+p = tc.TestData.p;
+rng(5);
+for i = 1:50
+    q = [0.03*randn(2,1); 0.1*randn(2,1); 3*randn];
+    a = -0.25 + 0.5*rand; b = -0.25 + 0.5*rand; ac = -2 + 4*rand;
+    [ax, ay, wnd] = bbp_accel_full(q, a, b, 0, 0, 0, 0, ac, p);
+    [qx, qy] = bbp_accel(a, b, ac, p);
+    tc.verifyEqual([ax ay wnd], [qx qy 0], 'AbsTol', 1e-14);
+end
+w = 1.5; x = 0.04; a = 0.1;
+ax = bbp_accel_full([x; 0; 0.2; 0; 0], a, 0, w, 0, 0, 0, 0, p);
+tc.verifyEqual(ax, p.gamma*(p.gravity*sin(a) + w^2*x), 'RelTol', 1e-12);          % ball-and-beam
+ax = bbp_accel_full(zeros(5,1), 0, 0, 0, 0, 10, 0, 0, p);
+tc.verifyEqual(ax, -10*p.ball.radius, 'RelTol', 1e-12);                           % spin-up, factor 1
+j = bbp_full_impulse([0.03; -0.01; 0; 0; 0; 0; 0], [0; 0], [0.04; 0], p);
+tc.verifyEqual(j(1), -0.04/p.actuator.tau*p.ball.radius, 'RelTol', 1e-12);
+end

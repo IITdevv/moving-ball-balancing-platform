@@ -3,23 +3,25 @@
     "id": "G2a_tilt_step",
     "failed": true,
     "fail_reason": "rim",
-    "fail_time": 1.385,
-    "max_abs_x_mm": 87.502886429043159,
+    "fail_time": 1.3880000000000001,
+    "max_abs_x_mm": 87.6865196320901,
     "max_abs_y_mm": 0,
     "eps_rot_max": 0.545415391248228,
-    "eps_rot_rms": 0.0588491207079046,
-    "validity_ok": true
+    "eps_rot_rms": 0.058783679114154046,
+    "a1_dev_max_mm": 0.43739203586166953,
+    "a1_ok": false
   },
   {
     "id": "G2b_diag_tilt",
     "failed": true,
     "fail_reason": "rim",
-    "fail_time": 1.984,
-    "max_abs_x_mm": 87.595336710415211,
-    "max_abs_y_mm": 87.576784115045911,
+    "fail_time": 1.987,
+    "max_abs_x_mm": 87.58432093454752,
+    "max_abs_y_mm": 87.572727106443239,
     "eps_rot_max": 0.385666921715136,
-    "eps_rot_rms": 0.035101301447813545,
-    "validity_ok": true
+    "eps_rot_rms": 0.035074359971880055,
+    "a1_dev_max_mm": 0.75967665923321093,
+    "a1_ok": false
   },
   {
     "id": "G2c_level_scurve",
@@ -30,28 +32,31 @@
     "max_abs_y_mm": 0,
     "eps_rot_max": 0,
     "eps_rot_rms": 0,
-    "validity_ok": true
+    "a1_dev_max_mm": 0,
+    "a1_ok": true
   },
   {
     "id": "G2d_ff_scurve",
     "failed": false,
     "fail_reason": "",
     "fail_time": null,
-    "max_abs_x_mm": 18.277209671802318,
+    "max_abs_x_mm": 80.2595242482625,
     "max_abs_y_mm": 0,
-    "eps_rot_max": 0.63675226783201733,
-    "eps_rot_rms": 0.12398592700372006,
-    "validity_ok": true
+    "eps_rot_max": 0.67979822016550873,
+    "eps_rot_rms": 0.12402213274005532,
+    "a1_dev_max_mm": 80.263886846929424,
+    "a1_ok": false
   },
   {
     "id": "G2e_ff_trapezoid",
     "failed": false,
     "fail_reason": "",
     "fail_time": null,
-    "max_abs_x_mm": 36.135786252198791,
+    "max_abs_x_mm": 15.225599940086386,
     "max_abs_y_mm": 0,
-    "eps_rot_max": 3.1475187782268992,
-    "eps_rot_rms": 0.42673793560544604,
-    "validity_ok": false
+    "eps_rot_max": 3.147512128126106,
+    "eps_rot_rms": 0.4232732709449723,
+    "a1_dev_max_mm": 30.7231782991731,
+    "a1_ok": false
   }
 ]

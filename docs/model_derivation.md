@@ -1,9 +1,17 @@
 # Model derivation (G0/G1)
 
-Status: **derived analytically, then checked numerically** by the G1 tests in MATLAB and Python.
-Model class: **reduced-order, quasi-static-orientation model**. This is option (ii) in the project
-guide §6.1. It is **not** a complete nonlinear rotating-frame model. Its validity is checked during
-every simulation with the indicator `eps_rot` in §6.
+Status: **derived analytically, then checked numerically** in MATLAB and Python.
+
+Two plant models are used:
+
+1. **Reduced quasi-static model** (§3). Guide option (ii). It is the basis for linearization and
+   controller design.
+2. **Full rotating-plate rolling model** (§6.2). Guide option (i). It keeps every rigid-body term
+   under no-slip. It is verified against an independent inertial-frame rigid-body simulation and is
+   the **truth plant** for all simulation trials from G2 onwards (decision D12).
+
+Every trial reports the **A1 deviation**: the maximum ball-position difference between the two
+models under identical inputs.
 
 ## 1. Frames and symbols
 
@@ -122,44 +130,67 @@ products (ac·α·β, α·β):
 
     Ad = [I Ts·I; 0 I],   Bd = k [Ts²/2 · I; Ts · I],   Ed = −γ [Ts²/2; 0; Ts; 0]
 
-## 6. Validity indicator for the quasi-static approximation (A1)
+## 6. Plate rotation: indicator and full model
 
-When the plate rotates, its angular velocity is **exactly** Ω = α̇ Y − β̇ x_T. Because Y ⊥ x_T:
+### 6.1 Frame-acceleration indicator eps_rot (reported, not a pass/fail criterion)
 
-    |Ω|² = α̇² + β̇²
-    |Ω̇|² = α̈² + β̈² + (α̇ β̇)²
-
-The quasi-static model neglects the frame accelerations of the rotating tray: the Euler, centrifugal
-and Coriolis terms. In tray-frame components, with ρ = (x, y, r) the ball-centre offset from the
-pivot and v = (vx, vy, 0):
+In tray-frame components, with ρ = (x, y, r) and v = (vx, vy, 0):
 
     Ω  = (−β̇, α̇ cos β, α̇ sin β)
     Ω̇  = (−β̈, α̈ cos β − α̇β̇ sin β, α̈ sin β + α̇β̇ cos β)
-    e  = −Ω̇ × ρ − Ω × (Ω × ρ) − 2 Ω × v
-    eps_rot = |(e_x, e_y)|        [m/s²]   (only the in-plane part accelerates the ball)
+    eps_rot = | (−Ω̇×ρ − Ω×(Ω×ρ) − 2Ω×v)_tangential |
 
-These terms are evaluated **exactly** from the logged states; they are not simulated. eps_rot omits
-the rolling factor γ < 1, so it overstates their effect on the ball by 1/γ = 1.4. For this gimbal
-the Coriolis term from α̇ acting on vx points along the plate normal, so it changes only the
-contact force. The part that matters for control is mostly Ω̇·r, a tangential kick from tilt
-acceleration acting at the ball-centre height, plus the centrifugal term Ω²·x.
+For the gimbal, |Ω|² = α̇² + β̇², because Y ⊥ x_T. In the logs, Ω̇ is a central difference of the
+servo rate over one control period Ts. eps_rot rises sharply with high-frequency tilt chatter,
+which barely moves the ball. That is why it is an indicator only. §6.2 gives the actual measure.
 
-The simulations report the peak and the RMS of eps_rot over each run. A run is inside the model's
-validity when **RMS(eps_rot) ≤ 0.10 × authority**, where authority = γ·g·sin(tilt_limit) =
-1.81 m/s² is the largest acceleration the tilt can produce. The peak is always reported alongside.
+### 6.2 Full rolling model on a rotating, translating plate
 
-Peaks occur at command steps. There, the first-order servo idealization makes the tilt rate jump
-instantly, so Ω̇ is taken as a central difference of the servo rate over one control period Ts rather
-than a pointwise derivative.
-The no-slip coupling of the ball's spin to the plate's rotation is a further neglected effect of
-the same order.
+The plate frame T rotates with Ω, and its origin (the pivot) translates with the carriage
+acceleration ac·X. The ball centre sits at ρ = (x, y, r) in T. The ball's absolute angular
+velocity is ω = Ω + ω_r, and c = I_b/(m r²).
 
-eps_rot is a **consistency indicator** for the frame-acceleration terms, not a solution of the full rotating-plate model. A scenario that fails the RMS criterion must be reported as outside the model's validity.
+1. **No slip.** The contact material point moves with the plate point beneath it. The pivot terms
+   cancel, leaving ρ̇ = r ω_r × n. This fixes the tangential part of ω_r = (n × ρ̇)/r + ω_n n. The
+   component ω_n (drilling spin relative to the plate) is an extra state.
+2. **Translation (inertial).** m[A_O + Ω̇×ρ + Ω×(Ω×ρ) + 2Ω×ρ̇ + ρ̈] = F + N n + m g.
+3. **Rotation.** I_b(Ω̇ + ω̇_r|_T + Ω×ω_r) = −r n × F, and ρ̈ = r ω̇_r|_T × n.
+4. **Eliminate F.** Use (n×F)×n = F_t and let f = g − A_O. Then
+
+       ρ̈ = γ { [ f − Ω̇×ρ − Ω×(Ω×ρ) − 2Ω×ρ̇ ]_t − c r [ Ω̇×n + (Ω×ω_r)×n ]_t }
+       ω̇_n = −Ω̇·n − (Ω×ω_r)·n
+
+**Limiting cases** (all are unit tests):
+
+| Case | Result |
+|---|---|
+| Ω = 0 | Reproduces §3 exactly |
+| Constant α̇ = w | ẍ = γ(g sin α + w² x), the classical ball-and-beam Lagrangian |
+| Plate spin-up under a ball at rest | ρ̈ = −r Ω̇×n. The ball centre stays inertially at rest, so the factor is 1, not γ |
+
+**Independent verification** (`test_full_model_matches_independent_inertial_rigid_body_simulation`):
+- The ball is treated as a free rigid body in the inertial frame, and the 3-component contact force
+  is solved at each RK4 stage from the acceleration-level no-slip constraint (a 9×9 linear system).
+- The plate follows prescribed aggressive two-axis tilting (0.15 rad at 7 rad/s, 0.12 rad at 5 rad/s)
+  on a sinusoidally accelerating carriage.
+- The plate-frame model agrees to within 1e-8 m after 1.5 s.
+- In the same case the quasi-static model deviates by more than 1 mm, so the test discriminates.
+
+**Servo rate jumps.** The first-order servo changes its rate instantly at each command update, so
+Ω jumps by ΔΩ. Integrating the terms that are linear in Ω̇ across the jump gives the impulses
+Δρ̇ = −γ[ΔΩ×ρ + c r ΔΩ×n]_t and Δω_n = −ΔΩ·n. The engine applies these (`full_impulse`).
+
+**Remaining assumptions for the full model:** A2 (no slip, no rolling or spin resistance), A4
+(rigid rail) and A5 (rim = failure). A1 and A3 are removed, because rotation terms and the
+ball-centre height r are kept. The pivot is still assumed to lie in the contact plane. A plate
+thickness above the pivot would add a constant normal offset to ρ, and is a candidate parameter
+to measure.
 
 ## 7. Actuator variants (kept separate)
 
 | Variant | Plant | States | Input |
 |---|---|---|---|
+| `full` | **Truth plant.** §6.2 model plus the servo below | 7: [x, y, vx, vy, α, β, ω_n] | [α_cmd, β_cmd] |
 | `ideal` | §3 model with α, β as inputs | 4 | [α, β] |
 | `servo` | §3 model plus τ θ̇ = θ_cmd − θ, with a rate limit and saturation of θ_cmd to the tilt limit | 6: [x, y, vx, vy, α, β] | [α_cmd, β_cmd] |
 

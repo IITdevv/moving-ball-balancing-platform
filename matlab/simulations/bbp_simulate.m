@@ -15,10 +15,12 @@ nsub = round(Ts/dt);
 assert(abs(nsub*dt - Ts) < 1e-12, 'sample time must be an integer multiple of dt');
 N = round(T/Ts);
 lim = p.plate.tilt_limit;
-servo = strcmp(variant, 'servo');
-nz = 4 + 2*servo;
-z = zeros(nz, 1); z(1:numel(z0)) = z0(:);
-if servo, f = @bbp_f_servo; else, f = @bbp_f_ideal; end
+servo = any(strcmp(variant, {'servo', 'full'}));
+full = strcmp(variant, 'full');
+nz = 4 + 2*servo + full;
+z = zeros(nz, 1); z0 = z0(:); m0 = min(numel(z0), nz); z(1:m0) = z0(1:m0);
+if full, f = @bbp_f_servo_full; elseif servo, f = @bbp_f_servo; else, f = @bbp_f_ideal; end
+cmd_old = zeros(2, 1);
 
 th = (0:2*N*nsub)' * (dt/2);
 [Xc_h, Vc_h, ac_h] = bbp_profile_eval(prof, th);
@@ -26,6 +28,7 @@ refs = ref_fun((0:N-1)' * Ts);
 if size(refs, 2) == 2, refs = [refs, zeros(N, 4)]; end   % [r, r_dot, r_ddot]
 noise = getopt(opts, 'noise', zeros(N, 2));
 noise = noise(1:N, :);
+drop = logical(getopt(opts, 'drop', false(N, 1))); drop = drop(1:N);
 
 nlog = N*nsub + 1;
 Z = nan(nlog, nz); U = nan(nlog, 2);
@@ -37,13 +40,18 @@ fail_t = NaN; fail_reason = '';
 i = 0; kdone = 0;
 for k = 0:N-1
     tk = k*Ts;
-    y_buf(k+1, :) = z(1:2)' + noise(k+1, :);
+    if drop(k+1), y_buf(k+1, :) = NaN; else, y_buf(k+1, :) = z(1:2)' + noise(k+1, :); end   % dropped frame -> NaN
     y_meas = y_buf(max(k-L, 0)+1, :)';
     ac_meas = ac_gain * ac_h(2*i+1);
     cmd = min(max(controller.step(tk, y_meas, refs(k+1, :)', ac_meas), -lim), lim);
     C_t(k+1) = tk; C_y(k+1, :) = y_meas'; C_u(k+1, :) = cmd'; C_ac(k+1) = ac_meas;
     xh = controller.xhat; C_xh(k+1, :) = xh(1:4)';
     kdone = k + 1;
+    if full
+        jmp = bbp_full_impulse(z, cmd_old, cmd, p);
+        z(3:4) = z(3:4) + jmp(1:2); z(7) = z(7) + jmp(3);
+        cmd_old = cmd;
+    end
     for s = 1:nsub
         a0 = ac_h(2*i+1); a1 = ac_h(2*i+2); a2 = ac_h(2*i+3);
         k1 = f(z, cmd, a0, p);
@@ -72,6 +80,7 @@ n = i + 1;
 if n > 1, U(n, :) = U(n-1, :); else, U(n, :) = 0; end
 t = (0:n-1)' * dt;
 log = table(t, Z(1:n,1), Z(1:n,2), Z(1:n,3), Z(1:n,4), 'VariableNames', {'t','x','y','vx','vy'});
+if full, log.w_n = Z(1:n,7); end
 if servo
     log.alpha = Z(1:n,5); log.beta = Z(1:n,6);
 else
@@ -93,8 +102,7 @@ end
 info = struct('variant', variant, 'controller', controller.name, 'design_model', controller.design_model, ...
     'profile', prof.name, 'failed', ~isnan(fail_t), 'fail_time', fail_t, 'fail_reason', fail_reason, ...
     'eps_rot_max', max(log.eps_rot), 'eps_rot_rms', sqrt(mean(log.eps_rot.^2)), 'authority', bbp_authority(p));
-% sustained neglected acceleration must stay below 10 % of the tilt authority (docs section 6)
-info.validity_ok = ~servo || info.eps_rot_rms <= 0.10*info.authority;
+% eps_rot is an INDICATOR only; the A1 deviation (quasi-static vs full model) is the validity measure
 end
 
 function v = getopt(s, name, default)
