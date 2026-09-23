@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PY=.venv/bin/python
 MATLAB=${MATLAB:-/Applications/MATLAB_R2025b.app/bin/matlab}
-GATES=${*:-"g1 g2 g3 g4 g5 g6"}
+GATES=${*:-"g1 g2 g3 g4 g5 g6 g7"}
 ANIM_g4="S2circ:LQI-diff S1c:LQR-diff"; ANIM_g5="S5b:LQR-kf S2circ:LQR-kf"
 ANIM_g6="S4scurve:LQR-kf+FFp S4scurve:LQR-kf"
 echo "== tests"; $PY -m pytest -q

@@ -1,0 +1,23 @@
+{
+  "_note": "G7 one-at-a-time robustness grid. 'overrides' change the TRUTH plant/sensor only; every controller keeps its nominal design. latency and noise are sensor properties of the truth system.",
+  "controllers": ["PID+FF", "LQR-kf+FFp", "LQI-kf+FF", "LQRs-kf+FFp"],
+  "cases": ["S1a", "S4scurve"],
+  "conditions": [
+    {"id": "nominal",      "overrides": []},
+    {"id": "hollow_ball",  "overrides": [["ball.inertia_coeff", 0.6666666666666666]]},
+    {"id": "ball_r20mm",   "overrides": [["ball.radius", 0.02]]},
+    {"id": "tau_20ms",     "overrides": [["actuator.tau", 0.02]]},
+    {"id": "tau_80ms",     "overrides": [["actuator.tau", 0.08]]},
+    {"id": "tau_120ms",    "overrides": [["actuator.tau", 0.12]]},
+    {"id": "rate_3rad_s",  "overrides": [["actuator.rate_limit", 3.0]]},
+    {"id": "tilt_8deg",    "overrides": [["plate.tilt_limit", 0.13962634015954636]]},
+    {"id": "ac_gain_0.8",  "overrides": [], "ac_gain": 0.8},
+    {"id": "ac_gain_1.2",  "overrides": [], "ac_gain": 1.2},
+    {"id": "latency_1",    "overrides": [["sensor.latency_samples", 1]]},
+    {"id": "latency_2",    "overrides": [["sensor.latency_samples", 2]]},
+    {"id": "noise_2mm",    "overrides": [["sensor.position_noise_std", 0.002]]},
+    {"id": "noise_4mm",    "overrides": [["sensor.position_noise_std", 0.004]]},
+    {"id": "combined",     "overrides": [["actuator.tau", 0.08], ["sensor.latency_samples", 1], ["sensor.position_noise_std", 0.002], ["ball.inertia_coeff", 0.6666666666666666]], "ac_gain": 1.2}
+  ],
+  "lti": {"controllers": ["PID", "LQR-diff", "LQR-kf", "LQI-kf", "LQRs-kf"], "latency": [0, 1, 2, 3], "tau": [0.02, 0.04, 0.08, 0.12]}
+}

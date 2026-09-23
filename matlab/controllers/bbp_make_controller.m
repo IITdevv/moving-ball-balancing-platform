@@ -6,6 +6,6 @@ if strcmp(base, 'PID')
     c = PIDController(p, ff);
 else
     parts = strsplit(base, '-');
-    c = LQRController(p, parts{2}, strcmp(parts{1}, 'LQI'), ff);
+    c = LQRController(p, parts{2}, strcmp(parts{1}, 'LQI'), ff, strcmp(parts{1}, 'LQRs'));
 end
 end

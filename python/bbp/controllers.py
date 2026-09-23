@@ -61,6 +61,32 @@ def kalman_design(p):
                 eig=np.linalg.eigvals(Ad - Ad @ Mk @ C))
 
 
+def lqr_servo_design(p):
+    """G7 mitigation: LQR on the 6-state servo-augmented model (tilt states unweighted, same Q/R otherwise)."""
+    Ts = p["sensor"]["sample_time"]
+    A6, B6, C6, _, E6 = M.linear_servo_model(p)
+    Ad, Bd, Ed = M.c2d(A6, B6, E6, Ts)
+    c = p["lqr"]
+    Q = np.diag([1 / c["x_max"] ** 2] * 2 + [1 / c["v_max"] ** 2] * 2 + [0.0, 0.0])
+    R = np.diag([1 / c["u_max"] ** 2] * 2)
+    K, P = dlqr(Ad, Bd, Q, R)
+    return dict(K=K, P=P, Ad=Ad, Bd=Bd, Q=Q, R=R, eig=np.linalg.eigvals(Ad - Bd @ K))
+
+
+def kalman_servo_design(p):
+    """6-state steady-state Kalman filter (servo states driven by the known command; same noise model)."""
+    Ts = p["sensor"]["sample_time"]
+    A6, B6, C6, _, E6 = M.linear_servo_model(p)
+    Ad, Bd, Ed = M.c2d(A6, B6, E6, Ts)
+    G = np.vstack([Ts ** 2 / 2 * np.eye(2), Ts * np.eye(2), np.zeros((2, 2))])
+    Qp = p["kalman"]["accel_noise_std"] ** 2 * G @ G.T
+    Rm = p["sensor"]["position_noise_std"] ** 2 * np.eye(2)
+    P = solve_discrete_are(Ad.T, C6.T, Qp, Rm)
+    Mk = P @ C6.T @ np.linalg.inv(C6 @ P @ C6.T + Rm)
+    return dict(Mk=Mk, P=P, Q_proc=Qp, R_meas=Rm, Ad=Ad, Bd=Bd, Ed=Ed, C=C6,
+                eig=np.linalg.eigvals(Ad - Ad @ Mk @ C6))
+
+
 class DiffVelocity:
     """Velocity from a first-order-filtered backward difference of the measured position."""
     name = "diff"
@@ -94,8 +120,9 @@ class KalmanEstimator:
     """Steady-state Kalman filter (predict with the applied command and measured ac, then correct)."""
     name = "kf"
 
-    def __init__(self, p):
-        d = kalman_design(p)
+    def __init__(self, p, servo=False):
+        d = kalman_servo_design(p) if servo else kalman_design(p)
+        self.n = d["Ad"].shape[0]
         self.Ad, self.Bd, self.Ed, self.C, self.Mk = d["Ad"], d["Bd"], d["Ed"], d["C"], d["Mk"]
         self.reset()
 
@@ -107,7 +134,7 @@ class KalmanEstimator:
         if self.x is None:
             if np.isnan(y).any():
                 return np.full(4, np.nan)
-            self.x = np.concatenate([y, np.zeros(2)])
+            self.x = np.concatenate([y, np.zeros(self.n - 2)])
         else:
             xm = self.Ad @ self.x + self.Bd @ u_prev + self.Ed[:, 0] * ac_prev
             self.x = xm if np.isnan(y).any() else xm + self.Mk @ (y - self.C @ xm)
@@ -177,15 +204,16 @@ class PID:
 class LQR:
     """u = -K (xhat - [r; r_dot]) [- Ki xi] + r_ddot/k + u_ff with a selectable velocity/state estimator."""
 
-    def __init__(self, p, estimator="diff", integral=False, ff=False):
-        self.p, self.ff, self.integral = p, bool(ff), integral
+    def __init__(self, p, estimator="diff", integral=False, ff=False, servo=False):
+        self.p, self.ff, self.integral, self.servo = p, bool(ff), integral, servo
         self.ff_preview = ff_preview_time(p, ff)
-        self.d = lqr_design(p, integral)
+        self.d = lqr_servo_design(p) if servo else lqr_design(p, integral)
         self.K = self.d["K"]
         self.lim, self.Ts = p["plate"]["tilt_limit"], p["sensor"]["sample_time"]
-        self.est = DiffVelocity(p) if estimator == "diff" else KalmanEstimator(p)
-        self.name = ("LQI" if integral else "LQR") + f"[{self.est.name}]" + {False: "", True: "+FF", "preview": "+FFp"}[ff]
-        self.design_model = "ideal 4-state, ZOH-discretised, Bryson-weighted DARE" + (" + position integrators" if integral else "")
+        self.est = DiffVelocity(p) if estimator == "diff" else KalmanEstimator(p, servo=servo)
+        self.name = ("LQRs" if servo else "LQI" if integral else "LQR") + f"[{self.est.name}]" + {False: "", True: "+FF", "preview": "+FFp"}[ff]
+        self.design_model = ("servo-augmented 6-state (G7 mitigation)" if servo else "ideal 4-state") + \
+            ", ZOH-discretised, Bryson-weighted DARE" + (" + position integrators" if integral else "")
         self.reset()
 
     def reset(self):
@@ -198,7 +226,15 @@ class LQR:
         y = np.asarray(y, float)
         r, rd, u_ref = _split_ref(ref, self.p)
         ac, ac_ff = _split_ac(ac)
-        self.xhat = self.est.update(y, self.u_prev, self.ac_prev)
+        xh = self.est.update(y, self.u_prev, self.ac_prev)
+        self.xhat = xh[:4]
+        if self.servo:
+            # tilt-state reference = the open-loop tilt that the reference and feedforward require
+            u0 = u_ref + _ff(self.p, self.ff, ac_ff)
+            u_unsat = u0 - self.K @ (xh - np.concatenate([r, rd, u0]))
+            u = np.clip(u_unsat, -self.lim, self.lim)
+            self.u_prev, self.ac_prev = u, ac
+            return u
         err = self.xhat - np.concatenate([r, rd])
         if self.integral:
             u_unsat = -(self.K[:, :4] @ err + self.K[:, 4:] @ self.xi)
@@ -220,4 +256,4 @@ def make_controller(cid, p):
     if base == "PID":
         return PID(p, ff=ff)
     kind, est = base.split("-")
-    return LQR(p, estimator=est, integral=(kind == "LQI"), ff=ff)
+    return LQR(p, estimator=est, integral=(kind == "LQI"), ff=ff, servo=(kind == "LQRs"))

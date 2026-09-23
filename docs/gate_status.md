@@ -68,3 +68,44 @@ Peak radial ball displacement and RMSE during an out-and-back move (0.4 m, 0.5 m
 - Tilt saturation occurs for up to 0.72 s without feedforward. With preview feedforward it is zero.
 - The quasi-static model deviates from the full model by 1.6–8.2 mm in these runs. The quasi-static
   model is **not** adequate for moving-base transients. Results use the full model.
+
+## G7: robustness (`results/g7/`)
+
+| G7 | Status | Evidence |
+|---|---|---|
+| G7 Robustness | PASSED 2026-09-23 | 12 pytest: controller state-space form = implemented controller, sample by sample; loop stability; margins on a known loop; margins bracketed by closed-loop eigenvalues. Python frequency-domain analysis vs MATLAB (toolbox `sigma`, eigenvalue bisection): spectral radius 9e-9, Ms/Mt 3e-8, PM 1e-3°, GM 1e-5 dB. 120/120 grid trajectories plus the metrics table agree |
+
+**Linear loop analysis** (loop broken at the plant input, linear servo plant; `lti_python.csv`, `sigma_ST.png`):
+
+| Controller (design model) | Ms | PM | GM up | Delay margin | Stable up to latency |
+|---|---|---|---|---|---|
+| PID (4-state) | 2.56 | 26.1° | 8.5 dB (and −15.5 dB) | 57 ms | 2 samples (3 unstable) |
+| LQR-diff (4-state) | 2.42 | 28.5° | 8.8 dB | 61 ms | 3 (Ms = 186: effectively marginal) |
+| LQR-kf (4-state) | 2.08 | 33.5° | 8.7 dB | 97 ms | ≥ 3 (Ms 5.5) |
+| LQI-kf (4-state) | 2.51 | 25.9° | 7.4 dB (and −14.0 dB) | 68 ms | 3 (Ms 20.7) |
+| **LQRs-kf (6-state servo)** | **1.71** | **42.1°** | **9.9 dB** | **133 ms** | ≥ 3 (Ms 3.1) |
+
+The ideal-angle designs lose most of their phase margin to the unmodelled 40 ms servo. Designing on
+the servo-augmented model recovers it.
+
+**Nonlinear one-at-a-time grid** (full-model truth, noisy camera, controllers at nominal design;
+`robust_python.csv`). Peak ball displacement [mm] during the S-curve carriage move:
+
+| Truth condition | PID+FF | LQR-kf+FFp | LQI-kf+FF | LQRs-kf+FFp |
+|---|---|---|---|---|
+| nominal | 14.0 | 5.3 | 12.8 | **2.7** |
+| hollow ball (γ = 0.6) | 11.1 | 5.3 | 11.7 | **2.8** |
+| servo τ = 20 / 80 / 120 ms | 8.1 / 19.9 / 40.6 | **2.0** / 13.9 / 31.8 | 8.9 / 27.2 / **FAIL (rim)** | 8.1 / **9.8 / 23.0** |
+| tilt limit 8° | 51.1 | 20.3 | 62.9 | **18.8** |
+| ac error ×0.8 / ×1.2 | 18.8 / **12.9** | 13.4 / 14.0 | 20.6 / 19.2 | **11.1** / 14.3 |
+| latency 1 / 2 samples | 16.3 / 17.5 | 4.9 / 5.7 | 14.7 / 19.7 | **2.7 / 2.7** |
+| camera noise 2 / 4 mm | 16.9 / 20.7 | 6.4 / 8.8 | 14.4 / 18.1 | **3.8 / 7.4** |
+| combined (τ 80 ms, latency 1, 2 mm noise, hollow ball, ac ×1.2) | 26.7 | 23.2 | 38.7 | **16.5** |
+
+- 1 of 120 runs failed: LQI-kf+FF with τ = 120 ms hits the rim.
+- An 8° tilt limit cannot cancel 2 m/s², which needs atan(2/9.81) = 11.5°. That is a physical
+  limit, not a control failure.
+- LQRs-kf is worse than LQR-kf when the real servo is *faster* than its model (20 ms). Model-based
+  compensation needs the servo to be identified.
+- Settling times in the noisy S1 runs are noise-limited (see G5). Terminal error: LQRs-kf is lowest
+  in every condition (0.35–1.72 mm).
