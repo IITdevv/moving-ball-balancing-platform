@@ -100,5 +100,36 @@
     "rate_max": 3.0,
     "accel_max": 50.0,
     "_note": "'+SR' controller option (Stage 3, provisional design choice): the commanded tilt slews toward the controller output with |rate| <= rate_max [rad/s] and |accel| <= accel_max [rad/s^2], braking so it does not overshoot. accel_max keeps accel_max * 0.0875 m (rim) ~ 0.45 g; rate_max covers the 2.3-2.7 rad/s the preview-FF move needs. Estimators are told the SHAPED command."
+  },
+  "hardware": {
+    "_note": "ASSUMED values for Stage 5 feasibility sizing only (no parts selected or measured). Replace with measured values before building.",
+    "plate": {
+      "material": "acrylic (PMMA)",
+      "density": 1190.0,
+      "thickness": 0.005,
+      "rim_height": 0.012,
+      "rim_thickness": 0.003,
+      "extra_mass": 0.03,
+      "_note": "plate top surface in the pivot plane (A3); extra_mass = U-joint upper yoke + fasteners"
+    },
+    "carriage": {
+      "moving_mass": 1.0,
+      "rail_friction_force": 2.0,
+      "pulley_pitch_radius": 0.00637,
+      "_note": "moving mass = carriage + deck + 2 servos + post + tray + ball (assumed); pulley = 20-tooth 2 mm-pitch belt pulley geometry"
+    },
+    "camera": {
+      "field_of_view": 0.3,
+      "centroid_noise_px": 0.3,
+      "exposure": 0.002,
+      "_note": "field of view covers the 200 mm tray plus margin; camera mounted on the carriage (tray-relative measurement)"
+    },
+    "safety_factor_torque": 2.5,
+    "stops": {
+      "tilt_mech_stop_deg": 17.0,
+      "carriage_soft_limit": 0.22,
+      "ball_loss_radius": 0.08,
+      "max_dropped_frames": 10
+    }
   }
 }

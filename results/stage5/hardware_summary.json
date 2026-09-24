@@ -1,0 +1,153 @@
+{
+  "assumptions": {
+    "tray": {
+      "mass_kg": 0.302272,
+      "I_pivot_kgm2": 0.0010254417226666667,
+      "z_cm_m": -0.0012881378361211098
+    },
+    "hardware": {
+      "_note": "ASSUMED values for Stage 5 feasibility sizing only (no parts selected or measured). Replace with measured values before building.",
+      "plate": {
+        "material": "acrylic (PMMA)",
+        "density": 1190.0,
+        "thickness": 0.005,
+        "rim_height": 0.012,
+        "rim_thickness": 0.003,
+        "extra_mass": 0.03,
+        "_note": "plate top surface in the pivot plane (A3); extra_mass = U-joint upper yoke + fasteners"
+      },
+      "carriage": {
+        "moving_mass": 1.0,
+        "rail_friction_force": 2.0,
+        "pulley_pitch_radius": 0.00637,
+        "_note": "moving mass = carriage + deck + 2 servos + post + tray + ball (assumed); pulley = 20-tooth 2 mm-pitch belt pulley geometry"
+      },
+      "camera": {
+        "field_of_view": 0.3,
+        "centroid_noise_px": 0.3,
+        "exposure": 0.002,
+        "_note": "field of view covers the 200 mm tray plus margin; camera mounted on the carriage (tray-relative measurement)"
+      },
+      "safety_factor_torque": 2.5,
+      "stops": {
+        "tilt_mech_stop_deg": 17.0,
+        "carriage_soft_limit": 0.22,
+        "ball_loss_radius": 0.08,
+        "max_dropped_frames": 10
+      }
+    }
+  },
+  "per_controller": {
+    "LQR-diff": {
+      "valid_runs": 3,
+      "runs": 8,
+      "tau_peak_Nm": 0.20808806494192245,
+      "tau_rms_Nm": 0.035900966208846155,
+      "horn_speed_peak_rad_s": 8.354430916748132,
+      "rod_force_peak_N": 5.9453860400941885,
+      "support_force_peak_N": 5.031407129301971,
+      "tilt_acc_peak_rad_s2": 372.0511895872125
+    },
+    "LQR-diff+SR": {
+      "valid_runs": 8,
+      "runs": 8,
+      "tau_peak_Nm": 0.06930933687026333,
+      "tau_rms_Nm": 0.010483665840190197,
+      "horn_speed_peak_rad_s": 6.578725781798966,
+      "rod_force_peak_N": 1.9838960493193143,
+      "support_force_peak_N": 4.044848242685983,
+      "tilt_acc_peak_rad_s2": 133.42628013691518
+    },
+    "LQR-kf": {
+      "valid_runs": 8,
+      "runs": 8,
+      "tau_peak_Nm": 0.20808806494192245,
+      "tau_rms_Nm": 0.008086444483299007,
+      "horn_speed_peak_rad_s": 8.168317641580934,
+      "rod_force_peak_N": 5.9453860400941885,
+      "support_force_peak_N": 5.031407129301971,
+      "tilt_acc_peak_rad_s2": 372.0511895872125
+    },
+    "LQR-kf+FFp": {
+      "valid_runs": 8,
+      "runs": 8,
+      "tau_peak_Nm": 0.20808806494192245,
+      "tau_rms_Nm": 0.008086444483299007,
+      "horn_speed_peak_rad_s": 8.168317641580934,
+      "rod_force_peak_N": 5.9453860400941885,
+      "support_force_peak_N": 5.031407129301971,
+      "tilt_acc_peak_rad_s2": 372.0511895872125
+    },
+    "LQR-kf+FFp+SR": {
+      "valid_runs": 8,
+      "runs": 8,
+      "tau_peak_Nm": 0.06905901720800028,
+      "tau_rms_Nm": 0.007971830027670681,
+      "horn_speed_peak_rad_s": 5.64683610086567,
+      "rod_force_peak_N": 1.976730627707893,
+      "support_force_peak_N": 4.0079958938843046,
+      "tilt_acc_peak_rad_s2": 113.15989171572552
+    },
+    "LQR-kf+SR": {
+      "valid_runs": 8,
+      "runs": 8,
+      "tau_peak_Nm": 0.06905901720800028,
+      "tau_rms_Nm": 0.007971830027670681,
+      "horn_speed_peak_rad_s": 4.8787095038317565,
+      "rod_force_peak_N": 1.976730627707893,
+      "support_force_peak_N": 4.0079958938843046,
+      "tilt_acc_peak_rad_s2": 113.15989171572552
+    },
+    "PID": {
+      "valid_runs": 1,
+      "runs": 8,
+      "tau_peak_Nm": 0.2250849560137638,
+      "tau_rms_Nm": 0.038699744183282044,
+      "horn_speed_peak_rad_s": 9.212488138391883,
+      "rod_force_peak_N": 6.431015085394342,
+      "support_force_peak_N": 5.158434047964188,
+      "tilt_acc_peak_rad_s2": 404.8921054562502
+    },
+    "PID+SR": {
+      "valid_runs": 7,
+      "runs": 8,
+      "tau_peak_Nm": 0.07388607699584959,
+      "tau_rms_Nm": 0.01749120150987,
+      "horn_speed_peak_rad_s": 6.628294416361153,
+      "rod_force_peak_N": 2.114906121483369,
+      "support_force_peak_N": 4.109360850336117,
+      "tilt_acc_peak_rad_s2": 137.72144792534712
+    }
+  },
+  "requirement_valid_runs": {
+    "servo_torque_peak_Nm": 0.20808806494192245,
+    "servo_torque_with_safety_factor_Nm": 0.5202201623548062,
+    "horn_speed_peak_rad_s": 8.168317641580934,
+    "rod_force_peak_N": 5.9453860400941885,
+    "support_force_peak_N": 5.031407129301971
+  },
+  "linkage": {
+    "reachable_all": true,
+    "horn_travel_deg": 39.2753641764378,
+    "transmission_deg": [
+      47.134321031073284,
+      125.22873130334737
+    ],
+    "cond_J_max": 1.339627748565177,
+    "rod_rod_min_mm": 109.15625256542232,
+    "rod_post_min_mm": 77.09594652392282,
+    "tip_above_deck_min_mm": 18.142531086488724
+  },
+  "carriage": {
+    "belt_force_N": 4.0,
+    "pulley_torque_Nm": 0.02548,
+    "pulley_speed_rpm": 749.5523222538242,
+    "mech_power_W": 2.0
+  },
+  "camera": {
+    "pixel_footprint_max_mm": 3.3333333333333335,
+    "min_pixels_across": 90,
+    "motion_blur_mm": 0.7000000000000001,
+    "frame_rate_Hz": 50.0
+  }
+}

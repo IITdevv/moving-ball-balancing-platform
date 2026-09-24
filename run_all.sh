@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PY=.venv/bin/python
 MATLAB=${MATLAB:-/Applications/MATLAB_R2025b.app/bin/matlab}
-GATES=${*:-"g1 g2 g3 g4 g5 g6 g7 shape1 shape2 ctrl report"}
+GATES=${*:-"g1 g2 g3 g4 g5 g6 g7 shape1 shape2 ctrl report hw"}
 ANIM_g4="S2circ:LQI-diff S1c:LQR-diff"; ANIM_g5="S5b:LQR-kf S2circ:LQR-kf"
 ANIM_g6="S4scurve:LQR-kf+FFp S4scurve:LQR-kf"
 echo "== tests"; $PY -m pytest -q
@@ -30,6 +30,8 @@ for g in $GATES; do
     g2) $PY python/scripts/g2_openloop.py > /dev/null; $PY python/scripts/crosscheck_csv.py g2 | tail -1;;
     g7) $PY python/scripts/g7_robustness.py > /dev/null; $PY python/scripts/crosscheck_csv.py g7 | tail -1;;
     ctrl) $PY python/scripts/controller_crosscheck.py --compare | tail -1;;
+    hw)   $PY python/scripts/contact_study.py > /dev/null; $PY python/scripts/validity_table.py > /dev/null
+          $PY python/scripts/hardware_sizing.py | tail -3;;
     report) $PY python/scripts/actuator_sizing.py > /dev/null; $PY python/scripts/make_report_figures.py > /dev/null
             $PY python/scripts/make_demo_video.py; cat results/simulink_crosscheck.txt
             (cd report && tectonic -X compile ieee_report.tex && tectonic -X compile presentation.tex) 2>&1 | grep -E "Writing|error";;

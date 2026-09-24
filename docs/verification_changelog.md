@@ -191,3 +191,38 @@ cross-check (16 × 400) and the `full2` check pass.
 
 **Slides:** 13, with a new slide on contact and friction and updated failure counts. The script is
 updated too.
+
+## Stage 5: hardware feasibility (2026-09-24)
+**New:**
+- `config/parameters.json` → `hardware` (ASSUMED values).
+- `python/bbp/hardware.py`: tray properties, linkage Jacobian, virtual-work servo torques, push-rod
+  and support loads, workspace checks, carriage and camera requirements.
+- `python/scripts/hardware_sizing.py`.
+- `python/tests/test_stage5_hardware.py` (6 tests):
+  - Jacobian = −l_h/a at level, with 90° transmission
+  - power balance τ·θ̇ = M·Ω to 1e-6
+  - static lever arm
+  - pure-inertia limit
+  - workspace reachable and well conditioned
+- `docs/hardware_feasibility.md`.
+
+**Scope:** the sizing module is Python only. The linkage inverse kinematics it relies on is
+cross-checked in both languages.
+
+**Findings (with assumed masses):**
+
+| Item | Result |
+|---|---|
+| Linkage | Reachable over ±15°². Horn ±39.3°. Transmission 47–125°. cond(J) ≤ 1.34. No rod or post interference |
+| Servo peak torque, unshaped | 0.21 N·m (with safety factor: 0.52) |
+| Servo peak torque, +SR | 0.069 N·m (with safety factor: 0.17) |
+| Horn speed | ≤ 8.2 rad/s unshaped, ≤ 6.6 rad/s with +SR |
+| Push-rods | ≤ 6 N |
+| Supports | ≤ 5 N |
+| Carriage | 4 N, 0.025 N·m, 750 rpm |
+| Camera | ≥ 90 px across, ≤ 1 ms exposure, ≤ 20 ms latency |
+
+**Model caveat found:** the servo rate limit is expressed in plate coordinates, so an 8 rad/s plate
+rate means ≈ 19 rad/s at the horn. Restate it in horn coordinates after servo identification.
+
+**Outputs:** `results/stage5/`.
