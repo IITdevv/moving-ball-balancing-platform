@@ -2,8 +2,8 @@
 
 | Folder | Contents |
 |---|---|
-| `protocols/` | P1 friction by slip onset, P2 servo bench characterization (procedures, acceptance criteria) |
-| `tools/` | Analysis scripts `p1_analysis.py`, `p2_analysis.py` (checked on synthetic data by `test_tools.py`; synthetic data are never results) |
+| `protocols/` | P1 friction by slip onset, P2 servo bench characterization, P3 tray flatness and stiffness (procedures, acceptance criteria) |
+| `tools/` | Analysis scripts `p1_analysis.py`, `p2_analysis.py`, `p3_analysis.py` (checked on synthetic data by `test_tools.py`; synthetic data are never results) |
 | `templates/` | Blank run lists, track/log formats and rig-configuration file to copy into each experiment |
 | `YYYY-MM-DD_P1_friction_<surface>/`, `YYYY-MM-DD_P2_servo_<id>/` | One folder per session: `raw/` (unedited), `runs.csv`, analysis outputs. Created when a test is actually performed |
 
@@ -14,4 +14,5 @@ Run the analyses:
 ```bash
 .venv/bin/python prototype/experiments/tools/p1_analysis.py <session folder> --radius 0.0125
 .venv/bin/python prototype/experiments/tools/p2_analysis.py <session folder>
+.venv/bin/python prototype/experiments/tools/p3_analysis.py <readings.csv>
 ```

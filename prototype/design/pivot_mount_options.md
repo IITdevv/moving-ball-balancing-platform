@@ -1,6 +1,10 @@
 # Pivot-mount alternatives for the stationary tray (for design review)
 
-**Status:** comparison for review, 2026-09-24. No option selected. All dimensions are assumptions
+**Status:** 2026-09-24. **Decision:**
+- **Option B is the primary first-build pivot**, with a compact fork (w ≈ 6–8 mm, h_p ≈ 10.8–11.3 mm)
+  and command shaping mandatory. See the focused check in `pivot_option_B_check.md`.
+- **Option C** is kept as the higher-fidelity upgrade.
+- **Option A** only if simplicity becomes more important than model fidelity. All dimensions are assumptions
 (`params_pivot_mounts.json`) and must be re-checked against the actual joint, bearings and machining.
 
 **Reproduce:** `.venv/bin/python prototype/design/pivot_mount_options.py` → `results/pivot_mounts/`

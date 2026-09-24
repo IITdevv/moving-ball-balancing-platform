@@ -26,7 +26,10 @@ submission (`report/`, `docs/`), which stays simulation-only.
 - `design/stationary_tray_design_study.md`: iteration 1 (reviewed; kept unchanged as a record).
 - `design/stationary_tray_layout_v2.md`: iteration 2 (provisionally approved): 40 mm horn, 5 mm acrylic
   with replaceable surface, stops ±17° (±15° usable), servo requirement 0.35 N·m at 7.6 rad/s (provisional).
-- `design/pivot_mount_options.md`: three pivot-mount alternatives for review (none selected).
+- `design/pivot_mount_options.md` + `pivot_option_B_check.md`: option B selected as the first-build pivot
+  (compact fork, h_p ≈ 10.8–11.3 mm, +SR mandatory); C kept as the upgrade.
+- `components/servo_shortlist.md`: 5 screened candidates from manufacturer data; P2 decides.
+- `experiments/protocols/`: P1 friction, P2 servo bench, **P3 tray flatness and stiffness**.
 - Nothing bought, built or measured.
 
 ## Reproduce
@@ -35,6 +38,8 @@ submission (`report/`, `docs/`), which stays simulation-only.
 .venv/bin/python prototype/design/layout_v2_calc.py           # iteration 2 layout checks and loads
 .venv/bin/python prototype/design/pivot_offset_study.py       # pivot-offset consequences
 .venv/bin/python prototype/design/pivot_mount_options.py      # pivot-mount alternatives
+.venv/bin/python prototype/design/pivot_B_sensitivity.py      # option-B offset check
+.venv/bin/python prototype/components/servo_screening.py prototype/components/servo_candidates.csv
 .venv/bin/python -m pytest -q prototype                       # prototype tests (model, screening, tools)
 ```
 - The simulation-to-hardware gate is recorded in `docs/simulation_to_hardware_checklist.md`.

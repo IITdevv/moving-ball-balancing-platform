@@ -233,6 +233,7 @@ an optional surface sheet at its edges. Bare acrylic is then simply "layer = 0".
 | Protocol | Measures | Resolves |
 |---|---|---|
 | **P1: friction by slip onset** (`prototype/experiments/protocols/P1_friction_slip_onset.md`) | μ_s from the incline at which rolling turns into slipping (translation vs rotation tracked), μ_k two ways, γ_eff, rolling resistance; cross-check by a fixed-ball sled | Tray surface (lower bound μ_s ≥ 0.28 target); whether the replaceable surface is needed; whether the ball can be marked; whether +SR is mandatory; surface thickness for h_p; μ_s for `exp-v0.x` |
+| **P3: tray flatness and stiffness** (`prototype/experiments/protocols/P3_tray_stiffness_flatness.md`) | Height maps under no load, the ball at the centre and corners (1× and 2×), with and without the surface layer; rigid tilt vs plate bending | Whether to stiffen the plate before tuning; flatness bias and compliance for `exp-v0.x` |
 | **P2: servo bench** (`prototype/experiments/protocols/P2_servo_bench.md`) | Response, latency, deadband, backlash, repeatability, loaded torque–speed curve, frequency response, endurance, stall behaviour, with the reflected tray inertia (3.4 × 10⁻⁴ kg·m² at a 40 mm horn) | Servo selection; 40 vs 35 mm horn; shaping limits; actuator model for `exp-v0.1`; supply and update rate |
 
 Neither test needs the assembled tray. Both can run alongside component evaluation.

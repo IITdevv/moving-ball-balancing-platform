@@ -1,0 +1,10 @@
+model,source,A_speed_margin_pct,A_method,B_speed_margin_pct,B_method,C_speed_margin_pct,C_method,verdict,notes
+Feetech ST-3025-C001 (STS3025BL) @12V,https://www.feetechrc.com/12v-30kg-metal-tooth-core-motor-magnetic-coding-double-shaft-ttl-series-steering-gear,179.6,linear screen,90.6,linear screen,73.3,linear screen,screen pass: bench test P2 required,
+Savox SB-2274SG+ @7.4V,https://savox-servo.com/en/product/SB-2274SG+/,110.8,linear screen,46.7,linear screen,38.9,linear screen,screen pass: bench test P2 required,continuous rating not given: bench T9 decides
+Savox SB-2274SG+ @8.4V,https://savox-servo.com/en/product/SB-2274SG+/,144.4,linear screen,72.3,linear screen,67.3,linear screen,screen pass: bench test P2 required,continuous rating not given: bench T9 decides
+ROBOTIS DYNAMIXEL XM430-W210-T @12V (recommended),https://emanual.robotis.com/docs/en/dxl/x/xm430-w210/,31.9,linear screen,-6.9,linear screen,-9.4,linear screen,fail,point B: 7.12 < 7.64 rad/s at 0.35 N·m; continuous rating not given: bench T9 decides
+ROBOTIS DYNAMIXEL XM430-W210-T @14.8V,https://emanual.robotis.com/docs/en/dxl/x/xm430-w210/,64.9,linear screen,17.7,linear screen,17.0,linear screen,screen pass: bench test P2 required,continuous rating not given: bench T9 decides
+Savox SB-2290SG @8.4V,https://savox-servo.com/en/product/SB-2290SG/,62.0,linear screen,18.2,linear screen,21.8,linear screen,screen pass: bench test P2 required,continuous rating not given: bench T9 decides
+Feetech ST-3250-C001 (STS3250) @12V,https://www.feetechrc.com/562636,32.4,linear screen,-4.4,linear screen,-3.1,linear screen,fail,point B: 7.31 < 7.64 rad/s at 0.35 N·m
+Savox SB-2272MG+ @8.4V,https://savox-servo.com/en/product/SB-2272MG+/,422.9,linear screen,214.1,linear screen,106.3,linear screen,screen pass: bench test P2 required,continuous rating not given: bench T9 decides
+Hitec D950TW @7.4V,https://hitecrcd.com/d950tw-wide-voltage-titanium-gear-25t-digital-coreless-servo/,23.5,linear screen,-12.2,linear screen,-13.3,linear screen,fail,point B: 6.71 < 7.64 rad/s at 0.35 N·m; continuous rating not given: bench T9 decides

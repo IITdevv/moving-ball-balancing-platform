@@ -1,0 +1,10 @@
+model,source,A_speed_margin_pct,A_method,B_speed_margin_pct,B_method,C_speed_margin_pct,C_method,verdict,notes
+Feetech ST-3025-C001 (STS3025BL) @12V,https://www.feetechrc.com/12v-30kg-metal-tooth-core-motor-magnetic-coding-double-shaft-ttl-series-steering-gear,146.0,linear screen,56.8,linear screen,59.7,linear screen,screen pass: bench test P2 required,
+Savox SB-2274SG+ @7.4V,https://savox-servo.com/en/product/SB-2274SG+/,84.9,linear screen,20.0,linear screen,26.2,linear screen,screen pass: bench test P2 required,continuous rating not given: bench T9 decides
+Savox SB-2274SG+ @8.4V,https://savox-servo.com/en/product/SB-2274SG+/,114.0,linear screen,40.4,linear screen,50.8,linear screen,screen pass: bench test P2 required,continuous rating not given: bench T9 decides
+ROBOTIS DYNAMIXEL XM430-W210-T @12V (recommended),https://emanual.robotis.com/docs/en/dxl/x/xm430-w210/,15.5,linear screen,-24.2,linear screen,-18.4,linear screen,fail,point B: 7.24 < 9.54 rad/s at 0.31 N·m; continuous rating not given: bench T9 decides
+ROBOTIS DYNAMIXEL XM430-W210-T @14.8V,https://emanual.robotis.com/docs/en/dxl/x/xm430-w210/,44.1,linear screen,-4.5,linear screen,4.6,linear screen,fail,point B: 9.12 < 9.54 rad/s at 0.31 N·m; continuous rating not given: bench T9 decides
+Savox SB-2290SG @8.4V,https://savox-servo.com/en/product/SB-2290SG/,41.1,linear screen,-4.7,linear screen,7.7,linear screen,fail,point B: 9.09 < 9.54 rad/s at 0.31 N·m; continuous rating not given: bench T9 decides
+Feetech ST-3250-C001 (STS3250) @12V,https://www.feetechrc.com/562636,15.5,linear screen,-22.7,linear screen,-13.8,linear screen,fail,point B: 7.38 < 9.54 rad/s at 0.31 N·m
+Savox SB-2272MG+ @8.4V,https://savox-servo.com/en/product/SB-2272MG+/,368.1,linear screen,169.1,linear screen,115.0,linear screen,screen pass: bench test P2 required,continuous rating not given: bench T9 decides
+Hitec D950TW @7.4V,https://hitecrcd.com/d950tw-wide-voltage-titanium-gear-25t-digital-coreless-servo/,8.0,linear screen,-28.6,linear screen,-22.3,linear screen,fail,point B: 6.81 < 9.54 rad/s at 0.31 N·m; continuous rating not given: bench T9 decides
