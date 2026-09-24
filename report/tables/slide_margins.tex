@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Controller & $M_s$ & PM [$^\circ$] & DM [ms] & 3 samples late\\
+\midrule
+PID & 2.56 & 26.1 & 57 & \textbf{unstable}\\
+LQR-diff & 2.42 & 28.5 & 61 & stable\\
+LQR-kf & 2.08 & 33.5 & 97 & stable\\
+LQI-kf & 2.51 & 25.9 & 68 & stable\\
+\textbf{LQRs-kf} & 1.71 & \textbf{42.1} & 133 & stable\\
+\bottomrule
+\end{tabular}

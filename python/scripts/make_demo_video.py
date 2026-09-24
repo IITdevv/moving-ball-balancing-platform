@@ -25,6 +25,20 @@ def main():
     out = M.REPO / "report" / "demo_feedforward_comparison.mp4"
     n = viz.animate_compare(runs, p, "Moving ball-balancing platform: S-curve carriage move, 2 m/s²", out, t_end=Tend)
     print(f"{out}: {n} frames")
+    backup_frames(out)
+
+
+# Backup slides if the video cannot be played: exact frames of the encoded video (30 fps, frame k = k/30 s).
+BACKUP = {"demo_frame": 46, "demo_backup_1": 28, "demo_backup_2": 46, "demo_backup_3": 106, "demo_backup_4": 180}
+
+
+def backup_frames(video):
+    import subprocess
+    fig = M.REPO / "report" / "figures"
+    for name, k in BACKUP.items():
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf", f"select=eq(n\\,{k})", "-frames:v", "1",
+                        str(fig / f"{name}.png")], check=True)
+    print("backup frames:", {n: f"{k / 30:.3f} s" for n, k in BACKUP.items()})
 
 
 if __name__ == "__main__":

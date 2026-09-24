@@ -2,8 +2,12 @@
 
 Nothing here types a number by hand: tables are generated from the metrics CSVs so the paper and
 the data cannot drift apart. Run after ./run_all.sh and python/scripts/actuator_sizing.py.
+
+`--slides` redraws the same data for projection (report/figures/slides/, report/tables/slide_*.tex).
+Slide figures are drawn at their size on the slide, so the font sizes below are the on-slide sizes.
 """
 import json
+import sys
 
 import numpy as np
 import pandas as pd
@@ -20,6 +24,15 @@ FIG = M.REPO / "report" / "figures"
 TAB = M.REPO / "report" / "tables"
 W1, W2 = 3.5, 7.16          # IEEE single / double column width [in]
 
+# Output style. PAPER reproduces the IEEE figures. SLIDE is sized for half or full width of a 16:9
+# beamer slide (160 mm) with 8-10 pt text. Only layout and labels differ; the plotted data are identical.
+PAPER = dict(slides=False, dir=FIG, w1=W1, w2=W2, legend=7, small=6.5, tiny=5.5,
+             rc={"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 7, "xtick.labelsize": 7, "ytick.labelsize": 7})
+SLIDE = dict(slides=True, dir=FIG / "slides", w1=3.15, w2=6.2, legend=8.5, small=8.5, tiny=8,
+             rc={"font.size": 9.5, "axes.labelsize": 9.5, "legend.fontsize": 8.5, "xtick.labelsize": 8.5,
+                 "ytick.labelsize": 8.5})
+ST = PAPER
+
 # Fixed entity -> colour (reference categorical order, never cycled). Line style is a second cue.
 C = {"PID": "#2a78d6", "LQR-diff": "#eb6834", "LQR-kf": "#1baf7a", "LQI": "#eda100", "LQRs-kf": "#e87ba4"}
 LS = {"PID": "-", "LQR-diff": "--", "LQR-kf": "-", "LQI": "-.", "LQRs-kf": (0, (5, 1.5))}
@@ -32,6 +45,17 @@ plt.rcParams.update({
     "lines.linewidth": 1.4, "legend.frameon": False, "savefig.bbox": "tight", "savefig.pad_inches": 0.02,
     "pdf.fonttype": 42,
 })
+
+
+def use_style(style):
+    global ST
+    ST = style
+    plt.rcParams.update(style["rc"])
+    style["dir"].mkdir(parents=True, exist_ok=True)
+
+
+def out(name):
+    return ST["dir"] / name
 
 
 def key(cid):
@@ -62,30 +86,53 @@ def fig_frames(p):
     plt.close(fig)
 
 
+def fig_frames_slide(p):
+    """Slide version of the animation frames: two panels (at rest, accelerating), readable titles."""
+    log = csv("g6", "S4scurve__LQR-kfpFFp")
+    fig = plt.figure(figsize=(3.7, 2.3))
+    su, sv, sw = viz.sphere_mesh(p["ball"]["radius"])
+    for k, tt in enumerate((0.40, 0.72)):
+        row = log.iloc[int(np.argmin(np.abs(log["t"] - tt)))]
+        ax = fig.add_subplot(1, 2, k + 1, projection="3d")
+        viz.draw_world(ax, row, p, su, sv, sw, labels=False, still=True)
+        ax.set_xticklabels([]); ax.set_yticklabels([]); ax.set_zticklabels([])
+        ax.set_title(f"t = {row['t']:.2f} s, $a_c$ = {row['ac']:+.1f} m/s²\ntray tilt α = {np.rad2deg(row['alpha']):+.1f}°",
+                     fontsize=ST["small"])
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=0.84, wspace=0)
+    fig.savefig(out("frames_g6.png"), dpi=250)
+    plt.close(fig)
+
+
 def fig_openloop(p):
     full = csv("g2", "G2d_ff_scurve")
     lvl = csv("g2", "G2c_level_scurve")
     prof = T.out_and_back("scurve", p)
     ff = OpenLoop(lambda t, ac: [np.arctan(ac / p["gravity"]), 0.0])
     qs, _, _ = simulate(p, ff, prof, 7.0, np.zeros(6), variant="servo")
-    fig, ax = plt.subplots(2, 1, figsize=(W1, 2.7), sharex=True, gridspec_kw=dict(height_ratios=[1, 2]))
+    sl = ST["slides"]
+    fig, ax = plt.subplots(2, 1, figsize=(ST["w1"], 2.45 if sl else 2.7), sharex=True, gridspec_kw=dict(height_ratios=[1, 2]))
     ax[0].plot(full["t"], full["ac"], color=INK, lw=1)
     ax[0].set_ylabel("$a_c$ [m/s²]")
-    ax[1].plot(full["t"], 1e3 * full["x"], color=C["LQR-kf"], label="FF only, full model (truth)")
-    ax[1].plot(qs["t"], 1e3 * qs["x"], color=C["PID"], ls="--", label="FF only, quasi-static model")
-    ax[1].plot(lvl["t"], 1e3 * lvl["x"], color=C["LQR-diff"], ls="-.", label="level plate (hits rim)")
+    ax[1].plot(full["t"], 1e3 * full["x"], color=C["LQR-kf"], label="FF only, full model" if sl else "FF only, full model (truth)")
+    ax[1].plot(qs["t"], 1e3 * qs["x"], color=C["PID"], ls="--", label="FF only, reduced model" if sl else "FF only, quasi-static model")
+    ax[1].plot(lvl["t"], 1e3 * lvl["x"], color=C["LQR-diff"], ls="-.", label="level plate" if sl else "level plate (hits rim)")
     ax[1].axhline(-1e3 * p["rim"], color=MUTED, ls=":", lw=0.8)
     ax[1].axhline(1e3 * p["rim"], color=MUTED, ls=":", lw=0.8)
-    ax[1].text(0.1, 1e3 * p["rim"] + 4, "rim", color=MUTED, fontsize=7)
     ax[1].set(xlabel="t [s]", ylabel="ball $x$ [mm]", ylim=(-100, 100))
-    ax[1].legend(loc="upper right", fontsize=6.5)
+    if sl:   # legend above both panels, clear of the traces; rim label under the rim line
+        ax[1].text(7.0, 1e3 * p["rim"] - 4, "rim", color=MUTED, fontsize=ST["tiny"], ha="right", va="top")
+        ax[0].legend(*ax[1].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2,
+                     handlelength=1.8, columnspacing=1.0)
+    else:
+        ax[1].text(0.1, 1e3 * p["rim"] + 4, "rim", color=MUTED, fontsize=7)
+        ax[1].legend(loc="upper right", fontsize=6.5)
     fig.align_ylabels()
-    fig.savefig(FIG / "openloop.pdf")
+    fig.savefig(out("openloop.pdf"))
     plt.close(fig)
 
 
 def fig_regulation(p):
-    fig, ax = plt.subplots(2, 1, figsize=(W1, 2.8), sharex=True, gridspec_kw=dict(height_ratios=[3, 2]))
+    fig, ax = plt.subplots(2, 1, figsize=(ST["w1"], 2.8), sharex=True, gridspec_kw=dict(height_ratios=[3, 2]))
     for cid in ("PID", "LQR-diff", "LQI-diff"):
         d = csv("g4", f"S1a__{cid}")
         k = key(cid)
@@ -96,7 +143,7 @@ def fig_regulation(p):
     ax[0].legend(loc="upper right")
     ax[1].set(xlabel="t [s]", ylabel=r"$\alpha_{cmd}$ [deg]")
     fig.align_ylabels()
-    fig.savefig(FIG / "regulation_s1a.pdf")
+    fig.savefig(out("regulation_s1a.pdf"))
     plt.close(fig)
 
 
@@ -104,62 +151,69 @@ def fig_estimation(p):
     S = Sc.load()
     case = {c["id"]: c for c in S["cases"]}["S5b"]
     N = int(round(case["T"] / p["sensor"]["sample_time"]))
-    fig, ax = plt.subplots(2, 1, figsize=(W1, 2.9), sharex=True)
+    sl = ST["slides"]
+    fig, ax = plt.subplots(2, 1, figsize=(ST["w1"], 2.9), sharex=True)
     drop = Sc.drop_mask(case, N)
     for cid in ("LQR-diff", "LQR-kf"):
         log, ctrl, _ = simulate(p, Ct.make_controller(cid, p), T.stationary(8), case["T"], Sc.z0(case),
                                 noise=Sc.noise(S, p, N), drop=drop, variant="full")
         tru = log["vx"].to_numpy()[::20][: len(ctrl)]
-        ax[0].plot(ctrl["t"], 1e3 * ctrl["vx_hat"], color=C[cid], ls=LS[cid], lw=1, label=f"{cid} estimate")
+        ax[0].plot(ctrl["t"], 1e3 * ctrl["vx_hat"], color=C[cid], ls=LS[cid], lw=1, label=cid if sl else f"{cid} estimate")
         ax[1].plot(ctrl["t"], 1e3 * (ctrl["vx_hat"] - tru), color=C[cid], ls=LS[cid], lw=1, label=cid)
-    ax[0].plot(log["t"], 1e3 * log["vx"], color=INK, lw=0.9, label="true $v_x$ (LQR-kf run)")
+    ax[0].plot(log["t"], 1e3 * log["vx"], color=INK, lw=0.9, label="true $v_x$" if sl else "true $v_x$ (LQR-kf run)")
     tk = ctrl["t"].to_numpy()
     for a in ax:
         for t0 in tk[drop[: len(tk)]]:
             a.axvspan(t0 - 0.01, t0 + 0.01, color="#c3c2b7", alpha=0.35, lw=0)
     ax[0].set(ylabel="$v_x$ [mm/s]", xlim=(0, 4))
-    ax[0].legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=6.3)
-    ax[1].set(xlabel="t [s]", ylabel="estimate error [mm/s]")
-    ax[1].text(0.745, 0.06, "10-frame\ndropout", fontsize=6.3, color=MUTED, transform=ax[1].transAxes)
+    ax[0].legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=ST["legend"] if sl else 6.3)
+    ax[1].set(xlabel="t [s]", ylabel="est. error [mm/s]" if sl else "estimate error [mm/s]")
+    ax[1].text(0.745 if not sl else 0.70, 0.06, "10-frame\ndropout", fontsize=ST["tiny"] if sl else 6.3, color=MUTED,
+               transform=ax[1].transAxes)
     fig.align_ylabels()
-    fig.savefig(FIG / "estimation_s5b.pdf")
+    fig.savefig(out("estimation_s5b.pdf"))
     plt.close(fig)
 
 
 def fig_feedforward(p):
-    fig, ax = plt.subplots(2, 1, figsize=(W1, 2.8), sharex=True, gridspec_kw=dict(height_ratios=[1, 2.2]))
+    sl = ST["slides"]
+    fig, ax = plt.subplots(2, 1, figsize=(ST["w1"], 2.8), sharex=True, gridspec_kw=dict(height_ratios=[1, 2.2]))
     d0 = csv("g6", "S4scurve__LQR-kf")
     ax[0].plot(d0["t"], d0["ac"], color=INK, lw=1)
     ax[0].set_ylabel("$a_c$ [m/s²]")
-    lines = []
     for name, lab, col, ls in (("LQR-kf", "feedback only", C["PID"], ":"), ("LQR-kfpFF", "+ FF", C["LQR-diff"], "--"),
                                ("LQR-kfpFFp", "+ preview FF", C["LQR-kf"], "-")):
         d = csv("g6", f"S4scurve__{name}")
-        ax[1].plot(d["t"], 1e3 * d["x"], color=col, ls=ls, label=f"LQR-kf {lab}")
+        ax[1].plot(d["t"], 1e3 * d["x"], color=col, ls=ls, label=lab if sl else f"LQR-kf {lab}")
     ax[1].set(xlabel="t [s]", ylabel="ball $x$ [mm]")
-    ax[0].legend(*ax[1].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=6.3)
+    ax[0].legend(*ax[1].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3,
+                 fontsize=ST["legend"] if sl else 6.3, handlelength=1.8 if sl else 2.0)
     fig.align_ylabels()
-    fig.savefig(FIG / "feedforward_s4.pdf")
+    fig.savefig(out("feedforward_s4.pdf"))
     plt.close(fig)
 
 
 def fig_sigma(p):
     Ts = p["sensor"]["sample_time"]
+    sl = ST["slides"]
     plant = lti.plant_ss(p, servo=True)
-    fig, ax = plt.subplots(2, 1, figsize=(W1, 3.0), sharex=True)
+    fig, ax = plt.subplots(2, 1, figsize=(ST["w1"], 3.0 if not sl else 2.75), sharex=True)
     for cid in ("PID", "LQR-diff", "LQR-kf", "LQI-kf", "LQRs-kf"):
         w, sS, sT, _ = lti.loop_analysis(lti.controller_ss(cid, p), plant, Ts)
         k = key(cid)
-        ax[0].semilogx(w, 20 * np.log10(sS[:, 0]), color=C[k], ls=LS[k], label=f"{cid} ($M_s$={sS[:, 0].max():.2f})")
+        ax[0].semilogx(w, 20 * np.log10(sS[:, 0]), color=C[k], ls=LS[k], label=cid if sl else f"{cid} ($M_s$={sS[:, 0].max():.2f})")
         ax[1].semilogx(w, 20 * np.log10(sT[:, 0]), color=C[k], ls=LS[k])
     for a in ax:
         a.axvline(np.pi / Ts, color=MUTED, ls=":", lw=0.8)
     ax[0].set(ylabel=r"$\bar\sigma(S_i)$ [dB]", ylim=(-45, 12))
     ax[1].set(ylabel=r"$\bar\sigma(T_i)$ [dB]", xlabel=r"$\omega$ [rad/s]", ylim=(-60, 12))
-    ax[0].legend(loc="lower right", fontsize=6.3)
-    ax[1].text(np.pi / Ts * 0.93, -52, "Nyquist", ha="right", fontsize=6.5, color=MUTED)
+    if sl:   # legend above the plot (the M_s values are in the table next to it)
+        ax[0].legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, handlelength=1.8, columnspacing=1.0)
+    else:
+        ax[0].legend(loc="lower right", fontsize=6.3)
+    ax[1].text(np.pi / Ts * 0.93, -15 if sl else -52, "Nyquist", ha="right", fontsize=ST["tiny"] if sl else 6.5, color=MUTED)
     fig.align_ylabels()
-    fig.savefig(FIG / "sigma.pdf")
+    fig.savefig(out("sigma.pdf"))
     plt.close(fig)
 
 
@@ -168,7 +222,8 @@ def fig_robustness():
     d = d[d.case == "S4scurve"]
     conds = list(dict.fromkeys(d.condition))
     ctrls = ["PID+FF", "LQR-kf+FFp", "LQI-kf+FF", "LQRs-kf+FFp"]
-    fig, ax = plt.subplots(figsize=(W2, 2.2))
+    sl = ST["slides"]
+    fig, ax = plt.subplots(figsize=(ST["w2"], 2.2 if not sl else 2.25))
     bw = 0.2
     x = np.arange(len(conds))
     for j, cid in enumerate(ctrls):
@@ -179,15 +234,18 @@ def fig_robustness():
         ax.bar(xs, v, width=bw * 0.9, color=C[k], label=cid, edgecolor="white", linewidth=0.5)
         for xi, vi, fi in zip(xs, v, f):
             if fi:
-                ax.text(xi, vi + 1.5, "FAIL", ha="center", fontsize=5.5, color=INK, rotation=90)
+                if sl:
+                    ax.text(xi, vi + 1.5, "FAIL (rim)", ha="center", va="bottom", fontsize=ST["tiny"], color=INK)
+                else:
+                    ax.text(xi, vi + 1.5, "FAIL", ha="center", fontsize=5.5, color=INK, rotation=90)
     ax.axhline(1e3 * M.load_params()["rim"], color=MUTED, ls=":", lw=0.8)
     ax.set_xticks(x, [c.replace("_", " ") for c in conds], rotation=30, ha="right")
-    ax.set_ylabel("peak ball displacement [mm]")
+    ax.set_ylabel("peak ball displacement [mm]" if not sl else "peak displacement [mm]")
     ax.grid(axis="x", visible=False)
-    ax.set_ylim(0, 100)
-    ax.text(len(conds) - 0.5, 1e3 * M.load_params()["rim"] + 1.5, "rim", ha="right", fontsize=6.5, color=MUTED)
+    ax.set_ylim(0, 100 if not sl else 105)
+    ax.text(len(conds) - 0.5, 1e3 * M.load_params()["rim"] + 1.5, "rim", ha="right", fontsize=ST["tiny"] if sl else 6.5, color=MUTED)
     ax.legend(ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1.0))
-    fig.savefig(FIG / "robustness_bars.pdf")
+    fig.savefig(out("robustness_bars.pdf"))
     plt.close(fig)
 
 
@@ -354,10 +412,58 @@ def tab_robust():
     write("robust_terminal", "".join(f"% {c}: terminal {r['min']:.2f}-{r['max']:.2f} mm\n" for c, r in s1.iterrows()))
 
 
+# ---------------------------------------------------------------- slide tables (fewer columns, same data)
+def tab_slide_ff():
+    g6 = pd.read_csv(R / "g6" / "metrics_python.csv")
+    body = "\\begin{tabular}{@{}lcc@{}}\n\\toprule\nS-curve, 2 m/s$^2$ & Peak [mm] & RMS [mm]\\\\\n\\midrule\n"
+    for c in ("PID", "PID+FF", "LQR-kf", "LQR-kf+FF", "LQR-kf+FFp"):
+        r = g6[(g6.controller == c) & (g6.case == "S4scurve")].iloc[0]
+        b = "\\textbf{%s}" if c == "LQR-kf+FFp" else "%s"
+        body += f"{c} & {b % f'{r.peak_err_mm:.1f}'} & {r.rmse_mm:.1f}{mark('g6', 'S4scurve', c)}\\\\\n"
+    body += "\\bottomrule\n\\end{tabular}\n"
+    write("slide_feedforward", body)
+
+
+def tab_slide_margins():
+    d = pd.read_csv(R / "g7" / "lti_python.csv")
+    body = ("\\begin{tabular}{@{}lcccc@{}}\n\\toprule\n"
+            "Controller & $M_s$ & PM [$^\\circ$] & DM [ms] & 3 samples late\\\\\n\\midrule\n")
+    for c in ("PID", "LQR-diff", "LQR-kf", "LQI-kf", "LQRs-kf"):
+        n = d[(d.controller == c) & (d.sweep == "latency") & (d.value == 0)].iloc[0]
+        l3 = d[(d.controller == c) & (d.sweep == "latency") & (d.value == 3)].iloc[0]
+        b = "\\textbf{%s}" if c == "LQRs-kf" else "%s"
+        body += (f"{b % c} & {n.Ms:.2f} & {b % f'{n.pm_deg:.1f}'} & {1e3*n.dm_s:.0f} & "
+                 f"{'stable' if l3.stable else '\\textbf{unstable}'}\\\\\n")
+    body += "\\bottomrule\n\\end{tabular}\n"
+    write("slide_margins", body)
+
+
+def tab_slide_shaping():
+    s1 = pd.read_csv(R / "shape1" / "metrics_python.csv")
+    body = ("\\begin{tabular}{@{}lcccc@{}}\n\\toprule\n"
+            "Controller & Valid & RMSE & max $\\mu_{req}$ & min $N/m$\\\\\n\\midrule\n")
+    for c in ("PID", "LQR-diff", "LQR-kf", "LQR-kf+FFp"):
+        for cid in (c, c + "+SR"):
+            d = s1[s1.controller == cid]
+            body += (f"{cid} & {valid_count('shape', cid)} & {d.rmse_mm.mean():.1f} & "
+                     f"{np.minimum(d.mu_req_max, 9.99).max():.3f} & {d.n_contact_min.min():.1f}\\\\\n")
+        if c != "LQR-kf+FFp":
+            body += "\\addlinespace[2pt]\n"
+    body += "\\bottomrule\n\\end{tabular}\n"
+    write("slide_shaping", body)
+
+
 def main():
     FIG.mkdir(parents=True, exist_ok=True)
     TAB.mkdir(parents=True, exist_ok=True)
     p = M.load_params()
+    if "--slides" in sys.argv:
+        use_style(SLIDE)
+        fig_frames_slide(p); fig_openloop(p); fig_regulation(p); fig_estimation(p); fig_feedforward(p)
+        fig_sigma(p); fig_robustness()
+        tab_slide_ff(); tab_slide_margins(); tab_slide_shaping()
+        return
+    use_style(PAPER)
     fig_frames(p); fig_openloop(p); fig_regulation(p); fig_estimation(p); fig_feedforward(p)
     fig_sigma(p); fig_robustness(); fig_sizing()
     tab_parameters(p)

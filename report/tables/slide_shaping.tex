@@ -1,0 +1,17 @@
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Controller & Valid & RMSE & max $\mu_{req}$ & min $N/m$\\
+\midrule
+PID & 1/8 & 10.7 & 0.157 & 2.7\\
+PID+SR & 7/8 & 11.6 & 0.078 & 5.3\\
+\addlinespace[2pt]
+LQR-diff & 3/8 & 10.1 & 0.110 & 3.2\\
+LQR-diff+SR & 8/8 & 10.9 & 0.077 & 5.7\\
+\addlinespace[2pt]
+LQR-kf & 8/8 & 10.3 & 0.110 & 3.2\\
+LQR-kf+SR & 8/8 & 10.6 & 0.072 & 6.4\\
+\addlinespace[2pt]
+LQR-kf+FFp & 8/8 & 8.5 & 0.110 & 3.2\\
+LQR-kf+FFp+SR & 8/8 & 8.9 & 0.044 & 6.4\\
+\bottomrule
+\end{tabular}

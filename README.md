@@ -53,11 +53,12 @@ See `docs/verification_changelog.md` (Stages 0–5) and `docs/decision_log.md`.
 | Item | File |
 |---|---|
 | IEEE two-column report | `report/ieee_report.pdf` (source `report/ieee_report.tex`; tables in `report/tables/` are generated) |
-| Presentation | `report/presentation.pdf`; timed script in `docs/presentation_script.md` |
+| Presentation | `report/presentation.pdf` (slide figures in `report/figures/slides/`, from `make_report_figures.py --slides`); timed script in `docs/presentation_script.md`; question preparation in `docs/viva_preparation.md` |
+| Final consistency review | `docs/final_consistency_report.md` |
 | Simulation demo video | `report/demo_feedforward_comparison.mp4` |
 | Per-gate animations | `results/g2`, `g4`, `g5`, `g6` `*.mp4` |
 | Requirement traceability | `docs/requirements_traceability.md` |
-| Supplementary hardware notes (not in the report) | `docs/hardware_feasibility.md`, `docs/actuator_recommendation.md` |
+| Prototype workstream (not in the report) | `docs/simulation_to_hardware_checklist.md`, `docs/hardware_feasibility.md`, `docs/actuator_recommendation.md` |
 | Simulink block model | `matlab/simulink/bbp_lqr_kf.slx` (built by `build_bbp_simulink.m`) |
 
 ## Individual entry points

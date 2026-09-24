@@ -1,17 +1,18 @@
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme{default}
 \usecolortheme{dove}
+\usepackage{appendixnumberbeamer}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}{\hfill\scriptsize\insertframenumber/\inserttotalframenumber\hspace{2mm}\vspace{1mm}}
 \usepackage{graphicx,booktabs,amsmath,bm,siunitx}
-\graphicspath{{figures/}}
+\graphicspath{{figures/slides/}{figures/}}
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
 
 \title{Moving Ball-Balancing Platform}
 \subtitle{Modeling, optimal control and simulation-based validation}
 \author{Devarshi Patel}
 \institute{MMAE 543 Modern Control Systems --- Illinois Institute of Technology}
-\date{Fall 2026 --- final project (simulation; parameters provisional)}
+\date{Fall 2026 --- final project (simulation only; physical parameters are nominal assumptions)}
 
 \begin{document}
 
@@ -19,169 +20,230 @@
 \titlepage
 \end{frame}
 
-% 1 --------------------------------------------------------------
+% 2 --------------------------------------------------------------
 \begin{frame}{Problem: balance a ball on a tray that rides a moving carriage}
 \begin{columns}[T]
-\column{0.42\textwidth}
+\column{0.44\textwidth}
 \small
 \begin{itemize}\setlength\itemsep{4pt}
-\item 2 tilt inputs $(\alpha,\beta)$, 2 camera outputs $(x,y)$: \textbf{MIMO}, open-loop unstable
-\item Carriage acceleration $a_c$ (up to \SI{2}{m/s^2}) pushes the ball: a \textbf{large, measurable disturbance}
-\item Camera gives position only: velocities must be \textbf{estimated}
-\item Course requirements: MIMO model, modern + baseline controller, estimator, system analysis,
-      quantitative comparison, uncertainty/noise study
+\item Two tilt inputs $(\alpha,\beta)$, two camera outputs $(x,y)$: a \textbf{MIMO}, open-loop
+      unstable plant
+\item The carriage acceleration $a_c$ (up to \SI{2}{m/s^2}) pushes the ball: a \textbf{large but
+      measured disturbance}
+\item The camera gives position only, so velocity must be \textbf{estimated}
+\item Why it matters: a transport robot, or a tray carried on a moving base, has exactly this
+      structure
 \end{itemize}
-\column{0.58\textwidth}
-\vspace{4mm}
+\column{0.54\textwidth}
+\vspace{2mm}
 \includegraphics[width=\linewidth]{frames_g6.png}\\[1mm]
-{\scriptsize Animation frames drawn only from logged simulation states}
+{\footnotesize Full-model simulation, preview feedforward: the tray tilts $12^\circ$ into a
+\SI{2}{m/s^2} acceleration. Drawn only from logged solver states.}
 \end{columns}
 \end{frame}
 
-% 2 --------------------------------------------------------------
+% 3 --------------------------------------------------------------
 \begin{frame}{Model: reduced for design, full for truth}
 \small
-\textbf{Reduced (quasi-static)}: $\ \ddot x=\gamma(g\sin\alpha-a_c\cos\alpha),\ \ \ddot y=\gamma(g\cos\alpha\sin\beta+a_c\sin\alpha\sin\beta)$,\ \ $\gamma=5/7$
+\textbf{Reduced (quasi-static)}: $\ \ddot x=\gamma(g\sin\alpha-a_c\cos\alpha),\ \ \ddot y=\gamma(g\cos\alpha\sin\beta+a_c\sin\alpha\sin\beta)$,\ \ $\gamma=\tfrac{5}{7}$ (rolling solid sphere)
 
 \medskip
-\textbf{Full rotating-plate rolling model} (derived; truth plant):
+\textbf{Full rotating-plate rolling model} (truth plant for every trial):
 \[
 \ddot{\bm\rho}=\gamma\Big\{\big[\bm f-\dot{\bm\Omega}\times\bm\rho-\bm\Omega\times(\bm\Omega\times\bm\rho)-2\bm\Omega\times\dot{\bm\rho}\big]_t
 -c\,r\big[\dot{\bm\Omega}\times\bm n+(\bm\Omega\times\bm\omega_r)\times\bm n\big]_t\Big\}
 \]
+\vspace{-3mm}
 \begin{itemize}\setlength\itemsep{3pt}
-\item Verified against an independent inertial rigid-body simulation: \textbf{agreement to \SI{1e-8}{m}}
-\item Reduced model errs by 1--8\,mm in fast transients $\Rightarrow$ used for design only
-\item Linearized: $A$ = two double integrators, rank$\,\mathcal C$ = rank$\,\mathcal O$ = 4,
-      Jordan blocks $\Rightarrow$ not Lyapunov stable; $E\in\mathrm{range}(B)$: \textbf{matched disturbance}
+\item Checked against an independent inertial rigid-body simulation: agreement to \SI{1e-8}{m}
+\item \textbf{Why unstable:} linearized $A$ = two double integrators, all eigenvalues 0 with $2{\times}2$
+      Jordan blocks; a velocity error grows position linearly, a constant $a_c$ quadratically
+\item Controllable and observable (rank 4); $E\in\mathrm{range}(B)$: \textbf{matched disturbance}
       $\Rightarrow$ feedforward $\tan\alpha_{ff}=a_c/g$
+\item The reduced model differs from the full one by 1--8\,mm in fast transients $\Rightarrow$ design only
+\item Servo: first order ($\tau=\SI{40}{ms}$) for all results; a bounded-acceleration second-order
+      servo for sensitivity
 \end{itemize}
 \end{frame}
 
-% 3 --------------------------------------------------------------
-\begin{frame}{Controllers and estimator (all at \SI{50}{Hz}, same limits, same noise)}
+% 4 --------------------------------------------------------------
+\begin{frame}{Controllers, estimator and verification}
 \small
 \begin{tabular}{@{}ll@{}}
 \toprule
-PID & pole placement $(s+3)(s^2+4.8s+9)$, filtered derivative, anti-windup\\
-LQR & discrete DARE, Bryson weights, $K=[3.07I\ \ 1.12I]$\\
-LQI & LQR + position integrators (removes constant-disturbance offset)\\
-Kalman filter & steady-state, uses command and measured $a_c$; predicts through dropped frames\\
+PID & baseline: pole placement $(s+3)(s^2+4.8s+9)$, filtered derivative, anti-windup\\
+LQR & discrete, Bryson weights, $K=[3.07I\ \ 1.12I]$\\
+LQI & LQR + position integrators (removes an unmeasured constant offset)\\
+Kalman filter & steady state; uses the command and measured $a_c$; predicts through dropped frames\\
 FF / FFp & $\alpha_{ff}=\arctan(a_c/g)$; \textbf{preview} of the planned profile by $\tau+T_s/2$\\
-LQRs-kf & LQR + KF on the \textbf{servo-augmented} 6-state model (robustness mitigation)\\
+LQRs-kf & LQR + Kalman filter on the \textbf{servo-augmented} 6-state model\\
++SR & command shaping: tilt rate $\le$ \SI{3}{rad/s}, acceleration $\le$ \SI{50}{rad/s^2}\\
 \bottomrule
 \end{tabular}
 
 \bigskip
-\textbf{Verification}: MATLAB and Python written independently; all 330 expected trajectories agree to
-$\le\SI{2e-14}{m}$ (strict checker: fails on any missing file/column/timestamp/failure flag); 16
-controller variants agree to $2\times10^{-13}$ on identical inputs; gains = toolbox \texttt{dlqr}/\texttt{kalman};
-Simulink matches one stationary case to \SI{7e-17}{m}; 118 + 40 unit tests.
+\textbf{Verification} (all at \SI{50}{Hz}, same limits, same noise):
+\begin{itemize}\setlength\itemsep{2pt}
+\item MATLAB and Python written independently: all 330 trajectories agree to $\le\SI{2e-14}{m}$;
+      16 controller variants agree to $2\times10^{-13}$ on identical inputs
+\item Simulink matches one stationary 6-state case to \SI{7e-17}{m}; 124 Python + 40 MATLAB unit tests
+\end{itemize}
 \end{frame}
 
-% 4 --------------------------------------------------------------
+% 5 --------------------------------------------------------------
 \begin{frame}{Open loop: why feedback and the full model are needed}
 \begin{columns}[c]
-\column{0.52\textwidth}
+\column{0.5\textwidth}
 \includegraphics[width=\linewidth]{openloop.pdf}
-\column{0.46\textwidth}
-\begin{itemize}\setlength\itemsep{5pt}
-\item Level plate: ball hits the rim in \SI{0.92}{s}
-\item Feedforward tilt alone: reduced model predicts \SI{18}{mm}, full model gives \textbf{\SI{80}{mm}} drift
-\item Tilt spin-up kicks the ball at its center height; the open-loop double integrator accumulates it
+\column{0.48\textwidth}
+\begin{itemize}\setlength\itemsep{6pt}
+\item Level plate: the ball hits the rim at \SI{0.92}{s}
+\item Feedforward tilt alone: the reduced model predicts \SI{18}{mm}, the full model gives
+      \textbf{\SI{80}{mm}} drift
+\item Each fast tilt change kicks the ball at its center height; without feedback the double
+      integrator accumulates the kicks
 \end{itemize}
 \end{columns}
 \end{frame}
 
-% 5 --------------------------------------------------------------
+% 6 --------------------------------------------------------------
 \begin{frame}{Regulation and estimation}
 \begin{columns}[c]
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth]{regulation_s1a.pdf}
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth]{estimation_s5b.pdf}
+\column{0.49\textwidth}
+\includegraphics[width=\linewidth]{regulation_s1a.pdf}\\
+{\scriptsize 50\,mm offset, noise-free camera}
+\column{0.49\textwidth}
+\includegraphics[width=\linewidth]{estimation_s5b.pdf}\\
+{\scriptsize \SI{1}{mm} camera noise, dropped frames (gray)}
 \end{columns}
+\vspace{-1mm}
 \small
-Noise-free: LQR settles in \SI{1.0}{s} with 0\% overshoot vs.\ PID \SI{2.3}{s}, 24\%.
-With \SI{1}{mm} camera noise: Kalman velocity error \SIrange{8}{10}{mm/s} vs.\ \SIrange{27}{29}{mm/s};
-LQR-kf settles in \SI{0.8}{s} even with dropped frames (others \SIrange{5.6}{5.9}{s}).
+\begin{itemize}\setlength\itemsep{1pt}
+\item Noise-free: LQR settles in \SI{1.0}{s} with 0\% overshoot; PID \SI{2.3}{s}, 24\%
+\item With noise: Kalman velocity error 8--10\,mm/s vs.\ 27--29\,mm/s; LQR-kf settles in \SI{0.8}{s}
+      with dropped frames (others 5.6--5.9\,s)
+\end{itemize}
 \end{frame}
 
-% 6 --------------------------------------------------------------
+% 7 --------------------------------------------------------------
 \begin{frame}{Moving base: feedforward and preview}
 \begin{columns}[c]
 \column{0.5\textwidth}
 \includegraphics[width=\linewidth]{feedforward_s4.pdf}
-\column{0.5\textwidth}
-\resizebox{\linewidth}{!}{\input{tables/feedforward.tex}}\\[2mm]
+\column{0.48\textwidth}
+\input{tables/slide_feedforward.tex}\\[3mm]
 \small
-Peak / RMS [mm]. Preview FF: \textbf{40.3 $\to$ 5.3\,mm}, no tilt saturation.
-S-curve profiles preferred over trapezoids.
+\begin{itemize}\setlength\itemsep{3pt}
+\item The disturbance is matched and measured, so a tilt of $\arctan(a_c/g)$ cancels it:
+      \textbf{40.3 $\to$ 14.4\,mm}
+\item The servo lags \SI{40}{ms}; the carriage motion is \emph{planned}, so preview it:
+      \textbf{5.3\,mm}, no tilt saturation
+\end{itemize}
+{\scriptsize $^\dagger$ valid only with the first-order servo}
 \end{columns}
-\end{frame}
-
-% 7 --------------------------------------------------------------
-\begin{frame}{Live simulation demo}
-\centering
-\includegraphics[width=0.78\linewidth]{demo_frame.png}\\[1mm]
-\small Play \texttt{report/demo\_feedforward\_comparison.mp4} (7\,s): same carriage move with no control
-(rim at 0.92\,s), feedback only ($\pm$40\,mm) and preview feedforward ($\pm$5\,mm). Re-run: \texttt{./run\_all.sh report}.
 \end{frame}
 
 % 8 --------------------------------------------------------------
-\begin{frame}{MIMO robustness}
-\begin{columns}[c]
-\column{0.45\textwidth}
-\includegraphics[width=\linewidth]{sigma.pdf}
-\column{0.55\textwidth}
-\resizebox{\linewidth}{!}{\input{tables/margins.tex}}\\[2mm]
-\small
-Ideal-angle designs keep only 26--34$^\circ$ PM: the \SI{40}{ms} servo eats phase.
-\textbf{Servo-aware LQG}: 42$^\circ$ PM, $M_s=1.71$, \SI{133}{ms} delay margin.
-\end{columns}
+\begin{frame}{Simulation demo}
+\centering
+\includegraphics[width=0.8\linewidth]{demo_frame.png}\\[1mm]
+\small Play \texttt{report/demo\_feedforward\_comparison.mp4} (7\,s): the same carriage move with no
+control (rim at 0.92\,s), feedback only ($\pm$40\,mm) and preview feedforward ($\pm$5\,mm).
+Backup frames at the end.
 \end{frame}
 
 % 9 --------------------------------------------------------------
-\begin{frame}{Uncertainty, noise and disturbance grid (120 nonlinear runs)}
-\includegraphics[width=\linewidth]{robustness_bars.pdf}
-\small
-6 of 120 fail: LQI with a \SI{120}{ms} servo (rim); all four controllers with a \emph{faster} \SI{20}{ms}
-servo and LQI with a hollow ball lose contact or slip at $t=0^+$. LQRs-kf+FFp is best in 13 of 15
-carriage-move conditions $\Rightarrow$ identify the servo first.
-\end{frame}
-
-% 9b ------------------------------------------------------------
-\begin{frame}{Does the ball really keep rolling? Contact force and friction}
+\begin{frame}{MIMO robustness: the servo costs phase margin}
 \begin{columns}[c]
-\column{0.48\textwidth}
+\column{0.44\textwidth}
+\includegraphics[width=\linewidth]{sigma.pdf}
+\column{0.54\textwidth}
+{\small\setlength\tabcolsep{4pt}\input{tables/slide_margins.tex}}\\[3mm]
 \small
-\begin{itemize}\setlength\itemsep{4pt}
-\item Contact force recovered from the full model (checked against the independent rigid-body solution)
-\item Failure if $N\le0$ or $\mu_{req}>\mu_s=0.2$ (assumed model parameter)
-\item Rerun with a bounded-acceleration servo: \textbf{LQR-kf, LQR-kf+FFp: 0 failures};
-      PID 8/17, LQR-diff 4/14 fail (command chatter)
-\item \textbf{Command shaping} (+SR, 3 rad/s, 50 rad/s$^2$) makes PID valid in 7/8 and LQR-diff in 8/8
-      noisy scenarios, for 3--9\% RMSE
+\begin{itemize}\setlength\itemsep{3pt}
+\item Loop broken at the plant input, linear servo plant; decoupled axes, so these are exact MIMO margins
+\item Designs on the ideal tilt model keep only 26--34$^\circ$ PM: the \SI{40}{ms} servo eats phase
+\item \textbf{Servo-aware LQG}: 42$^\circ$ PM, $M_s=1.71$, \SI{133}{ms} delay margin
 \end{itemize}
-\column{0.52\textwidth}
-\resizebox{\linewidth}{!}{\input{tables/shaping.tex}}\\[1mm]
-{\scriptsize Valid = no contact/slip failure under both servo models}
 \end{columns}
 \end{frame}
 
-% 11 -------------------------------------------------------------
-\begin{frame}{Conclusions and next steps}
-\begin{itemize}\setlength\itemsep{5pt}
-\item Estimation matters as much as the control law: Kalman filter $\gg$ differentiated camera data
-\item Matched, measurable disturbance $\Rightarrow$ feedforward; planned motion $\Rightarrow$ preview
-\item The servo, not the ball, limits robustness $\Rightarrow$ design on the augmented plant
-\item Reduced model fine for design, not as a truth model for fast transients
-\item Pure rolling is not automatic: shape commands and estimate (don't differentiate) velocity
-\item Future work: disk-margin analysis, higher-fidelity servo model, gain scheduling for large offsets
+% 10 -------------------------------------------------------------
+\begin{frame}{Uncertainty grid: 120 nonlinear runs}
+\centering
+\includegraphics[width=0.86\linewidth]{robustness_bars.pdf}\\[-1mm]
+\raggedright\small
+\begin{itemize}\setlength\itemsep{1pt}
+\item Bars: the \SI{2}{m/s^2} carriage move. LQRs-kf+FFp is smallest in 13 of 15 conditions
+\item 6 of 120 fail. \SI{120}{ms} servo: LQI hits the rim. \SI{20}{ms} servo, 50\,mm offset (not shown):
+      three controllers lose contact and LQI slips at $t=0^+$; hollow ball: LQI slips
+\item The grid uses the first-order servo only $\Rightarrow$ the servo model is the dominant uncertainty
 \end{itemize}
-\vfill
-\scriptsize All numbers are simulation results with nominal (assumed) parameters. Code development was
-assisted by an AI coding assistant; every number comes from executed, cross-checked simulations.
 \end{frame}
+
+% 11 -------------------------------------------------------------
+\begin{frame}{Does the ball really keep rolling? Contact force and friction}
+\begin{columns}[c]
+\column{0.46\textwidth}
+\small
+\begin{itemize}\setlength\itemsep{3pt}
+\item Contact force recovered from the full model; failure if $N\le0$ (contact lost) or
+      $\mu_{req}>\mu_s=0.2$ (slip; assumed value)
+\item First-order servo: instant rate jumps are velocity impulses the check cannot assess
+      $\Rightarrow$ rerun G4--G6 with a bounded-acceleration servo: failures 4 $\to$ 17 of 71
+\item \textbf{LQR-kf, LQR-kf+FFp: 0 failures} under both servo models (nominal parameters)
+\item PID (8 of its 17 trials) and LQR-diff (4 of 14) fail: noise-driven command chatter
+\item \textbf{Command shaping} makes PID valid in 7/8 and LQR-diff in 8/8 noisy scenarios,
+      for 3--9\% more RMSE
+\end{itemize}
+\column{0.52\textwidth}
+\footnotesize\setlength\tabcolsep{3pt}
+\input{tables/slide_shaping.tex}\\[1mm]
+{\scriptsize Valid: no contact or slip failure under both servo models, 8 noisy scenarios. RMSE in mm.}
+\end{columns}
+\end{frame}
+
+% 12 -------------------------------------------------------------
+\begin{frame}{Conclusions: what is shown, and what needs an experiment}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Shown in simulation}\\[1mm]
+\small
+\begin{itemize}\setlength\itemsep{3pt}
+\item A Kalman filter matters more than the control law
+\item Matched, measured disturbance $\Rightarrow$ feedforward; planned motion $\Rightarrow$ preview
+      (40.3 $\to$ 5.3\,mm)
+\item The servo limits robustness $\Rightarrow$ design on the servo-augmented plant
+\item Reduced model for design; full model needed for fast transients
+\item Pure rolling is not automatic: shape commands, estimate velocity
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Needs a physical experiment}\\[1mm]
+\small
+\begin{itemize}\setlength\itemsep{3pt}
+\item Servo dynamics: the dominant uncertainty
+\item Ball--tray friction: valid runs need $\mu_{req}$ up to 0.185 against the assumed 0.2
+\item Camera noise and latency
+\item Stationary, then moving-base tests compared with these scenarios
+\end{itemize}
+\end{columns}
+\vfill
+\scriptsize All numbers are simulation results with nominal (assumed) parameters; no hardware
+experiments have been performed. Code development was assisted by an AI coding assistant; every
+number comes from executed, cross-checked simulations.
+\end{frame}
+
+\appendix
+% backup ---------------------------------------------------------
+\newcommand{\backupframe}[2]{%
+\begin{frame}{Backup: demo frames (if the video does not play)}
+\centering
+\includegraphics[width=0.86\linewidth]{#1}\\[1mm]
+\small #2
+\end{frame}}
+\backupframe{demo_backup_1.png}{$t=0.93$\,s, cruising after the first acceleration: with no control the ball has reached the rim; feedback only is at $-39$\,mm, preview feedforward at $-0.5$\,mm.}
+\backupframe{demo_backup_2.png}{$t=1.53$\,s, braking at the far end: both trays tilt about $-12^\circ$; preview feedforward holds the ball at 5\,mm, feedback only at 21\,mm.}
+\backupframe{demo_backup_3.png}{$t=3.53$\,s: return move. Feedback only reaches its 40\,mm peak; preview stays near the center.}
+\backupframe{demo_backup_4.png}{$t=6.00$\,s: after the move both controlled balls are back at the center.}
 
 \end{document}

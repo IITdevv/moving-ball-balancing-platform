@@ -32,13 +32,15 @@ steady-state Kalman filter under identical limits, references and noise. Acceler
 reduces the peak ball excursion during a \SI{2}{m/s^2} carriage move from \SI{40.3}{mm} to
 \SI{14.4}{mm}, and a preview of the planned carriage profile reduces it to \SI{5.3}{mm}. Loop analysis
 shows that the ideal-angle designs keep only 26--34$^\circ$ phase margin against the unmodeled servo;
-an LQG design on the servo-augmented model restores 42$^\circ$ and a \SI{133}{ms} delay margin and is
-the most robust controller in a 120-run uncertainty grid. Contact force and friction demand are
-recovered from the full model: LQR with a Kalman filter, with or without preview feedforward, keeps
-pure rolling in every trial under two servo models, whereas controllers using differentiated
-measurements stay valid only when their commands are rate- and acceleration-limited. All results are reproduced independently in MATLAB and Python; a
-Simulink block model cross-checks one stationary case. The study is simulation-based and all physical
-parameters are nominal assumptions.
+an LQG design on the servo-augmented model restores 42$^\circ$ and a \SI{133}{ms} delay margin and gives
+the smallest carriage-move excursion in 13 of 15 conditions of a 120-run uncertainty grid. Contact force
+and friction demand are recovered from the full model. With nominal parameters, LQR with a Kalman
+filter, with or without preview feedforward, keeps pure rolling in every trial under two servo models,
+whereas controllers using differentiated measurements stay valid only when their commands are rate-
+and acceleration-limited. In the uncertainty grid, no controller keeps pure rolling from a
+\SI{50}{mm} offset when the servo is made twice as fast. All results are reproduced independently in
+MATLAB and Python; a Simulink block model cross-checks one stationary case. The study is
+simulation-based and all physical parameters are nominal assumptions.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -64,6 +66,13 @@ MATLAB/Simulink/Python toolchain whose animations are rendered only from logged 
 
 %======================================================================
 \section{System and Modeling}
+Six models are kept distinct: (1) a reduced quasi-static model, used only for linearization and
+design; (2) a full rotating-plate rolling model, the truth plant of every trial; (3) a first-order servo,
+which drives it in all reported results; (4) a bounded-acceleration second-order servo, used only as a
+sensitivity variant; (5) a six-state stationary Simulink model (reduced model plus first-order servo),
+used only to verify block-level integration; and (6) a physical prototype, which is not part of this
+study.
+
 \subsection{Architecture and coordinates}
 A square bordered plate (half-width $L=\SI{0.10}{m}$) is tilted about two axes by a gimbal on a
 carriage that moves along world $X$ (Fig.~\ref{fig:frames}). The outer gimbal axis is parallel to world $Y$
@@ -139,10 +148,14 @@ The static friction coefficient $\mu_s=0.2$ is an assumed model parameter.
 
 \subsection{Actuators and sensing}
 Each tilt servo is first order, $\tau\dot\theta=\mathrm{sat}(\theta_{cmd})-\theta$, with
-$\tau=\SI{40}{ms}$ and an \SI{8}{rad/s} rate limit. Rate jumps at command updates enter
-\eqref{eq:full} as exactly integrated velocity impulses; the contact check cannot assess such impulses.
-A critically damped second-order servo ($\omega_n=2/\tau$, bounded angular acceleration) is therefore kept
-as a sensitivity variant; all reported results use the first-order servo unless stated. The camera
+$\tau=\SI{40}{ms}$ and an \SI{8}{rad/s} rate limit. This model is not physical at command updates:
+its tilt rate jumps instantly, which would need an unbounded plate angular acceleration. Integrating
+\eqref{eq:full} across such a jump gives an exact velocity impulse (the ball momentarily stays
+inertially at rest while the plate moves under it); in the G4--G6 trials the plate surface can jump away
+from the ball at up to \SI{118}{mm/s}. The impulsive contact force behind such a jump cannot be compared
+with $\mu_s$, so the contact check covers only the finite forces between updates. A critically damped
+second-order servo ($\omega_n=2/\tau$, continuous rate, bounded angular acceleration, no impulses) is
+therefore kept as a sensitivity variant; all reported results use the first-order servo unless stated. The camera
 measures $(x,y)$ at \SI{50}{Hz} with $\sigma=\SI{1}{mm}$ noise; $a_c$ is measured.
 
 \subsection{Linearization and system-theoretic analysis}
@@ -273,8 +286,9 @@ simulated on the full (truth) and quasi-static models.}
 Table~\ref{tab:nominal} and Fig.~\ref{fig:reg} summarize S1--S2. With a noise-free camera, LQR settles
 in \SIrange{0.97}{1.02}{s} with no overshoot. PID needs about \SI{2.3}{s} with 24\% overshoot,
 caused by the zero it introduces. LQI tracks the circle best (\SI{1.68}{mm} RMSE), but its integrator
-poles cause overshoot, and from the 58--60\,mm offsets its first command step makes the plate
-decelerate faster than gravity under the ball: those runs fail at $t=0^+$ (slip) and are excluded. The
+poles cause overshoot, and from the 58--60\,mm offsets its first command step nearly unloads the
+contact ($N/m\approx\SI{0.5}{m/s^2}$) and demands $\mu_{req}=1.4$--$1.8\gg\mu_s$: those runs fail at
+$t=0^+$ by slip (contact is kept) and are excluded. The
 LQR poles are faster than the PID design, so this is a comparison of the stated designs, not of equal
 bandwidth. The largest reduced-vs-full model deviation among valid runs is \SI{5.3}{mm}, again showing
 why the full model is used.
@@ -352,7 +366,7 @@ All G4--G6 trials were rerun with the second-order servo. With the first-order s
 fail (the LQI runs above); the moving-carriage runs keep $N/m\ge\SI{8.97}{m/s^2}$ and need
 $\mu_{req}\le0.077$. With bounded servo acceleration, 17 fail. LQR-kf and LQR-kf+FFp never fail under
 either servo model (worst case $N/m=\SI{3.2}{m/s^2}$, $\mu_{req}\le0.15$), and preview feedforward still
-gives \SI{5.8}{mm} instead of \SI{5.3}{mm}. PID (8 of 17) and LQR-diff (4 of 14) fail: their
+gives \SI{5.8}{mm} instead of \SI{5.3}{mm}. PID (8 of its 17 trials) and LQR-diff (4 of 14) fail: their
 noise-driven command chatter becomes real plate accelerations that exceed $\mu_s$ or unload the
 contact, an effect the first-order servo hides inside unassessable impulses. Command shaping removes
 it (Table~\ref{tab:shaping}): PID becomes valid in 7 of 8 noisy scenarios (from 1) and LQR-diff in 8 of 8
@@ -399,8 +413,10 @@ The nonlinear one-at-a-time grid (Fig.~\ref{fig:robust}) perturbs only the truth
 ($\gamma=0.6$), a larger ball, servo $\tau\in\{20,80,120\}$\,ms, a \SI{3}{rad/s} rate limit, an $8^\circ$
 tilt limit (known to the controllers' saturation and anti-windup), a $\pm20\%$ $a_c$ error, 1--2 samples of latency, 2--4\,mm noise, and a combined case.
 Six of 120 runs fail. LQI-kf+FF with a \SI{120}{ms} servo hits the rim. With the \emph{faster}
-\SI{20}{ms} servo, every controller loses contact or slips at $t=0^+$ from the 50\,mm offset: the
-first-order servo's deceleration $\Delta\theta/\tau^2$ is four times larger. LQI-kf+FF with the hollow
+\SI{20}{ms} servo, three controllers lose contact ($N<0$) and LQI-kf+FF slips at $t=0^+$ from the
+50\,mm offset: the first-order servo's deceleration $\Delta\theta/\tau^2$ is four times larger. The grid
+uses only the first-order servo, so these failures reflect its idealized step response and were not
+repeated with the second-order servo. LQI-kf+FF with the hollow
 ball needs $\mu_{req}=0.23$ at $t=0^+$. On the carriage move, LQRs-kf+FFp gives the
 smallest excursion in 13 of 15 conditions. The exceptions are a \emph{faster} servo (\SI{20}{ms}),
 where LQR-kf+FFp is better because LQRs-kf's servo model is wrong, and a +20\% $a_c$ error, where
@@ -412,7 +428,7 @@ beyond about $13^\circ$, so the $\pm15^\circ$ limit never saturates.
 
 %======================================================================
 \section{Discussion and Limitations}
-Four findings shape the design. First, estimation matters more than the choice of control law: the
+Five findings shape the design. First, estimation matters more than the choice of control law: the
 same LQR is far better with a Kalman filter than with differentiated camera data. Second, a matched,
 measurable disturbance is best handled by feedforward, and a planned trajectory permits preview that
 removes most of the actuator lag. Third, the unmodeled servo, not the ball, limits robustness, and a
@@ -426,17 +442,21 @@ camera distortion and belt compliance are not modeled, and a violation of pure r
 rather than being simulated. The servo is idealized as first order, with a second-order variant for
 sensitivity only, and $\mu_s$ is assumed. The
 Kalman filter and LQR use steady-state gains. The comparison uses one weighting per design, not
-tuning to equal bandwidth. The study is simulation-only; experimental validation is outside its scope.
-A disk-margin analysis is future work.
+tuning to equal bandwidth. The pure-rolling margin is small: valid runs need $\mu_{req}$ up to 0.185
+against the assumed 0.2. The study is simulation-only. Physical validation is future work and would
+first have to identify the servo dynamics, measure $\mu_s$ and the camera latency, and then repeat the
+stationary and moving-base scenarios. A disk-margin analysis is also future work.
 
 \section{Conclusion}
 A moving ball-balancing platform was modeled with a verified rotating-plate rolling model, analyzed
 (controllability, observability, Jordan structure, matched disturbance), and controlled by PID, LQR,
 LQI and LQG designs with acceleration feedforward. In simulation, LQG with preview feedforward holds the
 ball within \SI{5.3}{mm} during a \SI{2}{m/s^2} carriage move, and the servo-aware LQG raises the
-phase margin from 33.5$^\circ$ to 42$^\circ$ and is the most robust design. LQR-kf, with or without
-preview feedforward, keeps pure rolling under both servo models; command shaping extends that to PID
-and LQR-diff at a small cost in accuracy. Every result is reproduced by independent MATLAB and Python
+phase margin from 33.5$^\circ$ to 42$^\circ$ and gives the smallest excursion in 13 of 15 perturbed
+carriage moves. With nominal parameters, LQR-kf, with or without preview feedforward, keeps pure
+rolling under both servo models; command shaping extends that to PID and LQR-diff at a small cost in
+accuracy. Under a faster servo no design keeps rolling from a large offset, so the servo must be
+identified before these conclusions are relied on. Every result is reproduced by independent MATLAB and Python
 implementations, and the animations are drawn only from logged states.
 
 \section*{Reproducibility and tool use}

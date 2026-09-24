@@ -119,7 +119,7 @@ the servo-augmented model recovers it.
 
 | G9 | Status | Evidence |
 |---|---|---|
-| G9 Submission (simulation scope) | DONE 2026-09-23 | `report/ieee_report.pdf` (6-page IEEE paper), `report/presentation.pdf` (12 slides, about 9 min), `docs/presentation_script.md`, demo `report/demo_feedforward_comparison.mp4`, `docs/requirements_traceability.md`. Every table is generated from the result CSVs. G8 (hardware) is not done |
+| G9 Submission (simulation scope) | DONE 2026-09-23 | `report/ieee_report.pdf` (7-page IEEE paper), `report/presentation.pdf` (12 main slides plus 4 backup demo frames, about 9 min), `docs/presentation_script.md`, `docs/viva_preparation.md`, demo `report/demo_feedforward_comparison.mp4`, `docs/requirements_traceability.md`. Every table is generated from the result CSVs. G8 (hardware) is not done |
 
 
 ## Stage 2 verification status (2026-09-24)

@@ -17,6 +17,7 @@ for g in $GATES; do
     g7) ML="$ML g7_robustness;";;
     report) ML="$ML verify_simulink;";;
     ctrl) ML="$ML controller_crosscheck;";;
+    hw) ML="$ML stage2_full2_check;";;   # MATLAB side of the second-order-servo cross-check
     *)  ML="$ML run_control_matrix('$g');";;
   esac
 done
@@ -32,7 +33,7 @@ for g in $GATES; do
     ctrl) $PY python/scripts/controller_crosscheck.py --compare | tail -1;;
     hw)   $PY python/scripts/contact_study.py > /dev/null; $PY python/scripts/validity_table.py > /dev/null
           $PY python/scripts/hardware_sizing.py | tail -3;;
-    report) $PY python/scripts/actuator_sizing.py > /dev/null; $PY python/scripts/make_report_figures.py > /dev/null
+    report) $PY python/scripts/actuator_sizing.py > /dev/null; $PY python/scripts/make_report_figures.py > /dev/null; $PY python/scripts/make_report_figures.py --slides
             $PY python/scripts/make_demo_video.py; cat results/simulink_crosscheck.txt
             (cd report && tectonic -X compile ieee_report.tex && tectonic -X compile presentation.tex) 2>&1 | grep -E "Writing|error";;
     *)  v="ANIM_$g"; $PY python/scripts/run_control_matrix.py $g --animate ${!v:-} > /dev/null

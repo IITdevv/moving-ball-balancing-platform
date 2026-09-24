@@ -241,3 +241,27 @@ Changes:
 
 The paper is 7 pages and the slides are 12. Stage 5 documents remain in `docs/` as supplementary
 material.
+
+## Stage 6: final consistency pass and freeze (2026-09-24)
+Full record: `docs/final_consistency_report.md`.
+
+**Report (7 pages):** claims about rolling validity limited to nominal-parameter trials, with the
+G7 20 ms-servo exception stated; "most robust" replaced by "smallest excursion in 13 of 15
+conditions"; "Five findings"; LQI t = 0⁺ failures described as slip with contact kept (N/m ≈ 0.5,
+μ_req 1.4–1.8); first-order-servo impulse limitation spelled out (118 mm/s separation jump); G7 noted
+as first-order-servo only; the six models named together; physical validation named as future work.
+
+**Slides:** 12 main + 4 backup (exact demo video frames). Test count 124 + 40. Figures redrawn for
+projection by `make_report_figures.py --slides` (same data; paper tables byte-identical). Added: why
+the plant is unstable, the servo-impulse caveat, a simulated-vs-experimental conclusions slide.
+
+**Pipeline:** `run_all.sh` builds the slide figures and backup frames; the `hw` step now runs the
+MATLAB side of the second-order-servo cross-check (`stage2_full2_check`) instead of passing `hw` to
+`run_control_matrix` as a gate name (which ended the MATLAB batch with an error after all other
+MATLAB work).
+
+**Docs:** presentation script rewritten (9:00); `docs/viva_preparation.md`;
+`docs/simulation_to_hardware_checklist.md` (prototype workstream, not part of the report).
+
+**Results:** unchanged. 124 Python and 40 MATLAB tests pass; 330/330 trajectories (max 1.59e-14 m);
+16 controllers × 400 samples (max 1.83e-13); Simulink 6.94e-17 m.
