@@ -38,7 +38,12 @@
   "actuator": {
     "tau": 0.04,
     "rate_limit": 8.0,
-    "_note": "First-order servo lag tau*dtheta/dt = cmd - theta, with rate limit [rad/s] (provisional)"
+    "_note": "First-order servo lag tau*dtheta/dt = cmd - theta, with rate limit [rad/s] (provisional)",
+    "second_order": {
+      "wn": 50.0,
+      "zeta": 1.0,
+      "_note": "SENSITIVITY VARIANT ONLY (provisional): critically damped 2nd-order servo, wn = 2/tau so the step reaches 59 % at t = tau (first-order: 63 %). Bounded angular acceleration wn^2*dtheta replaces the first-order model's instantaneous rate jumps."
+    }
   },
   "sensor": {
     "sample_time": 0.02,
@@ -86,5 +91,9 @@
     "horn_length": 0.035,
     "rod_length": 0.08,
     "_note": "VISUAL/KINEMATIC ONLY (provisional): passive centre U-joint at plate.pivot_height defines the gimbal axes; two servo push-rods attached under the +x and +y plate edges at attach_radius create alpha and beta. Used for drawing and servo-stroke sizing; the dynamics use the plate tilts directly."
+  },
+  "contact": {
+    "mu_s_provisional": 0.2,
+    "_note": "PROVISIONAL static friction coefficient for feasibility flags only (NOT measured). Rolling is flagged invalid ('slip') when |F_t|/N exceeds it and 'contact' when N <= 0. Measure the real ball/tray pair before hardware conclusions."
   }
 }

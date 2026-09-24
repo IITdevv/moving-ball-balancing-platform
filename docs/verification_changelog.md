@@ -35,3 +35,61 @@ backed up and used for the G7 diff.
 - The Simulink check exercises neither saturation nor noise.
 - The carriage-acceleration measurement is perfect apart from gain error.
 - Hardware sizing.
+
+## Stage 2: physics verification (2026-09-24)
+
+**New code (both languages):**
+- `contact_full`, `mu_required`, `contact_state`.
+- Second-order servo `servo2_accel` / `f_servo2_full` (variant `full2`).
+- `impulse_normal_jump` diagnostic.
+- Engine contact and slip failure flags.
+- Log columns `n_contact` and `mu_req`.
+- Metrics `n_contact_min`, `mu_req_max`, `impulse_sep_mm_s`.
+- `config/parameters.json`: `contact.mu_s_provisional = 0.2` and `actuator.second_order` (both provisional).
+
+**New tests:** 14 Python (`test_stage2_physics.py`) and 4 MATLAB (`test_stage2_physics.m`).
+
+**Verification results (executed):**
+
+| Check | Result |
+|---|---|
+| Contact force vs the independent inertial rigid-body solution | Agrees to 1e-6·g on 3 random two-axis motions with an accelerating carriage and nonzero ball velocity and spin |
+| Full model vs the inertial reference | Agrees to < 1e-8 m on 5 further random motions (1 s each) |
+| `_omega` vs vee(Ṙ Rᵀ) | 1e-10 rad/s |
+| RK4 convergence | Error ratios 15.8 and 13.6 when halving dt (4th order). The two formulations agree to 2e-12 m at dt = 2.5e-5 s |
+| `full_impulse` | Equals the limit of a smooth rate ramp of duration d. The error falls 10× when d falls 10× |
+| Quasi-static contact limit | N/m = −f·n and μ = (1−γ)·tan(tilt), to 1e-12 |
+| MATLAB vs Python for `full2` | 2.6e-16 m on 2 trials. Contact function matches the Python reference values to 1e-12 |
+
+**Test suites:** Python 103 passed. MATLAB 36 passed. All G2–G7 cross-checks PASS under the strict checker.
+
+**Changes to reported results** (the paper and slides still show the Stage 1 values and will be updated in Stage 4):
+
+| Gate | Failures before → after | Runs affected |
+|---|---|---|
+| G4 | 0 → 2 | LQI-diff S1c/S1d: slip at t = 1 ms |
+| G5 | 0 → 2 | LQI-kf S1c/S1d: slip at t = 1 ms |
+| G7 | 1 → 6 | All four controllers with τ = 20 ms (contact/slip at t = 1 ms); LQI-kf+FF with the hollow ball (μ_req 0.31) |
+| G3, G6 | unchanged | G6 is valid throughout: min N/m 8.97, max μ_req 0.077 |
+
+Every new failure occurs in the first step after a large initial command step (8–15°) with the ball
+30–60 mm off-centre. The first-order servo's post-jump deceleration −θ̇/τ exceeds g at the ball.
+
+**Servo-model sensitivity** (`results/stage2/contact_study.csv`, 71 G4–G6 trials × 2 servo models):
+- LQR-kf and LQR-kf+FFp: **0 failures under both models**.
+- PID: 0 → 8 failures with the second-order servo. LQR-diff: 0 → 4.
+- Cause: noise-driven command chatter becomes large bounded accelerations that exceed μ_s = 0.2 or
+  unload the contact. The first-order model hides these inside unassessable impulses.
+- Moving-base headline: LQR-kf+FFp peak 5.29 mm (first-order) vs 5.82 mm (second-order).
+
+**Implications:**
+1. The pure-rolling results for the Kalman-filter designs are robust to the servo model.
+2. Conclusions about PID and LQR-diff under camera noise depend on the servo idealization and must be
+   flagged as outside validity for chatter-heavy command signals.
+3. For hardware: shape the commands (slew/acceleration limits) and use estimators, not
+   differentiated camera data.
+4. Measure μ_s and identify the servo's acceleration response (Stage 5).
+
+**Open:**
+- μ_s and the servo dynamics are provisional.
+- The paper, slides and gate tables need regenerating (Stage 4).

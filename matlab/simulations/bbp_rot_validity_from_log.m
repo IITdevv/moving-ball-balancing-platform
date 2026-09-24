@@ -1,7 +1,7 @@
-function e = bbp_rot_validity_from_log(log, p)
+function e = bbp_rot_validity_from_log(log, p, rates)
 %BBP_ROT_VALIDITY_FROM_LOG eps_rot from logged servo angles (see python rot_validity_from_log).
 %   Angular accelerations: central differences of servo rates over one control period Ts.
-rates = bbp_servo_rates([log.alpha, log.beta], [log.alpha_cmd, log.beta_cmd], p);
+if nargin < 3, rates = bbp_servo_rates([log.alpha, log.beta], [log.alpha_cmd, log.beta_cmd], p); end
 dt = p.simulation.dt_integrator; Ts = p.sensor.sample_time;
 h = round(Ts/dt/2);
 n = size(rates, 1); idx = (1:n)';

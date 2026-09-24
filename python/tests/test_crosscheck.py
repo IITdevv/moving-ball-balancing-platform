@@ -7,7 +7,7 @@ import pytest
 
 from bbp import crosscheck as X, metrics, model as M
 
-COLS = ["t", "x", "y", "vx", "vy", "w_n", "alpha", "beta", "alpha_cmd", "beta_cmd", "Xc", "Vc", "ac",
+COLS = ["t", "x", "y", "vx", "vy", "w_n", "alpha", "beta", "alpha_cmd", "beta_cmd", "Xc", "Vc", "ac", "n_contact", "mu_req",
         "x_ref", "y_ref", "eps_rot"]
 
 
@@ -182,7 +182,8 @@ def test_python_metrics_zero_initial_error_gives_nan_overshoot():
     lg = pd.DataFrame(dict(t=t, x=x, y=0 * t, vx=0 * t, vy=0 * t, x_ref=0 * t, y_ref=0 * t))
     ct = pd.DataFrame(dict(t=t[::20], alpha_cmd=0.01 + 0 * t[::20], beta_cmd=0 * t[::20],
                            x_hat=x[::20], y_hat=0 * t[::20], vx_hat=0 * t[::20], vy_hat=0 * t[::20]))
-    info = dict(failed=False, fail_reason="", eps_rot_rms=0.0, eps_rot_max=0.0)
+    info = dict(failed=False, fail_reason="", eps_rot_rms=0.0, eps_rot_max=0.0, n_contact_min=9.81, mu_req_max=0.0,
+                impulse_sep_max=0.0)
     m = metrics.compute(lg, ct, info, p, "reg")
     assert np.isnan(m["overshoot_pct"])
     assert m["rmse_mm"] == pytest.approx(1e3 * np.sqrt(np.mean(x ** 2)), rel=1e-12)

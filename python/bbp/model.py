@@ -214,3 +214,71 @@ def full_impulse(z, cmd_old, cmd_new, p):
     rho, n = np.array([z[0], z[1], r]), np.array([0.0, 0.0, 1.0])
     j = -g * (np.cross(dW, rho) + c * r * np.cross(dW, n))
     return np.array([j[0], j[1], -dW[2]])
+
+
+def contact_full(q, alpha, beta, ad, bd, add, bdd, ac, p):
+    """Contact reaction per unit ball mass, recovered from the full model (docs section 6.3).
+
+    F_c/m = rho'' + W' x rho + W x (W x rho) + 2 W x v - f   (tray-frame components, rho''_n = 0)
+    Returns (N/m, F_t/m as a 2-vector). N/m <= 0 means contact loss; |F_t|/N is the friction
+    coefficient needed for rolling without slip.
+    """
+    r = p["ball"]["radius"]
+    W, Wd = _omega(beta, ad, bd, add, bdd)
+    f = rotation(alpha, beta).T @ np.array([-ac, 0.0, -p["gravity"]])
+    rho = np.array([q[0], q[1], r])
+    v = np.array([q[2], q[3], 0.0])
+    ax, ay, _ = accel_full(q, alpha, beta, ad, bd, add, bdd, ac, p)
+    spec = np.array([ax, ay, 0.0]) + np.cross(Wd, rho) + np.cross(W, np.cross(W, rho)) + 2.0 * np.cross(W, v) - f
+    return spec[2], spec[:2]
+
+
+def mu_required(N, Ft):
+    """Friction coefficient needed for rolling without slip; inf when contact is lost (N <= 0)."""
+    return float(np.hypot(*Ft) / N) if N > 0 else np.inf
+
+
+def contact_state(z, cmd, ac, p, variant):
+    """(N/m, mu_required) for a plant state. Quasi-static formulas for 'ideal'/'servo'; full recovery for 'full'/'full2'."""
+    if variant in ("full", "full2"):
+        rate, thdd = (z[7:9], servo2_accel(z, cmd, p)) if variant == "full2" else _servo_kin(z, cmd, p)
+        N, Ft = contact_full(np.r_[z[:4], z[6]], z[4], z[5], rate[0], rate[1], thdd[0], thdd[1], ac, p)
+        return N, mu_required(N, Ft)
+    tilt = z[4:6] if variant == "servo" else np.asarray(cmd, float)
+    f = rotation(tilt[0], tilt[1]).T @ np.array([-ac, 0.0, -p["gravity"]])
+    N = -f[2]
+    return N, mu_required(N, (p["gamma"] - 1.0) * f[:2])
+
+
+def servo2_accel(z, cmd, p):
+    """Second-order servo (sensitivity variant): theta'' = wn^2 (sat(cmd) - theta) - 2 zeta wn theta'.
+
+    Angular acceleration is bounded and the rate is continuous, so no command-update impulses occur.
+    The rate limit holds theta' at +-rate_limit (acceleration set to 0 while pushing further).
+    """
+    s = p["actuator"]["second_order"]
+    wn, zeta = s["wn"], s["zeta"]
+    lim, rl = p["plate"]["tilt_limit"], p["actuator"]["rate_limit"]
+    th, rate = z[4:6], z[7:9]
+    acc = wn ** 2 * (np.clip(np.asarray(cmd, float), -lim, lim) - th) - 2.0 * zeta * wn * rate
+    return np.where((np.abs(rate) >= rl) & (acc * np.sign(rate) > 0), 0.0, acc)
+
+
+def f_servo2_full(z, cmd, ac, p):
+    """9-state sensitivity plant z = [x, y, vx, vy, alpha, beta, w_n, alpha_dot, beta_dot]: full rolling
+    model + second-order servo (bounded angular acceleration, no impulses)."""
+    rate = z[7:9]
+    thdd = servo2_accel(z, cmd, p)
+    ax, ay, wnd = accel_full(np.r_[z[:4], z[6]], z[4], z[5], rate[0], rate[1], thdd[0], thdd[1], ac, p)
+    return np.array([z[2], z[3], ax, ay, rate[0], rate[1], wnd, thdd[0], thdd[1]])
+
+
+def impulse_normal_jump(z, cmd_old, cmd_new, p):
+    """Normal velocity jump of the plate point under the ball at a first-order-servo rate jump [m/s].
+
+    Negative = the plate surface jumps AWAY from the ball, which a real (acceleration-limited) servo
+    cannot do; used as a diagnostic of the first-order idealisation, not as physics.
+    """
+    dr = servo_rates(z[4:6], np.asarray(cmd_new, float), p) - servo_rates(z[4:6], np.asarray(cmd_old, float), p)
+    dW, _ = _omega(z[5], dr[0], dr[1], 0.0, 0.0)
+    return float(np.cross(dW, np.array([z[0], z[1], p["ball"]["radius"]]))[2])

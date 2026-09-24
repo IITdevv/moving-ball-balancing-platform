@@ -15,12 +15,15 @@ nsub = round(Ts/dt);
 assert(abs(nsub*dt - Ts) < 1e-12, 'sample time must be an integer multiple of dt');
 N = round(T/Ts);
 lim = p.plate.tilt_limit;
-servo = any(strcmp(variant, {'servo', 'full'}));
-full = strcmp(variant, 'full');
-nz = 4 + 2*servo + full;
+servo = any(strcmp(variant, {'servo', 'full', 'full2'}));
+full = strcmp(variant, 'full'); full2 = strcmp(variant, 'full2');
+nz = 4 + 2*servo + full + 3*full2;
 z = zeros(nz, 1); z0 = z0(:); m0 = min(numel(z0), nz); z(1:m0) = z0(1:m0);
-if full, f = @bbp_f_servo_full; elseif servo, f = @bbp_f_servo; else, f = @bbp_f_ideal; end
+if full, f = @bbp_f_servo_full; elseif full2, f = @bbp_f_servo2_full; elseif servo, f = @bbp_f_servo; else, f = @bbp_f_ideal; end
 cmd_old = zeros(2, 1);
+mu_s = p.contact.mu_s_provisional;
+Ncon = nan(N*nsub + 1, 1); MUq = nan(N*nsub + 1, 1);
+imp_min = 0;   % most negative plate normal-velocity jump under the ball (first-order servo only)
 
 th = (0:2*N*nsub)' * (dt/2);
 [Xc_h, Vc_h, ac_h] = bbp_profile_eval(prof, th);
@@ -53,7 +56,11 @@ for k = 0:N-1
     C_t(k+1) = tk; C_y(k+1, :) = y_meas'; C_u(k+1, :) = cmd'; C_ac(k+1) = ac_meas;
     xh = controller.xhat; C_xh(k+1, :) = xh(1:4)';
     kdone = k + 1;
+    if i == 0
+        [Ncon(1), MUq(1)] = bbp_contact_state(z, cmd, ac_h(1), p, variant);
+    end
     if full
+        imp_min = min(imp_min, bbp_impulse_normal_jump(z, cmd_old, cmd, p));
         jmp = bbp_full_impulse(z, cmd_old, cmd, p);
         z(3:4) = z(3:4) + jmp(1:2); z(7) = z(7) + jmp(3);
         cmd_old = cmd;
@@ -68,14 +75,14 @@ for k = 0:N-1
         U(i+1, :) = cmd';
         i = i + 1;
         Z(i+1, :) = z';
+        [Ncon(i+1), MUq(i+1)] = bbp_contact_state(z, cmd, a2, p, variant);
         if isnan(fail_t)
             if max(abs(z(1)), abs(z(2))) >= p.rim
                 fail_t = i*dt; fail_reason = 'rim';
-            else
-                if servo, tilt = z(5:6); else, tilt = cmd; end
-                if bbp_normal_accel(tilt(1), tilt(2), a2, p) <= 0
-                    fail_t = i*dt; fail_reason = 'contact';
-                end
+            elseif Ncon(i+1) <= 0
+                fail_t = i*dt; fail_reason = 'contact';   % model invalid: ball would leave the plate
+            elseif MUq(i+1) > mu_s
+                fail_t = i*dt; fail_reason = 'slip';      % pure rolling needs more than mu_s
             end
         end
         if stop_on_failure && ~isnan(fail_t), break; end
@@ -86,7 +93,7 @@ n = i + 1;
 if n > 1, U(n, :) = U(n-1, :); else, U(n, :) = 0; end
 t = (0:n-1)' * dt;
 log = table(t, Z(1:n,1), Z(1:n,2), Z(1:n,3), Z(1:n,4), 'VariableNames', {'t','x','y','vx','vy'});
-if full, log.w_n = Z(1:n,7); end
+if full || full2, log.w_n = Z(1:n,7); end
 if servo
     log.alpha = Z(1:n,5); log.beta = Z(1:n,6);
 else
@@ -100,14 +107,18 @@ kk = 1:kdone;
 ctrl = table(C_t(kk), C_y(kk,1), C_y(kk,2), C_u(kk,1), C_u(kk,2), refs(kk,1), refs(kk,2), C_ac(kk), ...
     C_xh(kk,1), C_xh(kk,2), C_xh(kk,3), C_xh(kk,4), 'VariableNames', ...
     {'t','y_x','y_y','alpha_cmd','beta_cmd','x_ref','y_ref','ac_meas','x_hat','y_hat','vx_hat','vy_hat'});
-if servo
+if full2
+    log.eps_rot = bbp_rot_validity_from_log(log, p, Z(1:n, 8:9));
+elseif servo
     log.eps_rot = bbp_rot_validity_from_log(log, p);
 else
     log.eps_rot = nan(n, 1);
 end
 info = struct('variant', variant, 'controller', controller.name, 'design_model', controller.design_model, ...
     'profile', prof.name, 'failed', ~isnan(fail_t), 'fail_time', fail_t, 'fail_reason', fail_reason, ...
-    'eps_rot_max', max(log.eps_rot), 'eps_rot_rms', sqrt(mean(log.eps_rot.^2)), 'authority', bbp_authority(p));
+    'eps_rot_max', max(log.eps_rot), 'eps_rot_rms', sqrt(mean(log.eps_rot.^2)), 'authority', bbp_authority(p), ...
+    'n_contact_min', min(Ncon(1:n)), 'mu_req_max', min(max(MUq(1:n)), 1e6), 'impulse_sep_max', -imp_min);
+log.n_contact = Ncon(1:n); log.mu_req = min(MUq(1:n), 1e6);   % N/m [m/s^2], |F_t|/N (1e6 = no contact)
 % eps_rot is an INDICATOR only; the A1 deviation (quasi-static vs full model) is the validity measure
 end
 

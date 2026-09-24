@@ -5,6 +5,8 @@ if strcmp(kind, 'step'), t0 = t_step; else, t0 = t_eval_start; end
 w = t >= t0 - 1e-12;
 m.failed = info.failed; m.fail_reason = string(info.fail_reason);
 m.eps_rot_rms = info.eps_rot_rms; m.eps_rot_max = info.eps_rot_max;
+m.n_contact_min = info.n_contact_min; m.mu_req_max = info.mu_req_max;
+m.impulse_sep_mm_s = 1e3*info.impulse_sep_max;   % first-order-servo diagnostic
 m.rmse_mm = 1e3*sqrt(mean(er(w).^2));
 m.rmse_x_mm = 1e3*sqrt(mean(ex(w).^2)); m.rmse_y_mm = 1e3*sqrt(mean(ey(w).^2));
 m.peak_err_mm = 1e3*max(er(w));

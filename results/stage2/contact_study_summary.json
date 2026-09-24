@@ -1,0 +1,19 @@
+{
+  "full": {
+    "trials": 71,
+    "failures": 4,
+    "reasons": {
+      "slip": 4
+    },
+    "n_contact_min": -0.6811584462849893
+  },
+  "full2": {
+    "trials": 71,
+    "failures": 17,
+    "reasons": {
+      "slip": 13,
+      "contact": 4
+    },
+    "n_contact_min": -1.5866228914475453
+  }
+}

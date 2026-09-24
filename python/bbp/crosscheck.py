@@ -12,10 +12,13 @@ import pandas as pd
 from .model import REPO
 
 MANDATORY = ["t", "x", "y", "vx", "vy", "alpha", "beta", "alpha_cmd", "beta_cmd", "Xc", "Vc", "ac",
-             "x_ref", "y_ref", "eps_rot"]
+             "x_ref", "y_ref", "eps_rot", "n_contact", "mu_req"]
 NAN_ALLOWED = {"eps_rot"}        # NaN by design for the ideal-angle variant; must then be NaN on BOTH sides
 T_TOL = 1e-12                     # timestamps are generated as k*dt in both languages
 EPS_ROT_TOL = 1e-6                # eps_rot contains finite-difference accelerations
+MU_TOL = 1e-6                     # mu_req = |F_t|/N is ill-conditioned where N is small
+N_TOL = 1e-6                      # n_contact contains servo angular acceleration (theta'' = -theta'/tau),
+                                  # an acceleration-level signal like eps_rot: 1e-6 m/s^2 = 1e-7 g
 
 
 def fname(cid):
@@ -60,7 +63,7 @@ def compare_trajectory(P, Mt, tol):
                 problems.append(f"NaN pattern differs in {c}")
         both = ~na & ~nb
         errs[c] = float(np.max(np.abs(a[both] - b[both]))) if both.any() else 0.0
-        lim = T_TOL if c == "t" else EPS_ROT_TOL if c == "eps_rot" else tol
+        lim = {"t": T_TOL, "eps_rot": EPS_ROT_TOL, "mu_req": MU_TOL, "n_contact": N_TOL}.get(c, tol)
         if errs[c] > lim:
             problems.append(f"{c}: max|py-ml| = {errs[c]:.3e} > {lim:.1e}")
     ok = not problems

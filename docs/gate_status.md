@@ -120,3 +120,10 @@ the servo-augmented model recovers it.
 | G9 | Status | Evidence |
 |---|---|---|
 | G9 Submission (simulation scope) | DONE 2026-09-23 | `report/ieee_report.pdf` (6-page IEEE paper), `report/presentation.pdf` (12 slides, about 9 min), `docs/presentation_script.md`, demo `report/demo_feedforward_comparison.mp4`, `docs/requirements_traceability.md`. Every table is generated from the result CSVs. G8 (hardware) is not done |
+
+
+## Stage 2 verification status (2026-09-24)
+Contact and friction feasibility are now enforced. **The G4, G5 and G7 tables above predate this.**
+Six runs are now failures, all at t = 1 ms after a large initial command step. The Kalman-filter
+designs never fail under either servo model. See `docs/verification_changelog.md` (Stage 2) and
+`results/stage2/contact_study.csv`. The paper and slides are updated in Stage 4.

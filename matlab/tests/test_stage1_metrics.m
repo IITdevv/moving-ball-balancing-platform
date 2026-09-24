@@ -13,7 +13,8 @@ t = (0:numel(x)-1)'*1e-3; z = zeros(size(t)); k = (1:20:numel(t))';
 lg = table(t, x(:), z, z, z, z, z, 'VariableNames', {'t','x','y','vx','vy','x_ref','y_ref'});
 ct = table(t(k), 0.01 + z(k), z(k), x(k), z(k), z(k), z(k), 'VariableNames', ...
     {'t','alpha_cmd','beta_cmd','x_hat','y_hat','vx_hat','vy_hat'});
-info = struct('failed', false, 'fail_reason', '', 'eps_rot_rms', 0, 'eps_rot_max', 0);
+info = struct('failed', false, 'fail_reason', '', 'eps_rot_rms', 0, 'eps_rot_max', 0, ...
+    'n_contact_min', 9.81, 'mu_req_max', 0, 'impulse_sep_max', 0);
 end
 
 function test_zero_initial_error_gives_nan_overshoot(tc)

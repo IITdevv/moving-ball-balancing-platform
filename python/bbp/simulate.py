@@ -35,12 +35,15 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
     N = int(round(T / Ts))
     L = p["sensor"]["latency_samples"] if latency is None else latency
     lim = p["plate"]["tilt_limit"]
-    servo = variant in ("servo", "full")
-    nz = {"ideal": 4, "servo": 6, "full": 7}[variant]
+    servo = variant in ("servo", "full", "full2")
+    nz = {"ideal": 4, "servo": 6, "full": 7, "full2": 9}[variant]
     z = np.zeros(nz)
     z[: min(len(z0), nz)] = np.asarray(z0)[:nz]
-    f = {"servo": M.f_servo, "full": M.f_servo_full, "ideal": M.f_ideal}[variant]
+    f = {"servo": M.f_servo, "full": M.f_servo_full, "full2": M.f_servo2_full, "ideal": M.f_ideal}[variant]
     cmd_old = np.zeros(2)
+    mu_s = p["contact"]["mu_s_provisional"]
+    Ncon, MUq = np.full(N * nsub + 1, np.nan), np.full(N * nsub + 1, np.nan)
+    imp_min = 0.0          # most negative plate normal-velocity jump under the ball (first-order servo only)
 
     # carriage on the half-step grid: index 2*i -> t = i*dt
     th = np.arange(2 * N * nsub + 1) * (dt / 2)
@@ -72,7 +75,10 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
         ctrl_t.append(tk); ctrl_y.append(y_meas); ctrl_u.append(cmd); ctrl_ref.append(refs[k]); ctrl_ac.append(ac_meas)
         ctrl_xhat.append(getattr(controller, "xhat", np.full(4, np.nan))[:4].copy())
         u_apply = cmd
+        if i == 0:
+            Ncon[0], MUq[0] = M.contact_state(z, cmd, ac_h[0], p, variant)
         if variant == "full":
+            imp_min = min(imp_min, M.impulse_normal_jump(z, cmd_old, cmd, p))
             jmp = M.full_impulse(z, cmd_old, cmd, p)
             z[2:4] += jmp[:2]
             z[6] += jmp[2]
@@ -87,13 +93,14 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
             U[i] = cmd
             i += 1
             Z[i] = z
+            Ncon[i], MUq[i] = M.contact_state(z, u_apply, a2, p, variant)
             if not np.isfinite(fail_t):
                 if max(abs(z[0]), abs(z[1])) >= p["rim"]:
                     fail_t, fail_reason = i * dt, "rim"
-                else:
-                    tilt = z[4:6] if servo else u_apply
-                    if M.normal_accel(tilt[0], tilt[1], a2, p) <= 0:
-                        fail_t, fail_reason = i * dt, "contact"
+                elif Ncon[i] <= 0:
+                    fail_t, fail_reason = i * dt, "contact"     # model invalid: ball would leave the plate
+                elif MUq[i] > mu_s:
+                    fail_t, fail_reason = i * dt, "slip"        # pure rolling needs more than mu_s
             if stop_on_failure and np.isfinite(fail_t):
                 break
         if stop_on_failure and np.isfinite(fail_t):
@@ -102,7 +109,7 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
     U[n - 1] = U[n - 2] if n > 1 else 0.0
     t = np.arange(n) * dt
     log = pd.DataFrame({"t": t, "x": Z[:n, 0], "y": Z[:n, 1], "vx": Z[:n, 2], "vy": Z[:n, 3]})
-    if variant == "full":
+    if variant in ("full", "full2"):
         log["w_n"] = Z[:n, 6]
     if servo:
         log["alpha"], log["beta"] = Z[:n, 4], Z[:n, 5]
@@ -119,18 +126,21 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
     xh = np.array(ctrl_xhat)
     for j, name in enumerate(["x_hat", "y_hat", "vx_hat", "vy_hat"]):
         ctrl[name] = xh[:, j]
-    eps = rot_validity_from_log(log, p) if servo else np.full(n, np.nan)
+    eps = rot_validity_from_log(log, p, Z[:n, 7:9] if variant == "full2" else None) if servo else np.full(n, np.nan)
     log["eps_rot"] = eps
+    log["n_contact"], log["mu_req"] = Ncon[:n], np.minimum(MUq[:n], 1e6)   # N/m [m/s^2], |F_t|/N (1e6 = no contact)
     info = dict(variant=variant, controller=controller.name, design_model=controller.design_model,
                 profile=profile.name, failed=bool(np.isfinite(fail_t)), fail_time=fail_t,
                 fail_reason=fail_reason, eps_rot_max=float(np.nanmax(eps)) if servo else np.nan,
                 eps_rot_rms=float(np.sqrt(np.nanmean(eps ** 2))) if servo else np.nan,
-                authority=float(M.authority(p)))
+                authority=float(M.authority(p)),
+                n_contact_min=float(np.min(Ncon[:n])), mu_req_max=float(np.min([np.max(MUq[:n]), 1e6])),
+                impulse_sep_max=float(-imp_min))
     # eps_rot is an INDICATOR only; the A1 deviation (quasi-static vs full model) is the validity measure
     return log, ctrl, info
 
 
-def rot_validity_from_log(log, p):
+def rot_validity_from_log(log, p, rates=None):
     """eps_rot from logged servo angles.
 
     Angle rates come from the servo law. Angular accelerations are central differences of the rates
@@ -140,7 +150,8 @@ def rot_validity_from_log(log, p):
     """
     th = log[["alpha", "beta"]].to_numpy()
     cmd = log[["alpha_cmd", "beta_cmd"]].to_numpy()
-    rates = M.servo_rates(th, cmd, p)
+    if rates is None:
+        rates = M.servo_rates(th, cmd, p)
     dt, Ts = p["simulation"]["dt_integrator"], p["sensor"]["sample_time"]
     h = int(round(Ts / dt / 2))
     idx = np.arange(len(rates))

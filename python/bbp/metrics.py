@@ -10,6 +10,9 @@ def compute(log, ctrl, info, p, kind, t_eval_start=0.0, t_step=None):
     w = t >= t0 - 1e-12
     m = dict(failed=info["failed"], fail_reason=info["fail_reason"],
              eps_rot_rms=info["eps_rot_rms"], eps_rot_max=info["eps_rot_max"])
+    m["n_contact_min"] = info["n_contact_min"]          # min normal force per unit mass [m/s^2]
+    m["mu_req_max"] = info["mu_req_max"]                # max friction coefficient needed for rolling
+    m["impulse_sep_mm_s"] = 1e3 * info["impulse_sep_max"]  # first-order-servo diagnostic (see model docs)
     m["rmse_mm"] = 1e3 * np.sqrt(np.mean(er[w] ** 2))
     m["rmse_x_mm"] = 1e3 * np.sqrt(np.mean(ex[w] ** 2))
     m["rmse_y_mm"] = 1e3 * np.sqrt(np.mean(ey[w] ** 2))

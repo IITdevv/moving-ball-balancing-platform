@@ -1,0 +1,2 @@
+PASS  S1a__LQR-kf__full2                 rows 6001/6001  max|dpos| = 2.15e-16 m  max|dt| = 8.9e-16 s
+PASS  S4scurve__LQR-kfpFFp__full2        rows 7001/7001  max|dpos| = 2.64e-16 m  max|dt| = 8.9e-16 s

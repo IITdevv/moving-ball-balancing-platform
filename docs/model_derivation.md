@@ -186,11 +186,43 @@ ball-centre height r are kept. The pivot is still assumed to lie in the contact 
 thickness above the pivot would add a constant normal offset to ρ, and is a candidate parameter
 to measure.
 
+### 6.3 Contact reaction and rolling feasibility (Stage 2)
+
+The contact force per unit mass follows from the inertial translation equation once ρ̈ is known:
+
+    F_c/m = ρ̈ + Ω̇×ρ + Ω×(Ω×ρ) + 2Ω×ρ̇ − f        (tray-frame components, ρ̈·n = 0)
+    N/m   = (F_c/m)·n,     F_t/m = (F_c/m)_t,     μ_req = |F_t| / N   (N > 0)
+
+- **Quasi-static limit (Ω = 0):** N/m = −f·n and |F_t|/m = (1−γ)|f_t|. Hence
+  μ_req = (1−γ)·tan(tilt) = 0.0766 at 15° with no carriage acceleration.
+- **Independent check:** `python/tests/test_stage2_physics.py` compares this with the contact force
+  that the inertial-frame rigid-body simulation solves directly. They agree to 1e-6·g on three random
+  two-axis motions. That simulation takes the plate angular velocity from finite differences of R(t),
+  not from `_omega`, and `_omega` itself matches vee(Ṙ Rᵀ) to 1e-10.
+- **Engine flags (both languages):** checked every 1 ms. N/m ≤ 0 → failure `contact`. μ_req > μ_s →
+  failure `slip`. μ_s = 0.2 is **provisional** (`config/parameters.json` → `contact`) and must be
+  measured for the real ball/tray pair.
+- **Limit of the flags:** they apply to the smooth motion between command updates. The first-order
+  servo's instantaneous rate jumps are impulses, which no finite friction or contact force can follow.
+  Their size is logged as `impulse_sep_mm_s`: the largest jump of the plate surface away from the
+  ball. It is a diagnostic of the idealization, not physics.
+
+### 6.4 Second-order servo (sensitivity variant `full2`)
+
+    θ̈ = ωn²(sat(θ_cmd) − θ) − 2ζωn θ̇,   ζ = 1,   ωn = 2/τ = 50 rad/s
+
+- Also enforces the rate limit.
+- The rate is continuous and the angular acceleration is bounded, so there are no impulses.
+- It has 9 states: [x, y, vx, vy, α, β, ω_n, α̇, β̇].
+- It is used only to test whether the contact findings are artefacts of the first-order idealization.
+  All controllers are still designed on the first-order or ideal models.
+
 ## 7. Actuator variants (kept separate)
 
 | Variant | Plant | States | Input |
 |---|---|---|---|
-| `full` | **Truth plant.** §6.2 model plus the servo below | 7: [x, y, vx, vy, α, β, ω_n] | [α_cmd, β_cmd] |
+| `full` | **Truth plant.** §6.2 model plus the first-order servo below | 7: [x, y, vx, vy, α, β, ω_n] | [α_cmd, β_cmd] |
+| `full2` | Sensitivity only: §6.2 model plus the second-order servo (§6.4) | 9 | [α_cmd, β_cmd] |
 | `ideal` | §3 model with α, β as inputs | 4 | [α, β] |
 | `servo` | §3 model plus τ θ̇ = θ_cmd − θ, with a rate limit and saturation of θ_cmd to the tilt limit | 6: [x, y, vx, vy, α, β] | [α_cmd, β_cmd] |
 
