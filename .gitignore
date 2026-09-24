@@ -12,3 +12,6 @@ results/**/*.gif
 results/**/*.csv
 report/*.mp4
 share/
+
+# research extension outputs (regenerated)
+results_int/

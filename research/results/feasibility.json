@@ -1,0 +1,286 @@
+{
+ "input_matrix": {
+  "level": {
+   "B": [
+    [
+     7.00714,
+     0.0,
+     -0.71429
+    ],
+    [
+     0.0,
+     7.00714,
+     0.0
+    ]
+   ],
+   "rank": 2,
+   "singular_values": [
+    7.0434547703553,
+    7.007142857142858
+   ],
+   "nullspace_direction_alpha_beta_ac": [
+    0.10193679918450557,
+    0.0,
+    1.0
+   ]
+  },
+  "alpha 11.5 deg, ac 2 (preview FF)": {
+   "B": [
+    [
+     7.15128,
+     0.0,
+     -0.69989
+    ],
+    [
+     0.0,
+     7.15128,
+     0.0
+    ]
+   ],
+   "rank": 2,
+   "singular_values": [
+    7.185451366162456,
+    7.151284314508743
+   ],
+   "nullspace_direction_alpha_beta_ac": [
+    0.09786893145283984,
+    0.0,
+    1.0
+   ]
+  },
+  "alpha 10, beta 10 deg, ac 1": {
+   "B": [
+    [
+     7.02472,
+     0.0,
+     -0.70343
+    ],
+    [
+     -0.08914,
+     6.918,
+     0.02154
+    ]
+   ],
+   "rank": 2,
+   "singular_values": [
+    7.073301166043857,
+    6.904862147088518
+   ],
+   "nullspace_direction_alpha_beta_ac": [
+    0.10013691740034099,
+    -0.0018230739654220038,
+    1.0
+   ]
+  },
+  "alpha 15, beta 15 deg, ac -2": {
+   "B": [
+    [
+     6.39864,
+     0.0,
+     -0.68995
+    ],
+    [
+     -0.82654,
+     6.18061,
+     0.04785
+    ]
+   ],
+   "rank": 2,
+   "singular_values": [
+    6.754430929980012,
+    5.889108767048156
+   ],
+   "nullspace_direction_alpha_beta_ac": [
+    0.10782717108365662,
+    0.006678093889157464,
+    1.0
+   ]
+  }
+ },
+ "nullspace_note": "At level the null direction is (d alpha, d beta, d ac) = (1, 0, g): tilting by d ac / g cancels a carriage acceleration exactly; the nonlinear version is tan(alpha) = ac/g.",
+ "x_authority_m_s2": {
+  "tilt_only": 1.8135861667904722,
+  "carriage_only": 1.4285714285714286,
+  "combined_same_sign": 3.1934799779899694,
+  "y_axis_carriage_effect_at_level": 0.0
+ },
+ "augmented": {
+  "ideal carriage acceleration": {
+   "n_states": 8,
+   "ctrb_all_inputs": {
+    "controllable": true,
+    "pbh_min_rank": 8,
+    "n": 8
+   },
+   "ctrb_tilt_only": {
+    "controllable": false,
+    "pbh_min_rank": 7,
+    "n": 8
+   },
+   "ctrb_carriage_only": {
+    "controllable": false,
+    "pbh_min_rank": 6,
+    "n": 8
+   },
+   "obsv_camera_only": {
+    "observable": false,
+    "pbh_min_rank": 7,
+    "n": 8
+   },
+   "obsv_camera_plus_encoder": {
+    "observable": true,
+    "pbh_min_rank": 8,
+    "n": 8
+   },
+   "obsv_fixed_world_camera_ball_only": {
+    "observable": false,
+    "pbh_min_rank": 7,
+    "n": 8
+   },
+   "obsv_fixed_world_camera_plus_encoder": {
+    "observable": true,
+    "pbh_min_rank": 8,
+    "n": 8
+   }
+  },
+  "first-order carriage loop, tau_c = 50 ms (placeholder)": {
+   "n_states": 9,
+   "ctrb_all_inputs": {
+    "controllable": true,
+    "pbh_min_rank": 9,
+    "n": 9
+   },
+   "ctrb_tilt_only": {
+    "controllable": false,
+    "pbh_min_rank": 8,
+    "n": 9
+   },
+   "ctrb_carriage_only": {
+    "controllable": false,
+    "pbh_min_rank": 7,
+    "n": 9
+   },
+   "obsv_camera_only": {
+    "observable": false,
+    "pbh_min_rank": 8,
+    "n": 9
+   },
+   "obsv_camera_plus_encoder": {
+    "observable": true,
+    "pbh_min_rank": 9,
+    "n": 9
+   },
+   "obsv_fixed_world_camera_ball_only": {
+    "observable": false,
+    "pbh_min_rank": 8,
+    "n": 9
+   },
+   "obsv_fixed_world_camera_plus_encoder": {
+    "observable": true,
+    "pbh_min_rank": 9,
+    "n": 9
+   }
+  }
+ },
+ "augmented_note": "With tilt only, (Xc, Vc) are uncontrollable (the carriage is a separate chain). Tilt + carriage makes the whole augmented state controllable; carriage alone controls the x-chain and the carriage but not y. The camera alone cannot observe Xc: a carriage encoder is required.",
+ "carriage_net_effect": {
+  "relative_velocity_change": "-gamma * (Vc_end - Vc_start): zero for a manoeuvre that starts and ends at rest",
+  "relative_position_change": "-gamma * (Xc_end - Xc_start - Vc_start * T): 5/7 of the net carriage displacement",
+  "ball_world_position_change": "(1 - gamma) * carriage displacement (2/7)",
+  "example_relative_shift_for_full_travel_mm": 314.28571428571433,
+  "transient_relative_velocity_change_max_m_s": 0.35714285714285715,
+  "time_to_reach_vmax_s": 0.35,
+  "carriage_stopping_distance_from_vmax_m": 0.0875,
+  "note": "The carriage can change the ball's relative velocity by at most gamma * v_max = 0.36 m/s while it speeds up, and gives the same amount back while it stops. Capture must keep |Xc| + stopping distance <= travel limit at all times."
+ },
+ "capture_bounds": {
+  "tilt_only_max_entry_speed_m_s": 0.796715230415903,
+  "tilt_plus_carriage_travel_upper_bound_m_s": 1.1969682835248698,
+  "note": "Upper bound only: assumes the carriage can follow the ball over its whole one-sided travel and ignores the carriage v/a/j limits and returning to rest; the real envelope needs the E2 study."
+ },
+ "transport": {
+  "max_ac_cancellable_by_tilt": 2.6285880146298806,
+  "carriage_a_max": 2.0,
+  "scurve_move_0p4m_s": 1.1500000000000001,
+  "trapezoid_move_0p4m_s": 1.05,
+  "quintic_move_0p4m_s": 1.5,
+  "note": "Tilt can cancel up to g tan 15 deg = 2.63 m/s^2 > the 2 m/s^2 carriage limit, so under the current limits the carriage, not the tray, sets the minimum transport time."
+ },
+ "tilt_flick": [
+  {
+   "x_mm": 0.0,
+   "plate_rate": 3.0,
+   "normal_speed_m_s": 0.0,
+   "apex_mm": 0.0,
+   "decel_needed_to_separate_rad_s2": null
+  },
+  {
+   "x_mm": 0.0,
+   "plate_rate": 8.0,
+   "normal_speed_m_s": 0.0,
+   "apex_mm": 0.0,
+   "decel_needed_to_separate_rad_s2": null
+  },
+  {
+   "x_mm": 40.0,
+   "plate_rate": 3.0,
+   "normal_speed_m_s": 0.12,
+   "apex_mm": 0.7339449541284403,
+   "decel_needed_to_separate_rad_s2": 245.25
+  },
+  {
+   "x_mm": 40.0,
+   "plate_rate": 8.0,
+   "normal_speed_m_s": 0.32,
+   "apex_mm": 5.219164118246687,
+   "decel_needed_to_separate_rad_s2": 245.25
+  },
+  {
+   "x_mm": 87.5,
+   "plate_rate": 3.0,
+   "normal_speed_m_s": 0.26249999999999996,
+   "apex_mm": 3.512041284403668,
+   "decel_needed_to_separate_rad_s2": 112.11428571428573
+  },
+  {
+   "x_mm": 87.5,
+   "plate_rate": 8.0,
+   "normal_speed_m_s": 0.7,
+   "apex_mm": 24.974515800203868,
+   "decel_needed_to_separate_rad_s2": 112.11428571428573
+  }
+ ],
+ "carriage_normal_effect": {
+  "N_over_m_min_at_15deg_ac_minus2": 8.652850542351713,
+  "note": "Horizontal carriage acceleration changes N/m by at most a_c sin(tilt); it cannot unload the contact or launch the ball."
+ },
+ "vertical_launch_requirement": [
+  {
+   "apex_mm": 10.0,
+   "launch_speed_m_s": 0.442944691807002,
+   "stroke_mm_at_3g": 3.3333333333333335,
+   "flight_time_ms": 90.30472819714618,
+   "frames_50fps": 4.515236409857309,
+   "frames_240fps": 21.673134767315084,
+   "top_camera_scale_change_pct_at_0p4m": 2.5
+  },
+  {
+   "apex_mm": 25.0,
+   "launch_speed_m_s": 0.7003570517957252,
+   "stroke_mm_at_3g": 8.333333333333334,
+   "flight_time_ms": 142.78431229270643,
+   "frames_50fps": 7.139215614635322,
+   "frames_240fps": 34.26823495024954,
+   "top_camera_scale_change_pct_at_0p4m": 6.25
+  },
+  {
+   "apex_mm": 50.0,
+   "launch_speed_m_s": 0.9904544411531507,
+   "stroke_mm_at_3g": 16.666666666666668,
+   "flight_time_ms": 201.9275109384609,
+   "frames_50fps": 10.096375546923046,
+   "frames_240fps": 48.462602625230616,
+   "top_camera_scale_change_pct_at_0p4m": 12.5
+  }
+ ]
+}
