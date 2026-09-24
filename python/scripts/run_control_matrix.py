@@ -86,7 +86,7 @@ def main():
                                 case.get("ref", {}).get("t_step"))
             rows.append(dict(case=case["id"], controller=cid, **m, **metrics.a1_check(log_q, log)))
             if f"{case['id']}:{cid}" in a.animate:
-                viz.animate(log, info, p, f"{a.gate.upper()} {case['id']} — {cid} (servo plant{', noisy camera' if g['noise'] else ''})",
+                viz.animate(log, info, p, f"{a.gate.upper()} {case['id']} — {cid} (full-model plant{', noisy camera' if g['noise'] else ''})",
                             out / f"{case['id']}__{fname(cid)}_python.mp4")
         compare_figure(case, runs, p, out / f"{case['id']}_compare.png")
     df = pd.DataFrame(rows)

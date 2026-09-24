@@ -261,3 +261,33 @@ def test_full_impulse_matches_integrated_euler_term(p):
     # dW = (0, rate, 0): -gamma[(dW x rho) + c r (dW x n)]_x = -gamma (rate r + c r rate) = -rate r
     assert j[0] == pytest.approx(-rate * p["ball"]["radius"], rel=1e-12)
     assert j[1] == pytest.approx(0.0, abs=1e-18) and j[2] == pytest.approx(0.0, abs=1e-18)
+
+
+def test_linkage_inverse_kinematics(p):
+    """Two-servo push-rod linkage: rods keep their length, level plate = level horns, stroke within +-90 deg."""
+    from bbp import mechanism as K
+    g = K.geometry(p)
+    lvl = K.linkage(p, 0.1, 0.0, 0.0)
+    assert lvl["theta_x"] == pytest.approx(0.0, abs=1e-12) and lvl["theta_y"] == pytest.approx(0.0, abs=1e-12)
+    lim = p["plate"]["tilt_limit"]
+    for a in np.linspace(-lim, lim, 7):
+        for b in np.linspace(-lim, lim, 7):
+            L = K.linkage(p, -0.2, a, b)
+            assert L["reachable"]
+            assert np.linalg.norm(L["tip_x"] - L["attach_x"]) == pytest.approx(g["rod"], abs=1e-12)
+            assert np.linalg.norm(L["tip_y"] - L["attach_y"]) == pytest.approx(g["rod"], abs=1e-12)
+            assert abs(L["theta_x"]) < np.pi / 2 and abs(L["theta_y"]) < np.pi / 2
+    # +alpha lowers the +x edge -> the x-servo horn must rotate its tip DOWN (negative angle)
+    assert K.linkage(p, 0.0, 0.1, 0.0)["theta_x"] < 0
+
+
+def test_drawn_ball_maps_back_to_logged_state(p):
+    """The drawn ball centre, mapped back into the tray frame, equals the logged (x, y) exactly."""
+    from bbp import mechanism as K
+    rng = np.random.default_rng(4)
+    for _ in range(50):
+        row = dict(x=rng.uniform(-0.08, 0.08), y=rng.uniform(-0.08, 0.08), alpha=rng.uniform(-0.26, 0.26),
+                   beta=rng.uniform(-0.26, 0.26), Xc=rng.uniform(-0.2, 0.2))
+        c = K.ball_world(p, row)
+        back = M.rotation(row["alpha"], row["beta"]).T @ (c - np.array([row["Xc"], 0, p["plate"]["pivot_height"]]))
+        assert np.allclose(back, [row["x"], row["y"], p["ball"]["radius"]], atol=1e-15)

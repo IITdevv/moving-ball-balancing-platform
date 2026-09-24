@@ -56,6 +56,16 @@ add inverse kinematics, one more servo and a re-derived model, with no benefit t
 MIMO control objectives. Revisit it only if prototype tests (G8) show gimbal backlash that the
 estimator cannot tolerate.
 
+## Mechanism used in the animations
+- A passive universal joint sits on a centre post. It carries the plate and defines the gimbal
+  axes, R = R_Y(α)R_x(−β).
+- Two servos on the carriage deck drive push-rods attached 85 mm from the centre, under the +x and
+  +y edges. Horn length is 35 mm and rod length 80 mm (`config/parameters.json` → `mechanism`,
+  provisional).
+- The horn angles come from inverse kinematics with rigid rods (`python/bbp/mechanism.py`,
+  `matlab/visualization/bbp_linkage.m`, tested). ±15° of plate tilt needs about ±39° of horn rotation.
+- The simulated actuator states are still the plate tilts. The linkage only maps them to servo angles.
+
 ## Design rules adopted
 1. Mechanical tilt range **≥ ±15°** on both axes.
 2. Carriage acceleration **≤ 2 m/s²**. Use S-curve (jerk-limited) profiles, not trapezoids (G2/G6).

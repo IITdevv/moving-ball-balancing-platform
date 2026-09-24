@@ -11,7 +11,7 @@ Slides: `report/presentation.pdf`. Demo video: `report/demo_feedforward_comparis
 | 5 Open loop | 3:00–3:40 | The level plate hits the rim in 0.9 s. Feedforward alone drifts 80 mm on the full model, so feedback is essential. |
 | 6 Regulation/estimation | 3:40–4:40 | LQR is 2× faster than PID with no overshoot. With noise, the Kalman filter cuts the velocity error 3× and survives dropped frames. |
 | 7 Feedforward | 4:40–5:30 | Peak ball motion 40 → 14 mm with FF, and 5.3 mm with preview of the planned profile. |
-| 8 **Demo** | 5:30–6:30 | Play the 7 s video. Point at the left ball swinging ±40 mm while the right one stays within ±5 mm. |
+| 8 **Demo** | 5:30–6:30 | Play the 7 s video. With no control the ball reaches the rim at 0.92 s. Feedback only swings ±40 mm. Preview feedforward stays within ±5 mm. Point out the two servos and push-rods doing the tilting; the centre post is only a passive U-joint. |
 | 9 MIMO robustness | 6:30–7:20 | The servo lag costs phase margin. Designing on the servo-augmented model gives 42° PM and a 133 ms delay margin. |
 | 10 Grid | 7:20–7:55 | 120 nonlinear runs, 1 failure (LQI with a 120 ms servo). The servo-aware LQG is best in 13 of 15 conditions. |
 | 11 Actuators | 7:55–8:35 | Two motors are enough. At most 13° of tilt is used; ±15° never saturates. Three motors add heave, not tilt range. |
@@ -25,6 +25,8 @@ Slides: `report/presentation.pdf`. Demo video: `report/demo_feedforward_comparis
   centre height. That is 1–8 mm here, and it is why the truth plant is the full model.
 - *Is preview cheating?* No, for a *planned* carriage trajectory. It is not claimed for unknown
   disturbances.
+- *Why is there a centre post?* It is a passive universal joint that carries the plate and sets the
+  tilt axes. The two servos (via push-rods) create the tilt.
 - *How do you know the simulations are right?* Two independent implementations agree to 1e-11 m.
   Closed-form limiting cases, an inertial-frame check of the full model, toolbox gain and margin
-  checks, and 94 unit tests back that up.
+  checks, and 97 unit tests back that up.

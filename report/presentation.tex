@@ -75,7 +75,7 @@ LQRs-kf & LQR + KF on the \textbf{servo-augmented} 6-state model (robustness mit
 \bigskip
 \textbf{Verification}: MATLAB and Python written independently; every trajectory agrees to
 $\le\SI{1.2e-11}{m}$ (215 checks); gains = toolbox \texttt{dlqr}/\texttt{kalman};
-Simulink block model matches to \SI{7e-17}{m}; 65 + 29 unit tests.
+Simulink block model matches to \SI{7e-17}{m}; 67 + 30 unit tests.
 \end{frame}
 
 % 4 --------------------------------------------------------------
@@ -123,8 +123,8 @@ S-curve profiles preferred over trapezoids.
 \begin{frame}{Live simulation demo}
 \centering
 \includegraphics[width=0.78\linewidth]{demo_frame.png}\\[1mm]
-\small Play \texttt{report/demo\_feedforward\_comparison.mp4} (7\,s): same carriage move,
-feedback only vs.\ preview feedforward. Re-run live: \texttt{./run\_all.sh g6}.
+\small Play \texttt{report/demo\_feedforward\_comparison.mp4} (7\,s): same carriage move with no control
+(rim at 0.92\,s), feedback only ($\pm$40\,mm) and preview feedforward ($\pm$5\,mm). Re-run: \texttt{./run\_all.sh report}.
 \end{frame}
 
 % 8 --------------------------------------------------------------
@@ -159,7 +159,7 @@ it loses when the real servo is \emph{faster} than modeled $\Rightarrow$ identif
 \item Cancelling \SI{2}{m/s^2} needs $\arctan(2/g)=11.5^\circ$; controllers use $\le 13^\circ$
 \item $\pm15^\circ$ gimbal never saturates; handles up to \SI{2.63}{m/s^2}
 \item A 3-motor (3-RRS) platform adds heave (unused) and coupled kinematics, \textbf{not} tilt range
-\item \textbf{Keep 2 motors}, $\ge\pm15^\circ$, $a_{max}\le\SI{2}{m/s^2}$, servo $\tau\le\SI{40}{ms}$, $\ge\SI{3}{rad/s}$
+\item \textbf{Keep 2 motors}: servo push-rods at the $+x$, $+y$ edges + passive center U-joint; $\ge\pm15^\circ$ ($\approx\pm39^\circ$ horn), $a_{max}\le\SI{2}{m/s^2}$, $\tau\le\SI{40}{ms}$
 \end{itemize}
 \end{columns}
 \end{frame}

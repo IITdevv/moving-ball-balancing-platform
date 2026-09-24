@@ -142,3 +142,21 @@ tc.verifyEqual(ax, -10*p.ball.radius, 'RelTol', 1e-12);                         
 j = bbp_full_impulse([0.03; -0.01; 0; 0; 0; 0; 0], [0; 0], [0.04; 0], p);
 tc.verifyEqual(j(1), -0.04/p.actuator.tau*p.ball.radius, 'RelTol', 1e-12);
 end
+
+function test_linkage_inverse_kinematics(tc)
+p = tc.TestData.p;
+L = bbp_linkage(p, 0.1, 0, 0);
+tc.verifyEqual([L.theta_x L.theta_y], [0 0], 'AbsTol', 1e-12);
+lim = p.plate.tilt_limit;
+for a = linspace(-lim, lim, 7)
+    for b = linspace(-lim, lim, 7)
+        L = bbp_linkage(p, -0.2, a, b);
+        tc.verifyTrue(L.reachable);
+        tc.verifyEqual(norm(L.tip_x - L.attach_x), p.mechanism.rod_length, 'AbsTol', 1e-12);
+        tc.verifyEqual(norm(L.tip_y - L.attach_y), p.mechanism.rod_length, 'AbsTol', 1e-12);
+    end
+end
+L = bbp_linkage(p, 0, 0.1, 0); tc.verifyLessThan(L.theta_x, 0);
+Lp = bbp_linkage(p, 0.3, 0.2, -0.15);                    % cross-language reference value (python)
+tc.verifyEqual(rad2deg([Lp.theta_x Lp.theta_y]), [-28.767178 20.925388], 'AbsTol', 1e-5);
+end

@@ -62,8 +62,10 @@ MATLAB/Simulink/Python toolchain whose animations are rendered only from logged 
 %======================================================================
 \section{System and Modeling}
 \subsection{Architecture and coordinates}
-A square bordered plate (half-width $L=\SI{0.10}{m}$) is tilted by a two-axis gimbal on a carriage
-that moves along world $X$ (Fig.~\ref{fig:frames}). The outer gimbal axis is parallel to world $Y$
+A square bordered plate (half-width $L=\SI{0.10}{m}$) sits on a passive universal joint at the top of
+a post on a carriage that moves along world $X$ (Fig.~\ref{fig:frames}). Two servos on the carriage
+deck tilt it through push-rods attached \SI{85}{mm} from the center under the $+x$ and $+y$ edges;
+the universal joint carries the load and defines the tilt axes. The outer gimbal axis is parallel to world $Y$
 (tilt $\alpha$), the inner axis to the tray $x_T$ axis (tilt $\beta$), so the plate orientation is
 $R(\alpha,\beta)=R_Y(\alpha)R_x(-\beta)$. Positive $\alpha$ lowers the $+x$ edge. The state
 $\vect q=[x,\,y,\,v_x,\,v_y]^\top$ is the ball-center position and velocity \emph{relative to the tray};
@@ -74,9 +76,10 @@ the run is counted as a failure. Table~\ref{tab:params} lists the provisional pa
 \centering
 \includegraphics[width=\textwidth]{frames_g6.pdf}
 \caption{Frames of the 3D animation, rendered directly from the logged states of the full-model
-simulation (LQR-kf with preview feedforward, S-curve carriage move). (a) at rest; (b) carriage
-accelerating at $+2$\,m/s$^2$, tray tilted $+12^\circ$; (c) braking; (d) dwell at the far end.
-The cross marks the plate center (reference).}
+simulation (LQR-kf with preview feedforward, S-curve carriage move). Blue: the two tilt servos on the
+carriage; orange: servo horns; dark: push-rods; gray post: passive universal joint. Horn angles come
+from the linkage inverse kinematics. (a) at rest; (b) carriage accelerating at $+2$\,m/s$^2$, tray
+tilted $+12^\circ$; (c) braking; (d) dwell at the far end.}
 \label{fig:frames}
 \end{figure*}
 
@@ -197,8 +200,8 @@ largest position difference over all gates is $1.2\times10^{-11}$\,m, and all 21
 Controller gains agree with Control System Toolbox \texttt{dlqr}/\texttt{kalman}; margins agree with
 \texttt{sigma} and with an eigenvalue bisection. A Simulink model (Fig.~\ref{fig:simulink}), built
 programmatically from the verified MATLAB functions, reproduces the script engine to \SI{7e-17}{m}. It uses
-\texttt{ode4} (RK4) at \SI{1}{ms}~\cite{mw_lqr_sim}. In total, 65 Python and 29 MATLAB unit tests
-cover signs, limiting cases, linearization, estimator statistics and loop structure.
+\texttt{ode4} (RK4) at \SI{1}{ms}~\cite{mw_lqr_sim}. In total, 67 Python and 30 MATLAB unit tests
+cover signs, limiting cases, linearization, estimator statistics, loop structure and linkage kinematics.
 
 \begin{figure}[t]
 \centering
@@ -209,7 +212,8 @@ plant, continuous states). It matches the script engine to \SI{7e-17}{m}.}
 \end{figure}
 
 \textbf{Animation.} MPEG-4 animations (MATLAB \texttt{VideoWriter} and Matplotlib/FFmpeg) show a 3D
-world view with the rail, carriage, gimbal post, tilted plate, ball and reference. A tray-local top view
+world view with the rail, carriage, the two servo push-rod linkages (horn angles from inverse
+kinematics with rigid rods), the tilted plate, the ball with its recent path, and the reference. A tray-local top view
 separates the ball's relative position from $X_c$, and a synchronized time strip shows $x$, $y$ and
 $X_c$. Each frame is a \emph{logged} solver sample. Frame times are asserted to lie within half an
 integration step of the display clock, and nothing is interpolated or re-simulated for display
@@ -352,7 +356,8 @@ The $8^\circ$ case fails for a physical reason: cancelling \SI{2}{m/s^2} needs $
 A sweep of the tilt limit (Fig.~\ref{fig:sizing}) shows that preview-feedforward controllers use at most
 12.3--12.9$^\circ$ and gain nothing beyond about $13^\circ$. The nominal $\pm15^\circ$ design never
 saturates, and $\pm15^\circ$ can cancel up to $g\tan15^\circ=\SI{2.63}{m/s^2}$. The servos must supply
-about \SIrange{2.3}{2.7}{rad/s}. A three-actuator (3-RRS) platform adds heave, which is useless here, plus
+about \SIrange{2.3}{2.7}{rad/s} of plate tilt rate; with the push-rod geometry, $\pm15^\circ$ of tilt
+needs about $\pm39^\circ$ of horn rotation. A three-actuator (3-RRS) platform adds heave, which is useless here, plus
 inverse kinematics coupling both tilts and a third servo. It does not increase tilt authority, which is
 set by linkage geometry. The recommended design is therefore two actuators on a gimbal with at least
 $\pm15^\circ$ range, S-curve carriage profiles with $a_{max}\le\SI{2}{m/s^2}$, and a servo of

@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib import animation
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-from . import model as M
+from . import model as M, mechanism as mech
 
 COL = {"x": "#1f77b4", "y": "#d62728", "ref": "#555555", "ff": "#2ca02c", "c2": "#9467bd"}
 
@@ -69,46 +69,91 @@ def sphere_mesh(r):
     return r * np.cos(u) * np.sin(v), r * np.sin(u) * np.sin(v), r * np.cos(v)
 
 
-def draw_world(ax3, row, p, su=None, sv=None, sw=None, labels=True, still=False):
-    """3D world view of rail, carriage, gimbal post, tilted plate, ball and reference from ONE logged row."""
-    L, r, h = p["plate"]["half_width"], p["ball"]["radius"], p["plate"]["pivot_height"]
+MECH_KEY = ("Mechanism: blue boxes = the two tilt servos (motors) on the carriage, orange = servo horns, "
+            "dark = push-rods to the plate edges; grey centre post = PASSIVE universal joint (pivot only, no motor).")
+MECH = {"servo": "#1f3b73", "horn": "#eb6834", "rod": "#3a3a3a", "post": "#8c8c8c"}
+
+
+def _box(ax3, center, half, color, alpha=0.95):
+    ax3.add_collection3d(Poly3DCollection(_cuboid(center, half), facecolor=color, edgecolor="k", lw=0.3, alpha=alpha))
+
+
+def draw_mechanism(ax3, p, Xc, alpha, beta):
+    """Carriage deck, passive centre U-joint post and the two servo push-rod linkages that create the tilt."""
+    L = mech.linkage(p, Xc, alpha, beta)
+    deck = 0.03
+    _box(ax3, (Xc, 0.0, 0.015), (0.11, 0.07, 0.015), "#b9b9b9", 0.85)              # carriage block / deck
+    piv = L["pivot"]
+    ax3.plot([Xc, Xc], [0, 0], [deck, piv[2] - 0.008], color=MECH["post"], lw=2.5)  # passive post
+    ax3.scatter(*piv, s=28, color="k", depthshade=False)                           # U-joint (gimbal pivot)
+    for sh, tip, att, axis in ((L["shaft_x"], L["tip_x"], L["attach_x"], 0), (L["shaft_y"], L["tip_y"], L["attach_y"], 1)):
+        half = [0.012, 0.012, (sh[2] - deck) / 2]
+        half[axis] = 0.02
+        _box(ax3, (sh[0], sh[1], deck + half[2]), tuple(half), MECH["servo"])      # servo body on the deck
+        ax3.plot(*zip(sh, tip), color=MECH["horn"], lw=4.0, solid_capstyle="round")   # servo horn (motor output)
+        ax3.plot(*zip(tip, att), color=MECH["rod"], lw=2.2)                          # push-rod
+        ax3.scatter(*np.array([tip, att]).T, s=8, color=MECH["rod"], depthshade=False)
+    return L
+
+
+def draw_world(ax3, row, p, su=None, sv=None, sw=None, labels=True, still=False, trail=None):
+    """3D world view from ONE logged row: rail, carriage, two-servo linkage, tilted plate, ball, reference.
+
+    trail: optional (N,2) array of recent tray-frame ball positions, drawn on the CURRENT plate.
+    """
+    L_, r = p["plate"]["half_width"], p["ball"]["radius"]
     travel = p["carriage"]["travel"]
     if su is None:
         su, sv, sw = sphere_mesh(r)
     ax3.cla()
-    R = M.rotation(row["alpha"], row["beta"])
-    piv = np.array([row["Xc"], 0.0, h])
-    ax3.plot([-travel / 2 - 0.05, travel / 2 + 0.05], [0.03, 0.03], [0, 0], color="0.4", lw=2)
-    ax3.plot([-travel / 2 - 0.05, travel / 2 + 0.05], [-0.03, -0.03], [0, 0], color="0.4", lw=2)
-    ax3.add_collection3d(Poly3DCollection(_cuboid((row["Xc"], 0, 0.015), (0.06, 0.05, 0.015)),
-                                          facecolor="#8c8c8c", edgecolor="k", lw=0.3, alpha=0.9))
-    ax3.plot([row["Xc"]] * 2, [0, 0], [0.03, h], color="k", lw=3)
-    corners = np.array([piv + R @ np.array([sx * L, sy * L, 0]) for sx, sy in [(-1, -1), (1, -1), (1, 1), (-1, 1)]])
-    ax3.add_collection3d(Poly3DCollection([corners], facecolor="#cfe3f5", edgecolor="#1f4e79", lw=1.2,
-                                          alpha=0.55 if still else 0.75))
-    c = piv + R @ np.array([row["x"], row["y"], r])
-    ax3.plot_surface(c[0] + su, c[1] + sv, c[2] + sw, color="#3a3a3a" if still else "#b0b0b0", shade=True, linewidth=0)
+    ax3.plot([-travel / 2 - 0.1, travel / 2 + 0.1], [0.045, 0.045], [0, 0], color="0.4", lw=2)
+    ax3.plot([-travel / 2 - 0.1, travel / 2 + 0.1], [-0.045, -0.045], [0, 0], color="0.4", lw=2)
+    Lk = draw_mechanism(ax3, p, row["Xc"], row["alpha"], row["beta"])
+    piv, R = Lk["pivot"], Lk["R"]
+    corners = np.array([piv + R @ np.array([sx * L_, sy * L_, 0]) for sx, sy in [(-1, -1), (1, -1), (1, 1), (-1, 1)]])
+    ax3.add_collection3d(Poly3DCollection([corners], facecolor="#cfe3f5", edgecolor="#1f4e79", lw=1.2, alpha=0.45))
+    if trail is not None and len(trail) > 1:
+        tw = np.array([piv + R @ np.array([tx, ty, 0.001]) for tx, ty in trail])
+        ax3.plot(tw[:, 0], tw[:, 1], tw[:, 2], color="#e34948", lw=1.2)
+    c = mech.ball_world(p, row)
+    ax3.plot_surface(c[0] + su, c[1] + sv, c[2] + sw, color="#3a3a3a", shade=True, linewidth=0)
     refw = piv + R @ np.array([row["x_ref"], row["y_ref"], 0.001])
-    if still:   # close-up that follows the carriage; plate-centre marker instead of axis arrows
-        ax3.scatter(*refw, marker="+", color="#e34948", s=30, depthshade=False)
-        ax3.set_xlim(row["Xc"] - 0.16, row["Xc"] + 0.16)
+    ax3.scatter(*refw, marker="+", color="#e34948", s=30, depthshade=False)
+    if still:   # close-up that follows the carriage
+        ax3.set_xlim(row["Xc"] - 0.14, row["Xc"] + 0.14)
         ax3.set_ylim(-0.13, 0.13)
-        ax3.set_zlim(0.0, 0.22)
-        ax3.set_box_aspect((0.32, 0.26, 0.22))
-        ax3.view_init(elev=24, azim=-58)
-        return
-    ax3.scatter(*refw, marker="x", color="r", s=40)
-    ax3.quiver(*piv, *(0.06 * R[:, 0]), color=COL["x"], lw=1)
-    ax3.quiver(*piv, *(0.06 * R[:, 1]), color=COL["y"], lw=1)
-    ax3.set_xlim(-travel / 2 - 0.08, travel / 2 + 0.08)
-    ax3.set_ylim(-0.2, 0.2)
-    ax3.set_zlim(0, 0.3)
-    ax3.set_box_aspect((travel + 0.16, 0.4, 0.3))
-    ax3.view_init(elev=22, azim=-60)
+        ax3.set_zlim(0.0, 0.2)
+        ax3.set_box_aspect((0.28, 0.26, 0.2))
+        ax3.view_init(elev=14, azim=-38)
+    else:
+        ax3.set_xlim(-travel / 2 - 0.1, travel / 2 + 0.1)
+        ax3.set_ylim(-0.2, 0.2)
+        ax3.set_zlim(0, 0.3)
+        ax3.set_box_aspect((travel + 0.2, 0.4, 0.3))
+        ax3.view_init(elev=22, azim=-60)
     if labels:
         ax3.set_xlabel("world X [m]")
         ax3.set_ylabel("world Y [m]")
         ax3.set_zlabel("Z [m]")
+    return Lk
+
+
+def draw_top(axt, log, i, p, trail_s=1.0, color="#e34948"):
+    """Tray-local top view: plate, rim limit, ball (true size), reference and the last trail_s seconds."""
+    L_, r = 1e3 * p["plate"]["half_width"], 1e3 * p["ball"]["radius"]
+    t = log["t"].to_numpy()
+    row = log.iloc[i]
+    axt.cla()
+    axt.add_patch(plt.Rectangle((-L_, -L_), 2 * L_, 2 * L_, fc="#eef5fb", ec="#1f4e79", lw=1.5))
+    axt.add_patch(plt.Rectangle((-1e3 * p["rim"],) * 2, 2e3 * p["rim"], 2e3 * p["rim"], fc="none", ec="k", ls=":", lw=0.8))
+    j0 = max(0, i - int(trail_s / (t[1] - t[0])))
+    axt.plot(1e3 * log["x"].iloc[j0:i + 1], 1e3 * log["y"].iloc[j0:i + 1], color=color, lw=1.2)
+    axt.add_patch(plt.Circle((1e3 * row["x"], 1e3 * row["y"]), r, fc="#3a3a3a", ec="k"))
+    axt.plot(1e3 * row["x_ref"], 1e3 * row["y_ref"], "+", color="#e34948", ms=8)
+    axt.set_xlim(-L_ - 5, L_ + 5)
+    axt.set_ylim(-L_ - 5, L_ + 5)
+    axt.set_aspect("equal")
+    axt.tick_params(labelsize=7)
 
 
 def frame_indices(t, fps):
@@ -143,73 +188,82 @@ def animate(log, info, p, title, path, fps=30, trail=1.0):
     def draw(n):
         i = idx[n]
         row = log.iloc[i]
-        draw_world(ax3, row, p, su, sv, sw)
-        ax3.set_title(f"World view   t = {row['t']:.3f} s (logged)", fontsize=10)
-
-        axt.cla()
-        axt.add_patch(plt.Rectangle((-L * 1e3, -L * 1e3), 2 * L * 1e3, 2 * L * 1e3, fc="#eef5fb", ec="#1f4e79", lw=1.5))
-        axt.add_patch(plt.Rectangle((-p["rim"] * 1e3,) * 2, 2 * p["rim"] * 1e3, 2 * p["rim"] * 1e3, fc="none", ec="k", ls=":", lw=0.8))
         j0 = max(0, i - int(trail / (t[1] - t[0])))
-        axt.plot(1e3 * log["x"].iloc[j0:i + 1], 1e3 * log["y"].iloc[j0:i + 1], color="0.5", lw=1)
-        axt.add_patch(plt.Circle((1e3 * row["x"], 1e3 * row["y"]), r * 1e3, fc="#b0b0b0", ec="k"))
-        axt.plot(1e3 * row["x_ref"], 1e3 * row["y_ref"], "rx", ms=8)
-        axt.set_xlim(-L * 1e3 - 5, L * 1e3 + 5)
-        axt.set_ylim(-L * 1e3 - 5, L * 1e3 + 5)
-        axt.set_aspect("equal")
+        Lk = draw_world(ax3, row, p, su, sv, sw, trail=log[["x", "y"]].to_numpy()[j0:i + 1])
+        ax3.set_title(f"World view   t = {row['t']:.3f} s (logged)", fontsize=10)
+        draw_top(axt, log, i, p, trail)
         axt.set_xlabel("tray x [mm]")
         axt.set_ylabel("tray y [mm]")
         axt.set_title("Tray-local top view (ball relative to tray)", fontsize=10)
-        axt.text(0.02, -0.28, f"α = {np.rad2deg(row['alpha']):+6.2f}°   β = {np.rad2deg(row['beta']):+6.2f}°\n"
+        axt.text(0.02, -0.22, f"α = {np.rad2deg(row['alpha']):+6.2f}°   β = {np.rad2deg(row['beta']):+6.2f}°\n"
+                              f"servo horns x/y = {np.rad2deg(Lk['theta_x']):+5.1f}° / {np.rad2deg(Lk['theta_y']):+5.1f}°\n"
                               f"Xc = {row['Xc']:+.3f} m   Vc = {row['Vc']:+.3f} m/s   ac = {row['ac']:+.2f} m/s²",
                  transform=axt.transAxes, fontsize=9, family="monospace", va="top")
         cursor.set_xdata([row["t"], row["t"]])
         return []
 
     fig.suptitle(title, fontsize=11, x=0.5, y=0.985)
+    fig.text(0.03, 0.19, MECH_KEY, fontsize=7.5, color="#333333", wrap=True)
     anim = animation.FuncAnimation(fig, draw, frames=len(idx), blit=False)
     anim.save(path, writer=animation.FFMpegWriter(fps=fps, bitrate=3000))
     plt.close(fig)
     return len(idx)
 
 
-def animate_compare(logs, p, title, path, fps=30):
-    """Side-by-side demo: one close-up 3D view per controller plus a shared displacement strip.
+def animate_compare(runs, p, title, path, fps=30, t_end=None, trail=1.0):
+    """Side-by-side demo drawn only from logged samples.
 
-    logs: {label: log}. All logs must share the same time grid; frames are logged samples only.
+    runs: list of (label, log, info, colour). Logs share the 1 ms time grid; a run that stopped early
+    (rim contact) keeps showing its LAST logged state with a red "RIM CONTACT" banner - the model is
+    not valid past the rim, so nothing is extrapolated.
     """
-    labels = list(logs)
-    t = logs[labels[0]]["t"].to_numpy()
-    for lb in labels[1:]:
-        assert np.array_equal(logs[lb]["t"].to_numpy()[: len(t)], t), "logs must share the time grid"
-    idx = frame_indices(t, fps)
+    t_full = max((r[1]["t"].to_numpy() for r in runs), key=len)
+    if t_end is not None:
+        t_full = t_full[t_full <= t_end + 1e-12]
+    for _, log, _, _ in runs:
+        n = min(len(log), len(t_full))
+        assert np.allclose(log["t"].to_numpy()[:n], t_full[:n], atol=1e-12), "logs must share the time grid"
+    idx = frame_indices(t_full, fps)
     su, sv, sw = sphere_mesh(p["ball"]["radius"])
-    n = len(labels)
-    fig = plt.figure(figsize=(12.8, 7.2), dpi=100)
-    axs3 = [fig.add_axes([i / n, 0.30, 1 / n, 0.54], projection="3d") for i in range(n)]
-    axs = fig.add_axes([0.07, 0.07, 0.88, 0.2])
-    cols = ["#2a78d6", "#1baf7a", "#eb6834", "#e87ba4"]
-    for lb, c in zip(labels, cols):
-        axs.plot(t, 1e3 * logs[lb]["x"], color=c, lw=1.4, label=lb)
-    axs.set(xlim=(t[0], t[-1]), xlabel="t [s]", ylabel="ball x [mm]")
+    n = len(runs)
+    fig = plt.figure(figsize=(14.4, 8.1), dpi=100)
+    ax3s = [fig.add_axes([i / n, 0.40, 1 / n, 0.47], projection="3d") for i in range(n)]
+    axts = [fig.add_axes([i / n + 0.5 / n - 0.085, 0.215, 0.17, 0.17]) for i in range(n)]
+    axs = fig.add_axes([0.06, 0.055, 0.9, 0.12])
+    for lb, log, info, c in runs:
+        axs.plot(log["t"], 1e3 * log["x"], color=c, lw=1.4, label=lb)
+        if info["failed"]:
+            axs.plot(log["t"].iloc[-1], 1e3 * log["x"].iloc[-1], "x", color=c, ms=9, mew=2)
+    for s_ in (-1, 1):
+        axs.axhline(1e3 * s_ * p["rim"], color="k", ls=":", lw=0.8)
+    axs.set(xlim=(0, t_full[-1]), ylim=(-100, 100), xlabel="t [s]", ylabel="ball x [mm]")
     axs.grid(alpha=0.3)
-    axs.legend(loc="upper right", fontsize=9)
+    axs.legend(loc="upper right", fontsize=8, ncol=n)
     cursor = axs.axvline(0, color="k", lw=0.8)
+    fig.text(0.5, 0.395, MECH_KEY, ha="center", fontsize=8.5, color="#333333")
 
     def draw(k):
-        i = idx[k]
-        for ax, lb, c in zip(axs3, labels, cols):
-            row = logs[lb].iloc[i]
-            draw_world(ax, row, p, su, sv, sw, labels=False, still=True)
-            ax.set_xticklabels([]); ax.set_yticklabels([]); ax.set_zticklabels([])
-            ax.set_title(f"{lb}\nball x = {1e3 * row['x']:+6.1f} mm   α = {np.rad2deg(row['alpha']):+5.1f}°",
-                         fontsize=11, color=c)
-        row = logs[labels[0]].iloc[i]
-        fig.suptitle(f"{title}\nt = {row['t']:.2f} s   carriage Xc = {row['Xc']:+.3f} m   "
-                     f"ac = {row['ac']:+.2f} m/s²   (logged states)", fontsize=12, y=0.985)
-        cursor.set_xdata([row["t"], row["t"]])
+        i_glob = idx[k]
+        for ax3, axt, (lb, log, info, c) in zip(ax3s, axts, runs):
+            i = min(i_glob, len(log) - 1)
+            row = log.iloc[i]
+            j0 = max(0, i - int(trail / 0.001))
+            Lk = draw_world(ax3, row, p, su, sv, sw, labels=False, still=True,
+                            trail=log[["x", "y"]].to_numpy()[j0:i + 1])
+            ax3.set_xticklabels([]); ax3.set_yticklabels([]); ax3.set_zticklabels([])
+            ax3.set_title(f"{lb}\nball x = {1e3 * row['x']:+6.1f} mm   plate α = {np.rad2deg(row['alpha']):+5.1f}°   "
+                          f"servo horn = {np.rad2deg(Lk['theta_x']):+5.1f}°", fontsize=10, color=c)
+            draw_top(axt, log, i, p, trail, color=c)
+            if info["failed"] and i_glob >= len(log) - 1:
+                ax3.text2D(0.5, 0.5, f"RIM CONTACT at t = {info['fail_time']:.2f} s\n(simulation stops: ball leaves the plate)",
+                           transform=ax3.transAxes, ha="center", color="#c00000", fontsize=11, weight="bold")
+        row = runs[0][1].iloc[min(i_glob, len(runs[0][1]) - 1)] if len(runs[0][1]) > i_glob else runs[1][1].iloc[i_glob]
+        fig.suptitle(f"{title}\nt = {t_full[i_glob]:.2f} s   carriage Xc = {row['Xc']:+.3f} m   ac = {row['ac']:+.2f} m/s²   "
+                     "(every frame is a logged simulation state)", fontsize=12, y=0.985)
+        cursor.set_xdata([t_full[i_glob]] * 2)
         return []
 
     anim = animation.FuncAnimation(fig, draw, frames=len(idx), blit=False)
-    anim.save(path, writer=animation.FFMpegWriter(fps=fps, bitrate=4000))
+    anim.save(path, writer=animation.FFMpegWriter(fps=fps, bitrate=5000))
     plt.close(fig)
     return len(idx)
