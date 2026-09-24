@@ -128,7 +128,7 @@ Every new failure occurs in the first step after a large initial command step (8
 **Test suites:**
 - Python: 117 passed (`.venv/bin/python -m pytest -q`).
 - MATLAB: 39 passed (`runtests('tests')`).
-- Strict cross-check: G2–G7 plus shape1/shape2 (450 trajectories), the `full2` check, and G1/design comparisons all PASS.
+- Strict cross-check: G2–G7 plus shape1/shape2 (**330** trajectories; the "450" in the Stage 3 commit message was an arithmetic error: 202 + 64 + 64), the `full2` check, and G1/design comparisons all PASS.
 
 **Reproduction against the Stage 2 tables:**
 - G6, G7 and every non-circle row: **identical**.
@@ -149,3 +149,45 @@ Every new failure occurs in the first step after a large initial command step (8
   LQI-diff 2/6 and LQI-kf 2/11 are `invalid`. LQR-kf and LQR-kf+FFp are `valid` in every trial.
 - Averages over failed second-order runs cover truncated trajectories. Use the validity labels, not
   those averages.
+
+## Stage 4: report consolidation (2026-09-24)
+
+**Defect found while building the tables (fixed, both engines):**
+- The contact state at t = 0 was logged but **not checked**. It was also evaluated from an
+  inconsistent snapshot (pre-impulse velocity with the post-command servo rate).
+- It is now evaluated at t = 0⁺, after the first command update and its velocity jump, and checked
+  like every other step.
+- Regression tests: Python `test_contact_state_at_t0_is_checked_after_first_command_update`,
+  MATLAB `test_t0_contact_checked`.
+- `test_engine_flags_contact_loss` now starts with the plate already held at +0.26 rad. Its level
+  start was, correctly, a t = 0⁺ violation that pre-empted the flip under test.
+
+**Effect (full rerun of every gate, both languages):**
+
+| What | Result |
+|---|---|
+| Failure flags | Unchanged everywhere |
+| Validity labels | Unchanged |
+| Tracking metrics of all valid runs | Bit-identical |
+| The 9 runs that already failed | Now stop at t = 0⁺ instead of 1 ms (their truncated metrics are not reported) |
+| Contact diagnostics at t = 0 | Corrected. PID S1c max μ_req 0.204 → 0.157; that run was never a real exceedance |
+
+**Tests:** Python 118 passed, MATLAB 40 passed. All 330 trajectories, all tables, the controller
+cross-check (16 × 400) and the `full2` check pass.
+
+**Paper (`report/ieee_report.tex`, 7 pages):**
+- New subsection on contact reaction and rolling feasibility.
+- The second-order servo is described as a sensitivity variant.
+- Command shaping described in the controller section.
+- Verification paragraph: 330 trajectories, controller-level check, DOP853 replay, test counts.
+- Regulation figure moved to S1a (S1c LQI is now invalid).
+- Validity marks in Tables II and III.
+- New subsection "Physical validity and command shaping" with Table IV.
+- G7: 6 failures listed and explained.
+- Discussion, limitations and conclusion updated.
+- Every quoted number was re-derived from the result files. Two of my own drafting errors were
+  caught this way: "twice" → four times (Δθ/τ²), and the hollow-ball μ is 0.23 at t = 0⁺, not 0.31.
+  The maximum MATLAB/Python position difference is 1.6e-14 m, not 4e-16.
+
+**Slides:** 13, with a new slide on contact and friction and updated failure counts. The script is
+updated too.

@@ -133,3 +133,8 @@ designs never fail under either servo model. See `docs/verification_changelog.md
 - New tested option: command shaping `+SR`.
 - Validity labels are in `results/stage3/validity.csv`.
 - The paper and slides are regenerated in Stage 4.
+
+## Stage 4 (2026-09-24)
+The paper and slides are regenerated from the verified data. The G3–G7 tables earlier in this file
+are historical. The current numbers are in `report/tables/*.tex` (generated) and
+`results/*/metrics_python.csv`.

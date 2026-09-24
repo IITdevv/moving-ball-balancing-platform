@@ -44,3 +44,12 @@ tc.verifyTrue(info.failed); tc.verifyEqual(info.fail_reason, 'slip');
 [~, ~, info] = bbp_simulate(tc.TestData.p, step, bbp_stationary(), 0.5, zeros(7,1), struct('variant', 'full'));
 tc.verifyFalse(info.failed); tc.verifyGreaterThan(info.mu_req_max, 0.02);
 end
+
+function test_t0_contact_checked(tc)
+q = load_params({'contact.mu_s_provisional', 0.05});
+[log, ctrl, info] = bbp_simulate(q, OpenLoopController(@(t, ac) [-0.26; 0]), bbp_stationary(), 1.0, ...
+    [0.06 0 0 0 0 0 0], struct('variant', 'full'));
+tc.verifyTrue(info.failed); tc.verifyEqual(info.fail_time, 0);
+tc.verifyEqual(height(log), 1); tc.verifyEqual(height(ctrl), 1); tc.verifyEqual(log.alpha_cmd(1), -0.26);
+tc.verifyGreaterThan(log.mu_req(1), 0.05);
+end

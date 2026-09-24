@@ -186,9 +186,10 @@ def test_engine_flags_contact_loss(p):
     """Violent tilt reversal with the ball far out: the plate drops away faster than gravity."""
     q = M.load_params(overrides={"actuator.tau": 0.005, "actuator.rate_limit": 40.0})
     flip = OpenLoop(lambda t, ac: [0.26, 0.0] if t < 0.3 else [-0.26, 0.0])
-    _, _, info = simulate(q, flip, T.stationary(), 0.6, np.array([0.08, 0, 0, 0, 0, 0, 0]), variant="full",
-                          stop_on_failure=True)
-    assert info["n_contact_min"] <= 0 and info["failed"] and info["fail_reason"] in ("contact", "slip")
+    # plate already held at +0.26 rad: no initial command jump, so the violation comes from the flip
+    log, _, info = simulate(q, flip, T.stationary(), 0.6, np.array([0.08, 0, 0, 0, 0.26, 0, 0]), variant="full",
+                            stop_on_failure=True)
+    assert info["failed"] and info["fail_reason"] in ("contact", "slip") and info["fail_time"] >= 0.3
 
 
 def test_second_order_servo_step_response_and_no_impulses(p):
@@ -207,3 +208,14 @@ def test_second_order_servo_step_response_and_no_impulses(p):
     jump = abs(M.full_impulse(np.zeros(7), np.zeros(2), np.array([c, 0.0]), p)[0])
     assert jump == pytest.approx(p["ball"]["radius"] * c / p["actuator"]["tau"], rel=1e-12)
     assert np.max(acc) * p["simulation"]["dt_integrator"] < 0.15 * jump
+
+
+def test_contact_state_at_t0_is_checked_after_first_command_update(p):
+    """Regression (found in Stage 4): the t = 0+ state was logged but not checked. A violent first
+    command with the ball far out must be flagged at t = 0 (after the command's velocity jump)."""
+    q = M.load_params(overrides={"contact.mu_s_provisional": 0.05})
+    step = OpenLoop(lambda t, ac: [-0.26, 0.0])
+    log, ctrl, info = simulate(q, step, T.stationary(), 1.0, np.array([0.06, 0, 0, 0, 0, 0, 0]), variant="full")
+    assert info["failed"] and info["fail_time"] == 0.0 and info["fail_reason"] in ("slip", "contact")
+    assert len(log) == 1 and len(ctrl) == 1 and log["alpha_cmd"].iat[0] == -0.26
+    assert log["mu_req"].iat[0] > 0.05

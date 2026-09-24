@@ -87,7 +87,7 @@ def fig_openloop(p):
 def fig_regulation(p):
     fig, ax = plt.subplots(2, 1, figsize=(W1, 2.8), sharex=True, gridspec_kw=dict(height_ratios=[3, 2]))
     for cid in ("PID", "LQR-diff", "LQI-diff"):
-        d = csv("g4", f"S1c__{cid}")
+        d = csv("g4", f"S1a__{cid}")
         k = key(cid)
         ax[0].plot(d["t"], 1e3 * d["x"], color=C[k], ls=LS[k], label=cid)
         ax[1].plot(d["t"], np.rad2deg(d["alpha_cmd"]), color=C[k], ls=LS[k])
@@ -96,7 +96,7 @@ def fig_regulation(p):
     ax[0].legend(loc="upper right")
     ax[1].set(xlabel="t [s]", ylabel=r"$\alpha_{cmd}$ [deg]")
     fig.align_ylabels()
-    fig.savefig(FIG / "regulation_s1c.pdf")
+    fig.savefig(FIG / "regulation_s1a.pdf")
     plt.close(fig)
 
 
@@ -236,31 +236,67 @@ def tab_parameters(p):
     write("parameters", body)
 
 
+VAL = None
+
+
+def validity():
+    """Validity labels (results/stage3/validity.csv): valid / servo-dependent / invalid per trial."""
+    global VAL
+    if VAL is None:
+        VAL = pd.read_csv(R / "stage3" / "validity.csv")
+    return VAL
+
+
+def mark(gate, case, cid):
+    """Table marker: dagger = valid only with the first-order servo; double dagger = invalid (contact/slip)."""
+    v = validity()
+    r = v[(v.gate == gate) & (v.case == case) & (v.controller == cid)]
+    if r.empty:
+        return ""
+    return {"valid": "", "servo-dependent": "$^\\dagger$", "invalid": "$^\\ddagger$"}[r.verdict.iloc[0]]
+
+
+def valid_count(gate, cid, cases=None):
+    v = validity()
+    d = v[(v.gate == gate) & (v.controller == cid)]
+    if cases is not None:
+        d = d[d.case.isin(cases)]
+    return f"{int((d.verdict == 'valid').sum())}/{len(d)}"
+
+
 def tab_nominal():
     g4 = pd.read_csv(R / "g4" / "metrics_python.csv")
     g5 = pd.read_csv(R / "g5" / "metrics_python.csv")
     S1 = ["S1a", "S1b", "S1c", "S1d"]
 
-    def rng(df, c, col, cases=S1, n=2):
-        v = df[(df.controller == c) & (df.case.isin(cases))][col]
-        return f"{v.min():.{n}f}--{v.max():.{n}f}" if v.max() - v.min() > 10 ** -n / 2 else f"{v.mean():.{n}f}"
+    def rng(df, c, col, n=2):
+        # statistics over the S1 offsets whose run did NOT fail (invalid runs are reported by count)
+        d = df[(df.controller == c) & (df.case.isin(S1)) & ~df.failed.astype(bool)][col]
+        if d.empty:
+            return "--"
+        return f"{d.min():.{n}f}--{d.max():.{n}f}" if d.max() - d.min() > 10 ** -n / 2 else f"{d.mean():.{n}f}"
 
     def one(df, c, case, col, n=2):
-        return f(float(df[(df.controller == c) & (df.case == case)][col].iloc[0]), n)
+        r = df[(df.controller == c) & (df.case == case)].iloc[0]
+        return "--" if bool(r.failed) else f(float(r[col]), n)
 
-    body = ("\\begin{tabular}{@{}lccccc@{}}\n\\toprule\n"
-            " & $t_s$ S1 [s] & OS S1 [\\%] & $t_s$ step [s] & RMSE circ. [mm] & $\\hat v$ RMSE [mm/s]\\\\\n\\midrule\n"
-            "\\multicolumn{6}{@{}l}{\\emph{Noise-free camera (G4)}}\\\\\n")
+    def nfail(df, c):
+        k = int(df[(df.controller == c) & (df.case.isin(S1))].failed.astype(bool).sum())
+        return f" ({k} inv.)" if k else ""
+
+    body = ("\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n"
+            " & $t_s$ S1 [s] & OS S1 [\\%] & $t_s$ step [s] & RMSE circ. [mm] & $\\hat v$ RMSE [mm/s] & Valid\\\\\n\\midrule\n"
+            "\\multicolumn{7}{@{}l}{\\emph{Noise-free camera (G4)}}\\\\\n")
     for c in ("PID", "LQR-diff", "LQI-diff"):
-        body += (f"{c} & {rng(g4, c, 'settle_s')} & {rng(g4, c, 'overshoot_pct', n=0)} & {one(g4, c, 'S2step', 'settle_s')}"
-                 f" & {one(g4, c, 'S2circ', 'rmse_mm')} & {rng(g4, c, 'est_vel_rmse_mms', n=0)}\\\\\n")
-    body += "\\midrule\n\\multicolumn{6}{@{}l}{\\emph{Camera noise $\\sigma=1$ mm (G5)}}\\\\\n"
+        body += (f"{c} & {rng(g4, c, 'settle_s')}{nfail(g4, c)} & {rng(g4, c, 'overshoot_pct', n=0)} & {one(g4, c, 'S2step', 'settle_s')}"
+                 f" & {one(g4, c, 'S2circ', 'rmse_mm')} & {rng(g4, c, 'est_vel_rmse_mms', n=0)} & {valid_count('g4', c)}\\\\\n")
+    body += "\\midrule\n\\multicolumn{7}{@{}l}{\\emph{Camera noise $\\sigma=1$ mm (G5)}}\\\\\n"
     for c in ("PID", "LQR-diff", "LQR-kf", "LQI-kf"):
-        body += (f"{c} & {rng(g5, c, 'settle_s')} & {rng(g5, c, 'overshoot_pct', n=0)} & {one(g5, c, 'S2step', 'settle_s')}"
-                 f" & {one(g5, c, 'S2circ', 'rmse_mm')} & {rng(g5, c, 'est_vel_rmse_mms', n=0)}\\\\\n")
+        body += (f"{c} & {rng(g5, c, 'settle_s')}{nfail(g5, c)} & {rng(g5, c, 'overshoot_pct', n=0)} & {one(g5, c, 'S2step', 'settle_s')}"
+                 f" & {one(g5, c, 'S2circ', 'rmse_mm')}{mark('g5', 'S2circ', c)} & {rng(g5, c, 'est_vel_rmse_mms', n=0)}"
+                 f" & {valid_count('g5', c)}\\\\\n")
     body += "\\bottomrule\n\\end{tabular}\n"
     write("nominal", body)
-    # a few numbers used in the text
     s5 = g5[g5.case == "S5b"].set_index("controller")
     return dict(s5b={c: (s5.loc[c, "settle_s"], s5.loc[c, "terminal_mm"]) for c in s5.index})
 
@@ -274,10 +310,27 @@ def tab_ff():
         cells = []
         for case in ("S4scurve", "S4scurve_half", "S4trap"):
             r = g6[(g6.controller == c) & (g6.case == case)].iloc[0]
-            cells.append(f"{r.peak_err_mm:.1f} / {r.rmse_mm:.1f}")
+            cells.append(f"{r.peak_err_mm:.1f} / {r.rmse_mm:.1f}{mark('g6', case, c)}")
         body += f"{c} & " + " & ".join(cells) + "\\\\\n"
     body += "\\bottomrule\n\\end{tabular}\n"
     write("feedforward", body)
+
+
+def tab_shaping():
+    """Command shaping: validity under both servo models and cost (first-order servo, 8 noisy scenarios)."""
+    s1 = pd.read_csv(R / "shape1" / "metrics_python.csv")
+    body = ("\\begin{tabular}{@{}lccccc@{}}\n\\toprule\n"
+            "Controller & Valid & RMSE [mm] & S4 peak [mm] & max $\\mu_{req}$ & min $N/m$\\\\\n\\midrule\n")
+    for c in ("PID", "LQR-diff", "LQR-kf", "LQR-kf+FFp"):
+        for cid in (c, c + "+SR"):
+            d = s1[s1.controller == cid]
+            s4 = float(d[d.case == "S4scurve"].peak_err_mm.iloc[0])
+            body += (f"{cid} & {valid_count('shape', cid)} & {d.rmse_mm.mean():.2f} & {s4:.1f} & "
+                     f"{np.minimum(d.mu_req_max, 9.99).max():.3f} & {d.n_contact_min.min():.1f}\\\\\n")
+        if c != "LQR-kf+FFp":
+            body += "\\addlinespace[2pt]\n"
+    body += "\\bottomrule\n\\end{tabular}\n"
+    write("shaping", body)
 
 
 def tab_margins():
@@ -309,7 +362,7 @@ def main():
     fig_sigma(p); fig_robustness(); fig_sizing()
     tab_parameters(p)
     extra = tab_nominal()
-    tab_ff(); tab_margins(); tab_robust()
+    tab_ff(); tab_shaping(); tab_margins(); tab_robust()
     print(json.dumps(extra, indent=1, default=float))
 
 

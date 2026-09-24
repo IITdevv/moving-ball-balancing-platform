@@ -56,14 +56,21 @@ for k = 0:N-1
     C_t(k+1) = tk; C_y(k+1, :) = y_meas'; C_u(k+1, :) = cmd'; C_ac(k+1) = ac_meas;
     xh = controller.xhat; C_xh(k+1, :) = xh(1:4)';
     kdone = k + 1;
-    if i == 0
-        [Ncon(1), MUq(1)] = bbp_contact_state(z, cmd, ac_h(1), p, variant);
-    end
     if full
         imp_min = min(imp_min, bbp_impulse_normal_jump(z, cmd_old, cmd, p));
         jmp = bbp_full_impulse(z, cmd_old, cmd, p);
         z(3:4) = z(3:4) + jmp(1:2); z(7) = z(7) + jmp(3);
         cmd_old = cmd;
+    end
+    if i == 0
+        % t = 0+: state AFTER the first command update (and its velocity jump), checked like any instant
+        [Ncon(1), MUq(1)] = bbp_contact_state(z, cmd, ac_h(1), p, variant);
+        if Ncon(1) <= 0
+            fail_t = 0; fail_reason = 'contact';
+        elseif MUq(1) > mu_s
+            fail_t = 0; fail_reason = 'slip';
+        end
+        if stop_on_failure && ~isnan(fail_t), U(1, :) = cmd'; break; end
     end
     for s = 1:nsub
         a0 = ac_h(2*i+1); a1 = ac_h(2*i+2); a2 = ac_h(2*i+3);
@@ -90,7 +97,7 @@ for k = 0:N-1
     if stop_on_failure && ~isnan(fail_t), break; end
 end
 n = i + 1;
-if n > 1, U(n, :) = U(n-1, :); else, U(n, :) = 0; end
+if n > 1, U(n, :) = U(n-1, :); elseif any(isnan(U(1, :))), U(1, :) = 0; end
 t = (0:n-1)' * dt;
 log = table(t, Z(1:n,1), Z(1:n,2), Z(1:n,3), Z(1:n,4), 'VariableNames', {'t','x','y','vx','vy'});
 if full || full2, log.w_n = Z(1:n,7); end

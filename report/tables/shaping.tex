@@ -1,0 +1,17 @@
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Controller & Valid & RMSE [mm] & S4 peak [mm] & max $\mu_{req}$ & min $N/m$\\
+\midrule
+PID & 1/8 & 10.65 & 52.1 & 0.157 & 2.7\\
+PID+SR & 7/8 & 11.59 & 57.0 & 0.078 & 5.3\\
+\addlinespace[2pt]
+LQR-diff & 3/8 & 10.07 & 44.5 & 0.110 & 3.2\\
+LQR-diff+SR & 8/8 & 10.93 & 49.8 & 0.077 & 5.7\\
+\addlinespace[2pt]
+LQR-kf & 8/8 & 10.30 & 40.3 & 0.110 & 3.2\\
+LQR-kf+SR & 8/8 & 10.60 & 41.3 & 0.072 & 6.4\\
+\addlinespace[2pt]
+LQR-kf+FFp & 8/8 & 8.51 & 5.3 & 0.110 & 3.2\\
+LQR-kf+FFp+SR & 8/8 & 8.87 & 6.8 & 0.044 & 6.4\\
+\bottomrule
+\end{tabular}

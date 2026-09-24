@@ -73,9 +73,10 @@ LQRs-kf & LQR + KF on the \textbf{servo-augmented} 6-state model (robustness mit
 \end{tabular}
 
 \bigskip
-\textbf{Verification}: MATLAB and Python written independently; all 202 expected trajectories agree to
-$\le\SI{1.2e-11}{m}$ (strict checker: fails on any missing file/column/timestamp); gains = toolbox
-\texttt{dlqr}/\texttt{kalman}; Simulink matches one stationary case to \SI{7e-17}{m}; 89 + 32 unit tests.
+\textbf{Verification}: MATLAB and Python written independently; all 330 expected trajectories agree to
+$\le\SI{2e-14}{m}$ (strict checker: fails on any missing file/column/timestamp/failure flag); 16
+controller variants agree to $2\times10^{-13}$ on identical inputs; gains = toolbox \texttt{dlqr}/\texttt{kalman};
+Simulink matches one stationary case to \SI{7e-17}{m}; 118 + 40 unit tests.
 \end{frame}
 
 % 4 --------------------------------------------------------------
@@ -96,7 +97,7 @@ $\le\SI{1.2e-11}{m}$ (strict checker: fails on any missing file/column/timestamp
 \begin{frame}{Regulation and estimation}
 \begin{columns}[c]
 \column{0.5\textwidth}
-\includegraphics[width=\linewidth]{regulation_s1c.pdf}
+\includegraphics[width=\linewidth]{regulation_s1a.pdf}
 \column{0.5\textwidth}
 \includegraphics[width=\linewidth]{estimation_s5b.pdf}
 \end{columns}
@@ -144,8 +145,28 @@ Ideal-angle designs keep only 26--34$^\circ$ PM: the \SI{40}{ms} servo eats phas
 \begin{frame}{Uncertainty, noise and disturbance grid (120 nonlinear runs)}
 \includegraphics[width=\linewidth]{robustness_bars.pdf}
 \small
-Only failure: LQI with a \SI{120}{ms} servo. LQRs-kf+FFp is best in 13 of 15 conditions;
-it loses when the real servo is \emph{faster} than modeled $\Rightarrow$ identify the servo first.
+6 of 120 fail: LQI with a \SI{120}{ms} servo (rim); all four controllers with a \emph{faster} \SI{20}{ms}
+servo and LQI with a hollow ball lose contact or slip at $t=0^+$. LQRs-kf+FFp is best in 13 of 15
+carriage-move conditions $\Rightarrow$ identify the servo first.
+\end{frame}
+
+% 9b ------------------------------------------------------------
+\begin{frame}{Does the ball really keep rolling? Contact force and friction}
+\begin{columns}[c]
+\column{0.48\textwidth}
+\small
+\begin{itemize}\setlength\itemsep{4pt}
+\item Contact force recovered from the full model (checked against the independent rigid-body solution)
+\item Failure if $N\le0$ or $\mu_{req}>\mu_s=0.2$ (\textbf{provisional})
+\item Rerun with a bounded-acceleration servo: \textbf{LQR-kf, LQR-kf+FFp: 0 failures};
+      PID 8/17, LQR-diff 4/14 fail (command chatter)
+\item \textbf{Command shaping} (+SR, 3 rad/s, 50 rad/s$^2$) makes PID valid in 7/8 and LQR-diff in 8/8
+      noisy scenarios, for 3--9\% RMSE
+\end{itemize}
+\column{0.52\textwidth}
+\resizebox{\linewidth}{!}{\input{tables/shaping.tex}}\\[1mm]
+{\scriptsize Valid = no contact/slip failure under both servo models}
+\end{columns}
 \end{frame}
 
 % 10 -------------------------------------------------------------
@@ -171,6 +192,7 @@ it loses when the real servo is \emph{faster} than modeled $\Rightarrow$ identif
 \item Matched, measurable disturbance $\Rightarrow$ feedforward; planned motion $\Rightarrow$ preview
 \item The servo, not the ball, limits robustness $\Rightarrow$ design on the augmented plant
 \item Reduced model fine for design, not as a truth model for fast transients
+\item Pure rolling is not automatic: shape commands, estimate (don't differentiate) velocity, measure $\mu_s$
 \item Next: build the 2-axis gimbal prototype, identify servo lag/latency, repeat S1/S4 on hardware
 \end{itemize}
 \vfill

@@ -75,14 +75,22 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
         ctrl_t.append(tk); ctrl_y.append(y_meas); ctrl_u.append(cmd); ctrl_ref.append(refs[k]); ctrl_ac.append(ac_meas)
         ctrl_xhat.append(getattr(controller, "xhat", np.full(4, np.nan))[:4].copy())
         u_apply = cmd
-        if i == 0:
-            Ncon[0], MUq[0] = M.contact_state(z, cmd, ac_h[0], p, variant)
         if variant == "full":
             imp_min = min(imp_min, M.impulse_normal_jump(z, cmd_old, cmd, p))
             jmp = M.full_impulse(z, cmd_old, cmd, p)
             z[2:4] += jmp[:2]
             z[6] += jmp[2]
             cmd_old = cmd
+        if i == 0:
+            # t = 0+: state AFTER the first command update (and its velocity jump), checked like any instant
+            Ncon[0], MUq[0] = M.contact_state(z, cmd, ac_h[0], p, variant)
+            if Ncon[0] <= 0:
+                fail_t, fail_reason = 0.0, "contact"
+            elif MUq[0] > mu_s:
+                fail_t, fail_reason = 0.0, "slip"
+            if stop_on_failure and np.isfinite(fail_t):
+                U[0] = cmd
+                break
         for _ in range(nsub):
             a0, a1, a2 = ac_h[2 * i], ac_h[2 * i + 1], ac_h[2 * i + 2]
             k1 = f(z, u_apply, a0, p)
@@ -106,7 +114,10 @@ def simulate(p, controller, profile, T, z0, variant="servo", ref_fun=ref_zero, n
         if stop_on_failure and np.isfinite(fail_t):
             break
     n = i + 1
-    U[n - 1] = U[n - 2] if n > 1 else 0.0
+    if n > 1:
+        U[n - 1] = U[n - 2]
+    elif np.isnan(U[0]).any():
+        U[0] = 0.0
     t = np.arange(n) * dt
     log = pd.DataFrame({"t": t, "x": Z[:n, 0], "y": Z[:n, 1], "vx": Z[:n, 2], "vy": Z[:n, 3]})
     if variant in ("full", "full2"):
