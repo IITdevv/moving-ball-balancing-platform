@@ -58,7 +58,7 @@ See `docs/verification_changelog.md` (Stages 0–4) and `docs/decision_log.md`.
 | Simulation demo video | `report/demo_feedforward_comparison.mp4` |
 | Per-gate animations | `results/g2`, `g4`, `g5`, `g6` `*.mp4` |
 | Requirement traceability | `docs/requirements_traceability.md` |
-| Actuator recommendation (2 vs 3 motors) | `docs/actuator_recommendation.md` |
+| Supplementary hardware notes (not in the report) | `docs/hardware_feasibility.md`, `docs/actuator_recommendation.md` |
 | Simulink block model | `matlab/simulink/bbp_lqr_kf.slx` (built by `build_bbp_simulink.m`) |
 
 ## Individual entry points

@@ -226,3 +226,18 @@ cross-checked in both languages.
 rate means ≈ 19 rad/s at the horn. Restate it in horn coordinates after servo identification.
 
 **Outputs:** `results/stage5/`.
+
+## Report scope decision (2026-09-24)
+The author chose a **simulation-only** report. The paper and slides no longer contain:
+- hardware sizing (the "two or three tilt motors" section and its figure)
+- servo horn and push-rod specifics
+- prototype or measurement language
+
+Changes:
+- μ_s and the shaping limits are described as assumed model parameters and design choices.
+- The animation's actuation is described as a schematic.
+- The 8° tilt-authority result is kept, as a simulation finding in the robustness section.
+- Test count in the paper: 124 Python and 40 MATLAB.
+
+The paper is 7 pages and the slides are 12. Stage 5 documents remain in `docs/` as supplementary
+material.

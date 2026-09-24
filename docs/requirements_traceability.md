@@ -15,9 +15,9 @@ is simulation-based.
 | Robustness: parameter mismatch, disturbance, noise, saturation; MIMO sensitivity | Report §V-E, Table IV, Figs. 7–8 | `results/g7/lti_*.csv` (σ(S), σ(T), margins, latency), `robust_*.csv` (120 runs) |
 | Quantitative comparison on an identical plant and scenarios | `config/scenarios_ctrl.json` | Same noise sequence, limits and references for every controller |
 | 6–8 page IEEE two-column paper | `report/ieee_report.pdf` (6 pages, IEEEtran) | Tables are generated from the CSVs by `make_report_figures.py` |
-| Scripts, README, configuration and instructions | `README.md`, `run_all.sh`, `config/` | A clean run reproduces all gates. 118 pytest + 40 MATLAB tests |
+| Scripts, README, configuration and instructions | `README.md`, `run_all.sh`, `config/` | A clean run reproduces all gates. 124 pytest + 40 MATLAB tests |
 | 8–10 min presentation with simulation demo | `report/presentation.pdf` (12 slides), `docs/presentation_script.md`, `report/demo_feedforward_comparison.mp4` | Timed to about 9 min |
-| Hardware demo | Optional per the syllabus. **Not done** (gate G8) | `docs/actuator_recommendation.md` gives the sizing for the build |
+| Hardware demo | Optional per the syllabus. **Out of scope**: the report is simulation-only by the author's decision | Supplementary, not part of the report: `docs/hardware_feasibility.md`, `docs/actuator_recommendation.md` |
 
 **Guide items beyond the syllabus**
 

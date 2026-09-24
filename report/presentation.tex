@@ -157,7 +157,7 @@ carriage-move conditions $\Rightarrow$ identify the servo first.
 \small
 \begin{itemize}\setlength\itemsep{4pt}
 \item Contact force recovered from the full model (checked against the independent rigid-body solution)
-\item Failure if $N\le0$ or $\mu_{req}>\mu_s=0.2$ (\textbf{provisional})
+\item Failure if $N\le0$ or $\mu_{req}>\mu_s=0.2$ (assumed model parameter)
 \item Rerun with a bounded-acceleration servo: \textbf{LQR-kf, LQR-kf+FFp: 0 failures};
       PID 8/17, LQR-diff 4/14 fail (command chatter)
 \item \textbf{Command shaping} (+SR, 3 rad/s, 50 rad/s$^2$) makes PID valid in 7/8 and LQR-diff in 8/8
@@ -169,22 +169,6 @@ carriage-move conditions $\Rightarrow$ identify the servo first.
 \end{columns}
 \end{frame}
 
-% 10 -------------------------------------------------------------
-\begin{frame}{Actuators: are two tilt motors enough?}
-\begin{columns}[c]
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth]{tilt_sizing.pdf}
-\column{0.5\textwidth}
-\small
-\begin{itemize}\setlength\itemsep{4pt}
-\item Cancelling \SI{2}{m/s^2} needs $\arctan(2/g)=11.5^\circ$; controllers use $\le 13^\circ$
-\item $\pm15^\circ$ gimbal never saturates; handles up to \SI{2.63}{m/s^2}
-\item A 3-motor (3-RRS) platform adds heave (unused) and coupled kinematics, \textbf{not} tilt range
-\item \textbf{Keep 2 motors}: servo push-rods at the $+x$, $+y$ edges + passive center U-joint; $\ge\pm15^\circ$ ($\approx\pm39^\circ$ horn), $a_{max}\le\SI{2}{m/s^2}$, $\tau\le\SI{40}{ms}$
-\end{itemize}
-\end{columns}
-\end{frame}
-
 % 11 -------------------------------------------------------------
 \begin{frame}{Conclusions and next steps}
 \begin{itemize}\setlength\itemsep{5pt}
@@ -192,11 +176,11 @@ carriage-move conditions $\Rightarrow$ identify the servo first.
 \item Matched, measurable disturbance $\Rightarrow$ feedforward; planned motion $\Rightarrow$ preview
 \item The servo, not the ball, limits robustness $\Rightarrow$ design on the augmented plant
 \item Reduced model fine for design, not as a truth model for fast transients
-\item Pure rolling is not automatic: shape commands, estimate (don't differentiate) velocity, measure $\mu_s$
-\item Next: build the 2-axis gimbal prototype, identify servo lag/latency, repeat S1/S4 on hardware
+\item Pure rolling is not automatic: shape commands and estimate (don't differentiate) velocity
+\item Future work: disk-margin analysis, higher-fidelity servo model, gain scheduling for large offsets
 \end{itemize}
 \vfill
-\scriptsize All numbers are simulation results with provisional parameters. Code development was
+\scriptsize All numbers are simulation results with nominal (assumed) parameters. Code development was
 assisted by an AI coding assistant; every number comes from executed, cross-checked simulations.
 \end{frame}
 

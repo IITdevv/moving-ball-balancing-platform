@@ -231,7 +231,7 @@ def tab_parameters(p):
             ("Carriage travel, $v_{max}$, $a_{max}$, $j_{max}$",
              f"{p['carriage']['travel']:.1f} m, {p['carriage']['v_max']:.1f} m/s, {p['carriage']['a_max']:.0f} m/s$^2$, {p['carriage']['j_max']:.0f} m/s$^3$"),
             ("Integrator (RK4) / control period", f"{1e3*p['simulation']['dt_integrator']:.0f} ms / {1e3*p['sensor']['sample_time']:.0f} ms")]
-    body = "\\begin{tabular}{@{}ll@{}}\n\\toprule\nQuantity (provisional) & Value\\\\\n\\midrule\n"
+    body = "\\begin{tabular}{@{}ll@{}}\n\\toprule\nQuantity (nominal, assumed) & Value\\\\\n\\midrule\n"
     body += "".join(f"{a} & {b}\\\\\n" for a, b in rows) + "\\bottomrule\n\\end{tabular}\n"
     write("parameters", body)
 
