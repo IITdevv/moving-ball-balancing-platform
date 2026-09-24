@@ -86,14 +86,26 @@ B = [[7.007, 0, −0.714], [0, 7.007, 0]].
 | α, β only (the `sim-v1.0` architecture) | No | X_c, V_c cannot be influenced: the carriage is a plan, not a control |
 | a_c only | No | y cannot be influenced |
 
-| Measurements | Observable? | Why |
-|---|---|---|
-| Camera A only (tray-relative x, y) | No | X_c, V_c are invisible to a camera that moves with the tray |
-| Camera A + encoder | **Yes** | |
-| Camera B only (ball world position) | No | Only x + X_c is seen: a ball drifting one way while the carriage drifts the other is indistinguishable |
-| Camera B + encoder | **Yes** | |
+These results hold **for the stated measurement models**. Observability depends on what is measured,
+not on the camera as such.
 
-**A carriage encoder is required for joint control with either camera mounting.** A PBH minimum rank
+| Measurement model | Observable? | Why |
+|---|---|---|
+| Camera A (tray-mounted), ball only: [x, y] | No | X_c, V_c never appear in the measurement |
+| Camera A + carriage encoder: [x, y, X_c] | **Yes** | |
+| Camera B (fixed), ball only: [x + X_c, y] | No | A ball drifting one way while the carriage drifts the other gives the same image |
+| Camera B + carriage encoder | **Yes** | |
+| Camera B that also tracks carriage or tray fiducials: [x + X_c, y, X_c] | **Yes** | Vision measures X_c; mathematically the same as the encoder case |
+
+**Design choice:** X_c must be measured. Vision with fiducials could do it in principle, but a
+dedicated carriage encoder is preferred:
+- it is independent of lighting and occlusion;
+- it has a much higher rate and lower latency than a 50 Hz camera, which matters for the carriage
+  loop's bandwidth;
+- it gives a direct V_c estimate;
+- it keeps the camera's processing budget for the ball.
+
+A PBH minimum rank
 of n − 1 means "not controllable/observable". It is not a count of the missing modes.
 
 ## 3. Redundancy: allocation, not a new ball degree of freedom

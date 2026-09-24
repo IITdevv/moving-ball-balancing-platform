@@ -124,11 +124,13 @@ def main():
             obsv_camera_only=obsv_rank(AA, C_of(["x", "y"])),
             obsv_camera_plus_encoder=obsv_rank(AA, C_of(["x", "y", "Xc"])),
             obsv_fixed_world_camera_ball_only=obsv_rank(AA, C_of([{"x": 1.0, "Xc": 1.0}, "y"])),
-            obsv_fixed_world_camera_plus_encoder=obsv_rank(AA, C_of([{"x": 1.0, "Xc": 1.0}, "y", "Xc"])))
+            obsv_fixed_world_camera_plus_encoder=obsv_rank(AA, C_of([{"x": 1.0, "Xc": 1.0}, "y", "Xc"])),
+            obsv_fixed_camera_ball_and_carriage_fiducials=obsv_rank(AA, C_of([{"x": 1.0, "Xc": 1.0}, "y", "Xc"])))
     res["augmented_note"] = ("With tilt only, (Xc, Vc) are uncontrollable (the carriage is a separate chain). "
                              "Tilt + carriage makes the whole augmented state controllable; carriage alone controls "
-                             "the x-chain and the carriage but not y. The camera alone cannot observe Xc: a carriage "
-                             "encoder is required.")
+                             "the x-chain and the carriage but not y. Observability is a property of the MEASUREMENT MODEL: "
+                             "a camera that sees only the ball (tray-mounted or fixed) cannot observe Xc; any measurement of "
+                             "Xc (encoder, or a fixed camera that also tracks carriage/tray fiducials) makes the state observable.")
 
     # 3. what the carriage can do to the ball over a complete manoeuvre (reduced model, level tray)
     res["carriage_net_effect"] = dict(

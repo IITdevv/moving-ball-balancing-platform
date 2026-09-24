@@ -141,6 +141,11 @@
     "observable": true,
     "pbh_min_rank": 8,
     "n": 8
+   },
+   "obsv_fixed_camera_ball_and_carriage_fiducials": {
+    "observable": true,
+    "pbh_min_rank": 8,
+    "n": 8
    }
   },
   "first-order carriage loop, tau_c = 50 ms (placeholder)": {
@@ -179,10 +184,15 @@
     "observable": true,
     "pbh_min_rank": 9,
     "n": 9
+   },
+   "obsv_fixed_camera_ball_and_carriage_fiducials": {
+    "observable": true,
+    "pbh_min_rank": 9,
+    "n": 9
    }
   }
  },
- "augmented_note": "With tilt only, (Xc, Vc) are uncontrollable (the carriage is a separate chain). Tilt + carriage makes the whole augmented state controllable; carriage alone controls the x-chain and the carriage but not y. The camera alone cannot observe Xc: a carriage encoder is required.",
+ "augmented_note": "With tilt only, (Xc, Vc) are uncontrollable (the carriage is a separate chain). Tilt + carriage makes the whole augmented state controllable; carriage alone controls the x-chain and the carriage but not y. Observability is a property of the MEASUREMENT MODEL: a camera that sees only the ball (tray-mounted or fixed) cannot observe Xc; any measurement of Xc (encoder, or a fixed camera that also tracks carriage/tray fiducials) makes the state observable.",
  "carriage_net_effect": {
   "relative_velocity_change": "-gamma * (Vc_end - Vc_start): zero for a manoeuvre that starts and ends at rest",
   "relative_position_change": "-gamma * (Xc_end - Xc_start - Vc_start * T): 5/7 of the net carriage displacement",
