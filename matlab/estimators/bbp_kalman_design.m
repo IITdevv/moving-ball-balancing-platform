@@ -4,6 +4,8 @@ Ts = p.sensor.sample_time;
 [A, B, C, ~, E] = bbp_linear_model(p);
 [Ad, Bd, Ed] = bbp_c2d(A, B, E, Ts);
 G = [Ts^2/2*eye(2); Ts*eye(2)];
+% Discrete white-noise-acceleration model: acceleration constant over each sample, std sigma_a
+% (not the continuous white-noise form q*[Ts^3/3 Ts^2/2; Ts^2/2 Ts]).
 Qp = p.kalman.accel_noise_std^2 * (G*G');
 Rm = p.sensor.position_noise_std^2 * eye(2);
 P = idare(Ad', C', Qp, Rm);

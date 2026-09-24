@@ -45,6 +45,13 @@ for k = 1:numel(conds)
         for j = 1:numel(o), e = o{j}; if ~iscell(e), e = num2cell(e); end; ov = [ov, {e{1}, e{2}}]; end %#ok<AGROW>
     end
     pt = load_params(ov);
+    % design-side overrides: limits the real designer knows (e.g. the actual tilt stop); gains unchanged
+    dv = {};
+    if isfield(cd_, 'design_overrides') && ~isempty(cd_.design_overrides)
+        o = cd_.design_overrides; if ~iscell(o), o = num2cell(o, 2); end
+        for j = 1:numel(o), e = o{j}; if ~iscell(e), e = num2cell(e); end; dv = [dv, {e{1}, e{2}}]; end %#ok<AGROW>
+    end
+    pd_ = load_params(dv);
     acg = 1.0; if isfield(cd_, 'ac_gain'), acg = cd_.ac_gain; end
     for c = 1:numel(R.cases)
         cs = cases{cellfun(@(x) strcmp(x.id, R.cases{c}), cases)};
@@ -52,10 +59,10 @@ for k = 1:numel(conds)
         [~, ~, ~, noise] = bbp_scenario(S, cs, pt, true);
         for q = 1:numel(R.controllers)
             cid = R.controllers{q};
-            [log, clog, info] = bbp_simulate(pt, bbp_make_controller(cid, p), prof, cs.T, z0, ...
+            [log, clog, info] = bbp_simulate(pt, bbp_make_controller(cid, pd_), prof, cs.T, z0, ...
                 struct('ref_fun', ref_fun, 'noise', noise, 'drop', drop, 'variant', 'full', 'ac_gain', acg));
             writetable(log, fullfile(out, sprintf('%s__%s__%s_matlab.csv', cd_.id, cs.id, strrep(cid, '+', 'p'))));
-            m = bbp_metrics(log, clog, info, pt, cs.kind, 0, NaN); m = rmfield(m, 'fail_reason');
+            m = bbp_metrics(log, clog, info, pt, cs.kind, 0, NaN);
             rows{end+1} = [table(string(cd_.id), string(cs.id), string(cid), 'VariableNames', {'condition', 'case', 'controller'}), struct2table(m)]; %#ok<AGROW>
         end
     end

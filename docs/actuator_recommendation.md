@@ -3,6 +3,11 @@
 **Recommendation: keep two actuators on a two-axis gimbal with at least ±15° of mechanical tilt.
 Do not move to a three-actuator platform for this project.**
 
+> **Scope (Stage 1 review):** this establishes *kinematic* sufficiency: tilt range, degrees of freedom
+> and linkage reachability. Servo torque, push-rod forces, transmission angles, interference, and
+> contact/friction margins are **not yet verified**. The torque figure below is a rough estimate
+> from an assumed inertia. The full sizing is Stage 5.
+
 ## Where the "tilt problem" came from
 The G7 robustness grid included a *what-if* tilt limit of 8°. Holding the ball still under a
 carriage acceleration a_c needs the plate tilted by tan α = a_c/g (model_derivation §3):

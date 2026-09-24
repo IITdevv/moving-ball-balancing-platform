@@ -1,22 +1,23 @@
-PASS  S4scurve__LQI-kf                 rows 7001/7001  max|dpos| = 2.20e-15 m  worst column eps_rot = 1.15e-13
-PASS  S4scurve__LQI-kfpFF              rows 7001/7001  max|dpos| = 9.00e-16 m  worst column eps_rot = 1.37e-13
-PASS  S4scurve__LQR-kf                 rows 7001/7001  max|dpos| = 6.00e-16 m  worst column eps_rot = 2.03e-14
-PASS  S4scurve__LQR-kfpFF              rows 7001/7001  max|dpos| = 2.01e-16 m  worst column eps_rot = 2.48e-14
-PASS  S4scurve__LQR-kfpFFp             rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 1.27e-14
-PASS  S4scurve__PID                    rows 7001/7001  max|dpos| = 1.04e-16 m  worst column eps_rot = 6.88e-15
-PASS  S4scurve__PIDpFF                 rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.77e-15
-PASS  S4scurve_half__LQI-kf            rows 8501/8501  max|dpos| = 1.50e-15 m  worst column eps_rot = 3.76e-14
-PASS  S4scurve_half__LQI-kfpFF         rows 8501/8501  max|dpos| = 5.00e-16 m  worst column eps_rot = 3.41e-14
-PASS  S4scurve_half__LQR-kf            rows 8501/8501  max|dpos| = 3.00e-16 m  worst column eps_rot = 1.31e-14
-PASS  S4scurve_half__LQR-kfpFF         rows 8501/8501  max|dpos| = 1.01e-16 m  worst column eps_rot = 1.34e-14
-PASS  S4scurve_half__LQR-kfpFFp        rows 8501/8501  max|dpos| = 1.00e-16 m  worst column eps_rot = 1.37e-14
-PASS  S4scurve_half__PID               rows 8501/8501  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.33e-15
-PASS  S4scurve_half__PIDpFF            rows 8501/8501  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.33e-15
-PASS  S4trap__LQI-kf                   rows 7001/7001  max|dpos| = 2.30e-15 m  worst column eps_rot = 1.34e-13
-PASS  S4trap__LQI-kfpFF                rows 7001/7001  max|dpos| = 1.00e-15 m  worst column eps_rot = 9.77e-14
-PASS  S4trap__LQR-kf                   rows 7001/7001  max|dpos| = 6.00e-16 m  worst column w_n = 1.36e-14
-PASS  S4trap__LQR-kfpFF                rows 7001/7001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.38e-14
-PASS  S4trap__LQR-kfpFFp               rows 7001/7001  max|dpos| = 3.00e-16 m  worst column eps_rot = 1.58e-14
-PASS  S4trap__PID                      rows 7001/7001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  S4trap__PIDpFF                   rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.77e-15
-PASS  metrics table (21 rows, 15 numeric columns) max rel diff = 3.60e-06
+PASS  S4scurve__PID                      rows 7001/7001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S4scurve__PIDpFF                   rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S4scurve__LQR-kf                   rows 7001/7001  max|dpos| = 6.00e-16 m  max|dt| = 8.9e-16 s
+PASS  S4scurve__LQR-kfpFF                rows 7001/7001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S4scurve__LQR-kfpFFp               rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  S4scurve__LQI-kf                   rows 7001/7001  max|dpos| = 2.20e-15 m  max|dt| = 8.9e-16 s
+PASS  S4scurve__LQI-kfpFF                rows 7001/7001  max|dpos| = 9.00e-16 m  max|dt| = 8.9e-16 s
+PASS  S4scurve_half__PID                 rows 8501/8501  max|dpos| = 1.01e-16 m  max|dt| = 1.8e-15 s
+PASS  S4scurve_half__PIDpFF              rows 8501/8501  max|dpos| = 1.01e-16 m  max|dt| = 1.8e-15 s
+PASS  S4scurve_half__LQR-kf              rows 8501/8501  max|dpos| = 3.00e-16 m  max|dt| = 1.8e-15 s
+PASS  S4scurve_half__LQR-kfpFF           rows 8501/8501  max|dpos| = 1.01e-16 m  max|dt| = 1.8e-15 s
+PASS  S4scurve_half__LQR-kfpFFp          rows 8501/8501  max|dpos| = 1.00e-16 m  max|dt| = 1.8e-15 s
+PASS  S4scurve_half__LQI-kf              rows 8501/8501  max|dpos| = 1.50e-15 m  max|dt| = 1.8e-15 s
+PASS  S4scurve_half__LQI-kfpFF           rows 8501/8501  max|dpos| = 5.00e-16 m  max|dt| = 1.8e-15 s
+PASS  S4trap__PID                        rows 7001/7001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S4trap__PIDpFF                     rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S4trap__LQR-kf                     rows 7001/7001  max|dpos| = 6.00e-16 m  max|dt| = 8.9e-16 s
+PASS  S4trap__LQR-kfpFF                  rows 7001/7001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S4trap__LQR-kfpFFp                 rows 7001/7001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  S4trap__LQI-kf                     rows 7001/7001  max|dpos| = 2.30e-15 m  max|dt| = 8.9e-16 s
+PASS  S4trap__LQI-kfpFF                  rows 7001/7001  max|dpos| = 1.00e-15 m  max|dt| = 8.9e-16 s
+PASS  metrics table (21 rows) max rel diff = 3.60e-06
+PASS  AGGREGATE: 21/21 expected trajectories compared

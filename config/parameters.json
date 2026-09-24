@@ -64,7 +64,7 @@
     "zeta": 0.8,
     "p_factor": 1.0,
     "deriv_filter_tau": 0.04,
-    "_note": "Gains computed from these in code; derivative on filtered measurement; back-calculation anti-windup"
+    "_note": "Gains computed from these in code; derivative on filtered measurement; conditional-integration anti-windup (integrator frozen while saturated in the direction the error would deepen)"
   },
   "lqr": {
     "design_model": "ideal 4-state angle-input model, discretised with ZOH at sensor.sample_time",
@@ -79,7 +79,7 @@
   },
   "kalman": {
     "accel_noise_std": 0.3,
-    "_note": "Q_proc from white acceleration noise (m/s^2) through ZOH-discretised double integrator; R_meas = position_noise_std^2 I"
+    "_note": "Discrete white-noise-acceleration model: acceleration constant over each sample with std accel_noise_std, Q_proc = sigma_a^2 G G^T, G = [Ts^2/2 I; Ts I]; R_meas = position_noise_std^2 I"
   },
   "mechanism": {
     "attach_radius": 0.085,

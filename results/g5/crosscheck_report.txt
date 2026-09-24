@@ -1,33 +1,34 @@
-PASS  S1a__LQI-kf                      rows 6001/6001  max|dpos| = 1.60e-15 m  worst column eps_rot = 7.59e-14
-PASS  S1a__LQR-diff                    rows 6001/6001  max|dpos| = 3.02e-16 m  worst column eps_rot = 1.95e-14
-PASS  S1a__LQR-kf                      rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.35e-14
-PASS  S1a__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  S1b__LQI-kf                      rows 6001/6001  max|dpos| = 1.50e-15 m  worst column eps_rot = 8.29e-14
-PASS  S1b__LQR-diff                    rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 2.20e-14
-PASS  S1b__LQR-kf                      rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.39e-14
-PASS  S1b__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  S1c__LQI-kf                      rows 6001/6001  max|dpos| = 2.20e-15 m  worst column eps_rot = 3.51e-13
-PASS  S1c__LQR-diff                    rows 6001/6001  max|dpos| = 3.99e-16 m  worst column eps_rot = 2.15e-14
-PASS  S1c__LQR-kf                      rows 6001/6001  max|dpos| = 3.00e-16 m  worst column eps_rot = 1.76e-14
-PASS  S1c__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.33e-15
-PASS  S1d__LQI-kf                      rows 6001/6001  max|dpos| = 1.10e-15 m  worst column eps_rot = 1.75e-13
-PASS  S1d__LQR-diff                    rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 2.18e-14
-PASS  S1d__LQR-kf                      rows 6001/6001  max|dpos| = 3.00e-16 m  worst column eps_rot = 1.30e-14
-PASS  S1d__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  S2circ__LQI-kf                   rows 10001/10001  max|dpos| = 9.96e-12 m  worst column eps_rot = 7.45e-09
-PASS  S2circ__LQR-diff                 rows 10001/10001  max|dpos| = 1.28e-11 m  worst column eps_rot = 5.96e-09
-PASS  S2circ__LQR-kf                   rows 10001/10001  max|dpos| = 1.04e-11 m  worst column eps_rot = 7.36e-09
-PASS  S2circ__PID                      rows 10001/10001  max|dpos| = 1.36e-11 m  worst column eps_rot = 5.97e-09
-PASS  S2step__LQI-kf                   rows 6001/6001  max|dpos| = 1.20e-15 m  worst column eps_rot = 1.39e-13
-PASS  S2step__LQR-diff                 rows 6001/6001  max|dpos| = 3.02e-16 m  worst column eps_rot = 2.18e-14
-PASS  S2step__LQR-kf                   rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.42e-14
-PASS  S2step__PID                      rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  S5a__LQI-kf                      rows 6001/6001  max|dpos| = 2.40e-15 m  worst column w_n = 8.17e-14
-PASS  S5a__LQR-diff                    rows 6001/6001  max|dpos| = 4.02e-16 m  worst column eps_rot = 2.31e-14
-PASS  S5a__LQR-kf                      rows 6001/6001  max|dpos| = 4.00e-16 m  worst column eps_rot = 1.34e-14
-PASS  S5a__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column w_n = 5.11e-15
-PASS  S5b__LQI-kf                      rows 6001/6001  max|dpos| = 1.70e-15 m  worst column eps_rot = 7.59e-14
-PASS  S5b__LQR-diff                    rows 6001/6001  max|dpos| = 4.01e-16 m  worst column eps_rot = 2.84e-14
-PASS  S5b__LQR-kf                      rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.72e-14
-PASS  S5b__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 4.88e-15
-PASS  metrics table (32 rows, 15 numeric columns) max rel diff = 4.48e-06
+PASS  S1a__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S1a__LQR-diff                      rows 6001/6001  max|dpos| = 3.02e-16 m  max|dt| = 8.9e-16 s
+PASS  S1a__LQR-kf                        rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S1a__LQI-kf                        rows 6001/6001  max|dpos| = 1.60e-15 m  max|dt| = 8.9e-16 s
+PASS  S1b__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S1b__LQR-diff                      rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S1b__LQR-kf                        rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S1b__LQI-kf                        rows 6001/6001  max|dpos| = 1.50e-15 m  max|dt| = 8.9e-16 s
+PASS  S1c__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S1c__LQR-diff                      rows 6001/6001  max|dpos| = 3.99e-16 m  max|dt| = 8.9e-16 s
+PASS  S1c__LQR-kf                        rows 6001/6001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  S1c__LQI-kf                        rows 6001/6001  max|dpos| = 2.20e-15 m  max|dt| = 8.9e-16 s
+PASS  S1d__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S1d__LQR-diff                      rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S1d__LQR-kf                        rows 6001/6001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  S1d__LQI-kf                        rows 6001/6001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  S2step__PID                        rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S2step__LQR-diff                   rows 6001/6001  max|dpos| = 3.02e-16 m  max|dt| = 8.9e-16 s
+PASS  S2step__LQR-kf                     rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S2step__LQI-kf                     rows 6001/6001  max|dpos| = 1.20e-15 m  max|dt| = 8.9e-16 s
+PASS  S2circ__PID                        rows 10001/10001  max|dpos| = 1.36e-11 m  max|dt| = 1.8e-15 s
+PASS  S2circ__LQR-diff                   rows 10001/10001  max|dpos| = 1.28e-11 m  max|dt| = 1.8e-15 s
+PASS  S2circ__LQR-kf                     rows 10001/10001  max|dpos| = 1.04e-11 m  max|dt| = 1.8e-15 s
+PASS  S2circ__LQI-kf                     rows 10001/10001  max|dpos| = 9.96e-12 m  max|dt| = 1.8e-15 s
+PASS  S5a__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S5a__LQR-diff                      rows 6001/6001  max|dpos| = 4.02e-16 m  max|dt| = 8.9e-16 s
+PASS  S5a__LQR-kf                        rows 6001/6001  max|dpos| = 4.00e-16 m  max|dt| = 8.9e-16 s
+PASS  S5a__LQI-kf                        rows 6001/6001  max|dpos| = 2.40e-15 m  max|dt| = 8.9e-16 s
+PASS  S5b__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S5b__LQR-diff                      rows 6001/6001  max|dpos| = 4.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S5b__LQR-kf                        rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  S5b__LQI-kf                        rows 6001/6001  max|dpos| = 1.70e-15 m  max|dt| = 8.9e-16 s
+PASS  metrics table (32 rows) max rel diff = 4.48e-06
+PASS  AGGREGATE: 32/32 expected trajectories compared

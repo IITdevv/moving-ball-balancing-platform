@@ -1,129 +1,130 @@
-PASS  ac_gain_0.8__S1a__LQI-kfpFF      rows 6001/6001  max|dpos| = 1.60e-15 m  worst column eps_rot = 7.59e-14
-PASS  ac_gain_0.8__S1a__LQR-kfpFFp     rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.35e-14
-PASS  ac_gain_0.8__S1a__LQRs-kfpFFp    rows 6001/6001  max|dpos| = 1.10e-15 m  worst column eps_rot = 3.74e-14
-PASS  ac_gain_0.8__S1a__PIDpFF         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  ac_gain_0.8__S4scurve__LQI-kfpFF rows 7001/7001  max|dpos| = 1.20e-15 m  worst column eps_rot = 9.31e-14
-PASS  ac_gain_0.8__S4scurve__LQR-kfpFFp rows 7001/7001  max|dpos| = 3.00e-16 m  worst column eps_rot = 1.26e-14
-PASS  ac_gain_0.8__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 6.00e-16 m  worst column eps_rot = 2.91e-14
-PASS  ac_gain_0.8__S4scurve__PIDpFF    rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.77e-15
-PASS  ac_gain_1.2__S1a__LQI-kfpFF      rows 6001/6001  max|dpos| = 1.60e-15 m  worst column eps_rot = 7.59e-14
-PASS  ac_gain_1.2__S1a__LQR-kfpFFp     rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.35e-14
-PASS  ac_gain_1.2__S1a__LQRs-kfpFFp    rows 6001/6001  max|dpos| = 1.10e-15 m  worst column eps_rot = 3.74e-14
-PASS  ac_gain_1.2__S1a__PIDpFF         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  ac_gain_1.2__S4scurve__LQI-kfpFF rows 7001/7001  max|dpos| = 1.40e-15 m  worst column eps_rot = 1.51e-13
-PASS  ac_gain_1.2__S4scurve__LQR-kfpFFp rows 7001/7001  max|dpos| = 3.00e-16 m  worst column eps_rot = 1.22e-14
-PASS  ac_gain_1.2__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 8.01e-16 m  worst column eps_rot = 3.24e-14
-PASS  ac_gain_1.2__S4scurve__PIDpFF    rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.55e-15
-PASS  ball_r20mm__S1a__LQI-kfpFF       rows 6001/6001  max|dpos| = 1.60e-15 m  worst column eps_rot = 5.60e-14
-PASS  ball_r20mm__S1a__LQR-kfpFFp      rows 6001/6001  max|dpos| = 3.00e-16 m  worst column eps_rot = 2.17e-14
-PASS  ball_r20mm__S1a__LQRs-kfpFFp     rows 6001/6001  max|dpos| = 1.00e-15 m  worst column eps_rot = 5.28e-14
-PASS  ball_r20mm__S1a__PIDpFF          rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.33e-15
-PASS  ball_r20mm__S4scurve__LQI-kfpFF  rows 7001/7001  max|dpos| = 1.10e-15 m  worst column eps_rot = 2.59e-13
-PASS  ball_r20mm__S4scurve__LQR-kfpFFp rows 7001/7001  max|dpos| = 3.00e-16 m  worst column eps_rot = 2.03e-14
-PASS  ball_r20mm__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 3.00e-16 m  worst column eps_rot = 4.80e-14
-PASS  ball_r20mm__S4scurve__PIDpFF     rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.33e-15
-PASS  combined__S1a__LQI-kfpFF         rows 6001/6001  max|dpos| = 3.20e-15 m  worst column w_n = 1.05e-13
-PASS  combined__S1a__LQR-kfpFFp        rows 6001/6001  max|dpos| = 5.00e-16 m  worst column w_n = 1.32e-14
-PASS  combined__S1a__LQRs-kfpFFp       rows 6001/6001  max|dpos| = 1.40e-15 m  worst column w_n = 3.37e-14
-PASS  combined__S1a__PIDpFF            rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 4.88e-15
-PASS  combined__S4scurve__LQI-kfpFF    rows 7001/7001  max|dpos| = 6.80e-15 m  worst column eps_rot = 3.44e-13
-PASS  combined__S4scurve__LQR-kfpFFp   rows 7001/7001  max|dpos| = 6.00e-16 m  worst column w_n = 1.54e-14
-PASS  combined__S4scurve__LQRs-kfpFFp  rows 7001/7001  max|dpos| = 1.10e-15 m  worst column eps_rot = 2.90e-14
-PASS  combined__S4scurve__PIDpFF       rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 6.22e-15
-PASS  hollow_ball__S1a__LQI-kfpFF      rows 6001/6001  max|dpos| = 1.60e-15 m  worst column eps_rot = 7.59e-14
-PASS  hollow_ball__S1a__LQR-kfpFFp     rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.34e-14
-PASS  hollow_ball__S1a__LQRs-kfpFFp    rows 6001/6001  max|dpos| = 1.10e-15 m  worst column eps_rot = 3.50e-14
-PASS  hollow_ball__S1a__PIDpFF         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  hollow_ball__S4scurve__LQI-kfpFF rows 7001/7001  max|dpos| = 7.01e-16 m  worst column eps_rot = 7.24e-14
-PASS  hollow_ball__S4scurve__LQR-kfpFFp rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 1.25e-14
-PASS  hollow_ball__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 2.92e-14
-PASS  hollow_ball__S4scurve__PIDpFF    rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.33e-15
-PASS  latency_1__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 2.00e-15 m  worst column w_n = 8.49e-14
-PASS  latency_1__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 3.00e-16 m  worst column w_n = 1.50e-14
-PASS  latency_1__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.20e-15 m  worst column eps_rot = 3.45e-14
-PASS  latency_1__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  latency_1__S4scurve__LQI-kfpFF   rows 7001/7001  max|dpos| = 1.40e-15 m  worst column eps_rot = 1.44e-13
-PASS  latency_1__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 3.00e-16 m  worst column w_n = 1.30e-14
-PASS  latency_1__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 3.00e-14
-PASS  latency_1__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 6.00e-15
-PASS  latency_2__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 2.80e-15 m  worst column w_n = 1.27e-13
-PASS  latency_2__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 5.00e-16 m  worst column w_n = 1.80e-14
-PASS  latency_2__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.40e-15 m  worst column w_n = 4.13e-14
-PASS  latency_2__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  latency_2__S4scurve__LQI-kfpFF   rows 7001/7001  max|dpos| = 2.60e-15 m  worst column eps_rot = 9.18e-14
-PASS  latency_2__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 3.00e-16 m  worst column w_n = 1.20e-14
-PASS  latency_2__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 3.25e-14
-PASS  latency_2__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.77e-15
-PASS  noise_2mm__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 1.60e-15 m  worst column eps_rot = 7.14e-14
-PASS  noise_2mm__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 2.74e-14
-PASS  noise_2mm__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.00e-15 m  worst column eps_rot = 5.05e-14
-PASS  noise_2mm__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.33e-15
-PASS  noise_2mm__S4scurve__LQI-kfpFF   rows 7001/7001  max|dpos| = 9.00e-16 m  worst column eps_rot = 1.38e-13
-PASS  noise_2mm__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 2.61e-14
-PASS  noise_2mm__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 5.86e-14
-PASS  noise_2mm__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.77e-15
-PASS  noise_4mm__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 1.50e-15 m  worst column eps_rot = 1.10e-13
-PASS  noise_4mm__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 3.00e-16 m  worst column eps_rot = 5.48e-14
-PASS  noise_4mm__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.10e-15 m  worst column eps_rot = 1.01e-13
-PASS  noise_4mm__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.33e-15
-PASS  noise_4mm__S4scurve__LQI-kfpFF   rows 7001/7001  max|dpos| = 1.00e-15 m  worst column eps_rot = 1.63e-13
-PASS  noise_4mm__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 3.00e-16 m  worst column eps_rot = 5.60e-14
-PASS  noise_4mm__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 4.00e-16 m  worst column eps_rot = 1.13e-13
-PASS  noise_4mm__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.01e-16 m  worst column w_n = 8.44e-15
-PASS  nominal__S1a__LQI-kfpFF          rows 6001/6001  max|dpos| = 1.60e-15 m  worst column eps_rot = 7.59e-14
-PASS  nominal__S1a__LQR-kfpFFp         rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.35e-14
-PASS  nominal__S1a__LQRs-kfpFFp        rows 6001/6001  max|dpos| = 1.10e-15 m  worst column eps_rot = 3.74e-14
-PASS  nominal__S1a__PIDpFF             rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  nominal__S4scurve__LQI-kfpFF     rows 7001/7001  max|dpos| = 9.00e-16 m  worst column eps_rot = 1.37e-13
-PASS  nominal__S4scurve__LQR-kfpFFp    rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 1.27e-14
-PASS  nominal__S4scurve__LQRs-kfpFFp   rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 2.96e-14
-PASS  nominal__S4scurve__PIDpFF        rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.77e-15
-PASS  rate_3rad_s__S1a__LQI-kfpFF      rows 6001/6001  max|dpos| = 1.50e-15 m  worst column eps_rot = 1.15e-13
-PASS  rate_3rad_s__S1a__LQR-kfpFFp     rows 6001/6001  max|dpos| = 3.00e-16 m  worst column eps_rot = 1.64e-14
-PASS  rate_3rad_s__S1a__LQRs-kfpFFp    rows 6001/6001  max|dpos| = 1.10e-15 m  worst column eps_rot = 8.33e-14
-PASS  rate_3rad_s__S1a__PIDpFF         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.33e-15
-PASS  rate_3rad_s__S4scurve__LQI-kfpFF rows 7001/7001  max|dpos| = 8.01e-16 m  worst column eps_rot = 1.35e-13
-PASS  rate_3rad_s__S4scurve__LQR-kfpFFp rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 1.27e-14
-PASS  rate_3rad_s__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 2.96e-14
-PASS  rate_3rad_s__S4scurve__PIDpFF    rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 5.33e-15
-PASS  tau_120ms__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 4.10e-15 m  worst column w_n = 1.22e-13
-PASS  tau_120ms__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 6.00e-16 m  worst column w_n = 1.09e-14
-PASS  tau_120ms__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.40e-15 m  worst column w_n = 3.05e-14
-PASS  tau_120ms__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 6.66e-16
-PASS  tau_120ms__S4scurve__LQI-kfpFF   rows 4301/4301  max|dpos| = 1.59e-14 m  worst column eps_rot = 5.34e-13
-PASS  tau_120ms__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 9.02e-16 m  worst column eps_rot = 2.24e-14
-PASS  tau_120ms__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 1.70e-15 m  worst column eps_rot = 2.08e-14
-PASS  tau_120ms__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.04e-16 m  worst column ac = 4.88e-15
-PASS  tau_20ms__S1a__LQI-kfpFF         rows 6001/6001  max|dpos| = 1.90e-15 m  worst column eps_rot = 7.25e-13
-PASS  tau_20ms__S1a__LQR-kfpFFp        rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 2.93e-14
-PASS  tau_20ms__S1a__LQRs-kfpFFp       rows 6001/6001  max|dpos| = 1.00e-15 m  worst column eps_rot = 8.26e-14
-PASS  tau_20ms__S1a__PIDpFF            rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.33e-15
-PASS  tau_20ms__S4scurve__LQI-kfpFF    rows 7001/7001  max|dpos| = 5.00e-16 m  worst column eps_rot = 1.64e-13
-PASS  tau_20ms__S4scurve__LQR-kfpFFp   rows 7001/7001  max|dpos| = 2.00e-16 m  worst column eps_rot = 2.63e-14
-PASS  tau_20ms__S4scurve__LQRs-kfpFFp  rows 7001/7001  max|dpos| = 4.01e-16 m  worst column eps_rot = 6.84e-14
-PASS  tau_20ms__S4scurve__PIDpFF       rows 7001/7001  max|dpos| = 1.01e-16 m  worst column eps_rot = 6.66e-15
-PASS  tau_80ms__S1a__LQI-kfpFF         rows 6001/6001  max|dpos| = 2.00e-15 m  worst column w_n = 6.85e-14
-PASS  tau_80ms__S1a__LQR-kfpFFp        rows 6001/6001  max|dpos| = 4.00e-16 m  worst column w_n = 8.40e-15
-PASS  tau_80ms__S1a__LQRs-kfpFFp       rows 6001/6001  max|dpos| = 1.20e-15 m  worst column w_n = 2.51e-14
-PASS  tau_80ms__S1a__PIDpFF            rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 6.66e-16
-PASS  tau_80ms__S4scurve__LQI-kfpFF    rows 7001/7001  max|dpos| = 2.60e-15 m  worst column eps_rot = 5.45e-14
-PASS  tau_80ms__S4scurve__LQR-kfpFFp   rows 7001/7001  max|dpos| = 4.01e-16 m  worst column w_n = 9.02e-15
-PASS  tau_80ms__S4scurve__LQRs-kfpFFp  rows 7001/7001  max|dpos| = 5.01e-16 m  worst column eps_rot = 1.53e-14
-PASS  tau_80ms__S4scurve__PIDpFF       rows 7001/7001  max|dpos| = 1.01e-16 m  worst column ac = 4.88e-15
-PASS  tilt_8deg__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 1.50e-15 m  worst column eps_rot = 7.08e-14
-PASS  tilt_8deg__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.35e-14
-PASS  tilt_8deg__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.10e-15 m  worst column eps_rot = 3.74e-14
-PASS  tilt_8deg__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.11e-15
-PASS  tilt_8deg__S4scurve__LQI-kfpFF   rows 7001/7001  max|dpos| = 2.01e-15 m  worst column eps_rot = 2.80e-13
-PASS  tilt_8deg__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 2.01e-16 m  worst column eps_rot = 1.31e-14
-PASS  tilt_8deg__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 8.01e-16 m  worst column eps_rot = 4.12e-14
-PASS  tilt_8deg__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.04e-16 m  worst column eps_rot = 6.00e-15
-PASS  robust table (120 rows, 14 numeric columns) max rel diff = 4.80e-06
-PASS  LTI spectral_radius  max rel diff = 8.58e-09 (tol 1e-07) python grid vs MATLAB (toolbox sigma/allmargin, eig bisection for GM)
-PASS  LTI Ms               max rel diff = 2.37e-08 (tol 1e-06) python grid vs MATLAB (toolbox sigma/allmargin, eig bisection for GM)
-PASS  LTI Mt               max rel diff = 3.24e-08 (tol 1e-06) python grid vs MATLAB (toolbox sigma/allmargin, eig bisection for GM)
-PASS  LTI pm_deg           max rel diff = 1.13e-03 (tol 0.05) python grid vs MATLAB (toolbox sigma/allmargin, eig bisection for GM)
-PASS  LTI w_gc             max rel diff = 1.01e-04 (tol 0.001) python grid vs MATLAB (toolbox sigma/allmargin, eig bisection for GM)
-PASS  LTI gm_up_db         max rel diff = 1.39e-05 (tol 0.02) python grid vs MATLAB (toolbox sigma/allmargin, eig bisection for GM)
-PASS  LTI gm_down_db       max rel diff = 4.63e-06 (tol 0.02) python grid vs MATLAB (toolbox sigma/allmargin, eig bisection for GM)
-PASS  LTI dm_s             max rel diff = 1.23e-05 (tol 0.001) python grid vs MATLAB (toolbox sigma/allmargin, eig bisection for GM)
+PASS  nominal__S1a__PIDpFF               rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  nominal__S1a__LQR-kfpFFp           rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  nominal__S1a__LQI-kfpFF            rows 6001/6001  max|dpos| = 1.60e-15 m  max|dt| = 8.9e-16 s
+PASS  nominal__S1a__LQRs-kfpFFp          rows 6001/6001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  nominal__S4scurve__PIDpFF          rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  nominal__S4scurve__LQR-kfpFFp      rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  nominal__S4scurve__LQI-kfpFF       rows 7001/7001  max|dpos| = 9.00e-16 m  max|dt| = 8.9e-16 s
+PASS  nominal__S4scurve__LQRs-kfpFFp     rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  hollow_ball__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  hollow_ball__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  hollow_ball__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 1.60e-15 m  max|dt| = 8.9e-16 s
+PASS  hollow_ball__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  hollow_ball__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  hollow_ball__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  hollow_ball__S4scurve__LQI-kfpFF   rows 7001/7001  max|dpos| = 7.01e-16 m  max|dt| = 8.9e-16 s
+PASS  hollow_ball__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  ball_r20mm__S1a__PIDpFF            rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  ball_r20mm__S1a__LQR-kfpFFp        rows 6001/6001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  ball_r20mm__S1a__LQI-kfpFF         rows 6001/6001  max|dpos| = 1.60e-15 m  max|dt| = 8.9e-16 s
+PASS  ball_r20mm__S1a__LQRs-kfpFFp       rows 6001/6001  max|dpos| = 1.00e-15 m  max|dt| = 8.9e-16 s
+PASS  ball_r20mm__S4scurve__PIDpFF       rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  ball_r20mm__S4scurve__LQR-kfpFFp   rows 7001/7001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  ball_r20mm__S4scurve__LQI-kfpFF    rows 7001/7001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  ball_r20mm__S4scurve__LQRs-kfpFFp  rows 7001/7001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_20ms__S1a__PIDpFF              rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_20ms__S1a__LQR-kfpFFp          rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_20ms__S1a__LQI-kfpFF           rows 6001/6001  max|dpos| = 1.90e-15 m  max|dt| = 8.9e-16 s
+PASS  tau_20ms__S1a__LQRs-kfpFFp         rows 6001/6001  max|dpos| = 1.00e-15 m  max|dt| = 8.9e-16 s
+PASS  tau_20ms__S4scurve__PIDpFF         rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_20ms__S4scurve__LQR-kfpFFp     rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_20ms__S4scurve__LQI-kfpFF      rows 7001/7001  max|dpos| = 5.00e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_20ms__S4scurve__LQRs-kfpFFp    rows 7001/7001  max|dpos| = 4.01e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_80ms__S1a__PIDpFF              rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_80ms__S1a__LQR-kfpFFp          rows 6001/6001  max|dpos| = 4.00e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_80ms__S1a__LQI-kfpFF           rows 6001/6001  max|dpos| = 2.00e-15 m  max|dt| = 8.9e-16 s
+PASS  tau_80ms__S1a__LQRs-kfpFFp         rows 6001/6001  max|dpos| = 1.20e-15 m  max|dt| = 8.9e-16 s
+PASS  tau_80ms__S4scurve__PIDpFF         rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_80ms__S4scurve__LQR-kfpFFp     rows 7001/7001  max|dpos| = 4.01e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_80ms__S4scurve__LQI-kfpFF      rows 7001/7001  max|dpos| = 2.60e-15 m  max|dt| = 8.9e-16 s
+PASS  tau_80ms__S4scurve__LQRs-kfpFFp    rows 7001/7001  max|dpos| = 5.01e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_120ms__S1a__PIDpFF             rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_120ms__S1a__LQR-kfpFFp         rows 6001/6001  max|dpos| = 6.00e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_120ms__S1a__LQI-kfpFF          rows 6001/6001  max|dpos| = 4.10e-15 m  max|dt| = 8.9e-16 s
+PASS  tau_120ms__S1a__LQRs-kfpFFp        rows 6001/6001  max|dpos| = 1.40e-15 m  max|dt| = 8.9e-16 s
+PASS  tau_120ms__S4scurve__PIDpFF        rows 7001/7001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_120ms__S4scurve__LQR-kfpFFp    rows 7001/7001  max|dpos| = 9.02e-16 m  max|dt| = 8.9e-16 s
+PASS  tau_120ms__S4scurve__LQI-kfpFF     rows 4301/4301  max|dpos| = 1.59e-14 m  max|dt| = 8.9e-16 s
+PASS  tau_120ms__S4scurve__LQRs-kfpFFp   rows 7001/7001  max|dpos| = 1.70e-15 m  max|dt| = 8.9e-16 s
+PASS  rate_3rad_s__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  rate_3rad_s__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  rate_3rad_s__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 1.50e-15 m  max|dt| = 8.9e-16 s
+PASS  rate_3rad_s__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  rate_3rad_s__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  rate_3rad_s__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  rate_3rad_s__S4scurve__LQI-kfpFF   rows 7001/7001  max|dpos| = 8.01e-16 m  max|dt| = 8.9e-16 s
+PASS  rate_3rad_s__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  tilt_8deg__S1a__PIDpFF             rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  tilt_8deg__S1a__LQR-kfpFFp         rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  tilt_8deg__S1a__LQI-kfpFF          rows 6001/6001  max|dpos| = 1.30e-15 m  max|dt| = 8.9e-16 s
+PASS  tilt_8deg__S1a__LQRs-kfpFFp        rows 6001/6001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  tilt_8deg__S4scurve__PIDpFF        rows 7001/7001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  tilt_8deg__S4scurve__LQR-kfpFFp    rows 7001/7001  max|dpos| = 4.01e-16 m  max|dt| = 8.9e-16 s
+PASS  tilt_8deg__S4scurve__LQI-kfpFF     rows 7001/7001  max|dpos| = 1.30e-15 m  max|dt| = 8.9e-16 s
+PASS  tilt_8deg__S4scurve__LQRs-kfpFFp   rows 7001/7001  max|dpos| = 7.01e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_0.8__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_0.8__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_0.8__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 1.60e-15 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_0.8__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_0.8__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_0.8__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_0.8__S4scurve__LQI-kfpFF   rows 7001/7001  max|dpos| = 1.20e-15 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_0.8__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 6.00e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_1.2__S1a__PIDpFF           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_1.2__S1a__LQR-kfpFFp       rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_1.2__S1a__LQI-kfpFF        rows 6001/6001  max|dpos| = 1.60e-15 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_1.2__S1a__LQRs-kfpFFp      rows 6001/6001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_1.2__S4scurve__PIDpFF      rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_1.2__S4scurve__LQR-kfpFFp  rows 7001/7001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_1.2__S4scurve__LQI-kfpFF   rows 7001/7001  max|dpos| = 1.40e-15 m  max|dt| = 8.9e-16 s
+PASS  ac_gain_1.2__S4scurve__LQRs-kfpFFp rows 7001/7001  max|dpos| = 8.01e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_1__S1a__PIDpFF             rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_1__S1a__LQR-kfpFFp         rows 6001/6001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_1__S1a__LQI-kfpFF          rows 6001/6001  max|dpos| = 2.00e-15 m  max|dt| = 8.9e-16 s
+PASS  latency_1__S1a__LQRs-kfpFFp        rows 6001/6001  max|dpos| = 1.20e-15 m  max|dt| = 8.9e-16 s
+PASS  latency_1__S4scurve__PIDpFF        rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_1__S4scurve__LQR-kfpFFp    rows 7001/7001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_1__S4scurve__LQI-kfpFF     rows 7001/7001  max|dpos| = 1.40e-15 m  max|dt| = 8.9e-16 s
+PASS  latency_1__S4scurve__LQRs-kfpFFp   rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_2__S1a__PIDpFF             rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_2__S1a__LQR-kfpFFp         rows 6001/6001  max|dpos| = 5.00e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_2__S1a__LQI-kfpFF          rows 6001/6001  max|dpos| = 2.80e-15 m  max|dt| = 8.9e-16 s
+PASS  latency_2__S1a__LQRs-kfpFFp        rows 6001/6001  max|dpos| = 1.40e-15 m  max|dt| = 8.9e-16 s
+PASS  latency_2__S4scurve__PIDpFF        rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_2__S4scurve__LQR-kfpFFp    rows 7001/7001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  latency_2__S4scurve__LQI-kfpFF     rows 7001/7001  max|dpos| = 2.60e-15 m  max|dt| = 8.9e-16 s
+PASS  latency_2__S4scurve__LQRs-kfpFFp   rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_2mm__S1a__PIDpFF             rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_2mm__S1a__LQR-kfpFFp         rows 6001/6001  max|dpos| = 2.01e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_2mm__S1a__LQI-kfpFF          rows 6001/6001  max|dpos| = 1.60e-15 m  max|dt| = 8.9e-16 s
+PASS  noise_2mm__S1a__LQRs-kfpFFp        rows 6001/6001  max|dpos| = 1.00e-15 m  max|dt| = 8.9e-16 s
+PASS  noise_2mm__S4scurve__PIDpFF        rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_2mm__S4scurve__LQR-kfpFFp    rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_2mm__S4scurve__LQI-kfpFF     rows 7001/7001  max|dpos| = 9.00e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_2mm__S4scurve__LQRs-kfpFFp   rows 7001/7001  max|dpos| = 2.00e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_4mm__S1a__PIDpFF             rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_4mm__S1a__LQR-kfpFFp         rows 6001/6001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_4mm__S1a__LQI-kfpFF          rows 6001/6001  max|dpos| = 1.50e-15 m  max|dt| = 8.9e-16 s
+PASS  noise_4mm__S1a__LQRs-kfpFFp        rows 6001/6001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  noise_4mm__S4scurve__PIDpFF        rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_4mm__S4scurve__LQR-kfpFFp    rows 7001/7001  max|dpos| = 3.00e-16 m  max|dt| = 8.9e-16 s
+PASS  noise_4mm__S4scurve__LQI-kfpFF     rows 7001/7001  max|dpos| = 1.00e-15 m  max|dt| = 8.9e-16 s
+PASS  noise_4mm__S4scurve__LQRs-kfpFFp   rows 7001/7001  max|dpos| = 4.00e-16 m  max|dt| = 8.9e-16 s
+PASS  combined__S1a__PIDpFF              rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  combined__S1a__LQR-kfpFFp          rows 6001/6001  max|dpos| = 5.00e-16 m  max|dt| = 8.9e-16 s
+PASS  combined__S1a__LQI-kfpFF           rows 6001/6001  max|dpos| = 3.20e-15 m  max|dt| = 8.9e-16 s
+PASS  combined__S1a__LQRs-kfpFFp         rows 6001/6001  max|dpos| = 1.40e-15 m  max|dt| = 8.9e-16 s
+PASS  combined__S4scurve__PIDpFF         rows 7001/7001  max|dpos| = 1.01e-16 m  max|dt| = 8.9e-16 s
+PASS  combined__S4scurve__LQR-kfpFFp     rows 7001/7001  max|dpos| = 6.00e-16 m  max|dt| = 8.9e-16 s
+PASS  combined__S4scurve__LQI-kfpFF      rows 7001/7001  max|dpos| = 6.80e-15 m  max|dt| = 8.9e-16 s
+PASS  combined__S4scurve__LQRs-kfpFFp    rows 7001/7001  max|dpos| = 1.10e-15 m  max|dt| = 8.9e-16 s
+PASS  robust table (120 rows) max rel diff = 4.80e-06
+PASS  LTI spectral_radius  max rel diff = 8.58e-09 (tol 1e-07)
+PASS  LTI Ms               max rel diff = 2.37e-08 (tol 1e-06)
+PASS  LTI Mt               max rel diff = 3.24e-08 (tol 1e-06)
+PASS  LTI pm_deg           max rel diff = 1.13e-03 (tol 0.05)
+PASS  LTI w_gc             max rel diff = 1.01e-04 (tol 0.001)
+PASS  LTI gm_up_db         max rel diff = 1.39e-05 (tol 0.02)
+PASS  LTI gm_down_db       max rel diff = 4.63e-06 (tol 0.02)
+PASS  LTI dm_s             max rel diff = 1.23e-05 (tol 0.001)
+PASS  AGGREGATE: 120/120 expected trajectories compared

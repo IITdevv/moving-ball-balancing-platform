@@ -57,11 +57,13 @@ def grid_part(R, p):
     rows = []
     for cond in R["conditions"]:
         pt = M.load_params(overrides=dict(cond["overrides"]))
+        # design-side overrides: limits the real designer knows (e.g. the actual tilt stop); gains unchanged
+        pdz = M.load_params(overrides=dict(cond.get("design_overrides", [])))
         for cname in R["cases"]:
             case = cases[cname]
             N = int(round(case["T"] / p["sensor"]["sample_time"]))
             for cid in R["controllers"]:
-                log, clog, info = simulate(pt, Ct.make_controller(cid, p), Sc.profile(case, p), case["T"], Sc.z0(case),
+                log, clog, info = simulate(pt, Ct.make_controller(cid, pdz), Sc.profile(case, p), case["T"], Sc.z0(case),
                                            ref_fun=Sc.ref_fun(case), noise=Sc.noise(S, pt, N), variant="full",
                                            ac_gain=cond.get("ac_gain", 1.0))
                 log.to_csv(OUT / f"{cond['id']}__{cname}__{cid.replace('+', 'p')}_python.csv", index=False, float_format="%.17g")

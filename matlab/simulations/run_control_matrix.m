@@ -20,7 +20,6 @@ for ci = 1:numel(g.cases)
         tes = 0; if isfield(c, 't_eval_start'), tes = c.t_eval_start; end
         tst = NaN; if isfield(c, 'ref') && isfield(c.ref, 't_step'), tst = c.ref.t_step; end
         m = bbp_metrics(log, clog, info, p, c.kind, tes, tst);
-        m = rmfield(m, 'fail_reason');
         % reduced (quasi-static) model with identical inputs -> assumption-A1 deviation
         log_q = bbp_simulate(p, bbp_make_controller(cid, p), prof, c.T, z0, ...
             struct('ref_fun', ref_fun, 'noise', noise, 'drop', drop, 'variant', 'servo'));

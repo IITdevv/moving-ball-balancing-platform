@@ -12,6 +12,9 @@ between the quasi-static model and the full model under identical inputs. `a1_ok
 of 1 mm or less.
 
 **Settling time** is the last time the radial error exceeds max(2 mm, 2 % of the initial error).
+With camera noise, isolated noise-driven excursions can set it late in the run (for example the
+shared ≈5.16 s values in G5). Read it together with the terminal error and RMSE. **Overshoot** is
+NaN when the initial error is zero, as in the moving-base cases, in both languages.
 
 | ID | Test | Acceptance |
 |---|---|---|

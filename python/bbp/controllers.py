@@ -46,7 +46,9 @@ def lqr_design(p, integral=False):
 def kalman_design(p):
     """Steady-state current-estimator Kalman gain for the ideal 4-state model.
 
-    Q_proc = sigma_a^2 G G^T with G the ZOH map of a white acceleration; R_meas = sigma_y^2 I.
+    Discrete white-noise-acceleration (DWNA) model: an acceleration that is constant over each sample
+    with std sigma_a, so Q_proc = sigma_a^2 G G^T, G = [Ts^2/2 I; Ts I]. (The continuous white-noise
+    model with PSD q would instead give q [[Ts^3/3, Ts^2/2], [Ts^2/2, Ts]] per axis.) R_meas = sigma_y^2 I.
     Returns the a-priori covariance P (from the filtering DARE) and the gain Mk = P C^T (C P C^T + R)^-1.
     """
     Ts = p["sensor"]["sample_time"]

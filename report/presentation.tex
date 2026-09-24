@@ -73,9 +73,9 @@ LQRs-kf & LQR + KF on the \textbf{servo-augmented} 6-state model (robustness mit
 \end{tabular}
 
 \bigskip
-\textbf{Verification}: MATLAB and Python written independently; every trajectory agrees to
-$\le\SI{1.2e-11}{m}$ (215 checks); gains = toolbox \texttt{dlqr}/\texttt{kalman};
-Simulink block model matches to \SI{7e-17}{m}; 67 + 30 unit tests.
+\textbf{Verification}: MATLAB and Python written independently; all 202 expected trajectories agree to
+$\le\SI{1.2e-11}{m}$ (strict checker: fails on any missing file/column/timestamp); gains = toolbox
+\texttt{dlqr}/\texttt{kalman}; Simulink matches one stationary case to \SI{7e-17}{m}; 89 + 32 unit tests.
 \end{frame}
 
 % 4 --------------------------------------------------------------

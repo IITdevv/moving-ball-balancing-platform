@@ -29,4 +29,4 @@ Slides: `report/presentation.pdf`. Demo video: `report/demo_feedforward_comparis
   tilt axes. The two servos (via push-rods) create the tilt.
 - *How do you know the simulations are right?* Two independent implementations agree to 1e-11 m.
   Closed-form limiting cases, an inertial-frame check of the full model, toolbox gain and margin
-  checks, and 97 unit tests back that up.
+  checks, and 121 unit tests back that up.

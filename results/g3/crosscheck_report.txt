@@ -1,7 +1,8 @@
-PASS  S1a__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.27e-16
-PASS  S1b__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 5.27e-16
-PASS  S1c__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column vx = 5.27e-16
-PASS  S1d__PID                         rows 6001/6001  max|dpos| = 1.04e-16 m  worst column vy = 5.27e-16
-PASS  S2circ__PID                      rows 10001/10001  max|dpos| = 1.36e-11 m  worst column eps_rot = 5.35e-09
-PASS  S2step__PID                      rows 6001/6001  max|dpos| = 1.04e-16 m  worst column eps_rot = 4.66e-15
-PASS  metrics table (6 rows, 13 numeric columns) max rel diff = 4.61e-06
+PASS  S1a__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S1b__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S1c__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S1d__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S2step__PID                        rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
+PASS  S2circ__PID                        rows 10001/10001  max|dpos| = 1.36e-11 m  max|dt| = 1.8e-15 s
+PASS  metrics table (6 rows) max rel diff = 4.61e-06
+PASS  AGGREGATE: 6/6 expected trajectories compared

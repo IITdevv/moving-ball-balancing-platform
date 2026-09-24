@@ -34,7 +34,7 @@ reduces the peak ball excursion during a \SI{2}{m/s^2} carriage move from \SI{40
 shows that the ideal-angle designs keep only 26--34$^\circ$ phase margin against the unmodeled servo;
 an LQG design on the servo-augmented model restores 42$^\circ$ and a \SI{133}{ms} delay margin and is
 the most robust controller in a 120-run uncertainty grid. All results are reproduced independently in
-MATLAB (with a Simulink block model) and Python. All parameters are provisional and no hardware data
+MATLAB and Python; a Simulink block model cross-checks one stationary case. All parameters are provisional and no hardware data
 are reported.
 \end{abstract}
 
@@ -171,8 +171,9 @@ constant disturbance, while LQI removes it; both behaviors are unit-tested.
 
 \textbf{Kalman filter.} A steady-state current-estimator filter~\cite{kalman1960,mw_kalman} uses the
 applied command and the measured $a_c$ as known inputs,
-$\hat{\vect q}_k=\hat{\vect q}_k^-+M(\vect y_k-C\hat{\vect q}_k^-)$. Its process noise is a white
-acceleration ($\sigma_a=\SI{0.3}{m/s^2}$) mapped through the ZOH, and $R_{meas}=\sigma^2I$. The
+$\hat{\vect q}_k=\hat{\vect q}_k^-+M(\vect y_k-C\hat{\vect q}_k^-)$. Its process noise is the discrete white-noise-acceleration model: an acceleration that is constant
+over each sample with standard deviation $\sigma_a=\SI{0.3}{m/s^2}$, so $Q_{proc}=\sigma_a^2GG^\top$,
+$G=[\tfrac{T_s^2}{2}I;\,T_sI]$ (not the continuous white-noise form), and $R_{meas}=\sigma^2I$. The
 empirical error covariance over $6\times10^4$ steps matched $(I-MC)P$ to within 5\%. Dropped camera
 frames trigger prediction only. Control and estimator weights are kept distinct
 ($Q_{lqr},R_{lqr}$ vs.\ $Q_{proc},R_{meas}$).
@@ -195,19 +196,24 @@ $10^{-8}$. The carriage follows trapezoidal or jerk-limited S-curve out-and-back
 S-curve). All trials use one shared camera-noise sequence.
 
 \textbf{Two independent implementations and a Simulink model.} The model, controllers, estimators,
-engine and metrics are written separately in MATLAB R2025b and in Python (NumPy/SciPy). Every trajectory of every trial is compared: the
-largest position difference over all gates is $1.2\times10^{-11}$\,m, and all 215 cross-checks pass.
+engine and metrics are written separately in MATLAB R2025b and in Python (NumPy/SciPy). Every expected trial (202 trajectories across G2--G7) and every metrics table is compared; the checker
+fails on any missing file or column, timestamp, NaN-pattern or failure-status mismatch. The largest
+position difference is $1.2\times10^{-11}$\,m.
 Controller gains agree with Control System Toolbox \texttt{dlqr}/\texttt{kalman}; margins agree with
 \texttt{sigma} and with an eigenvalue bisection. A Simulink model (Fig.~\ref{fig:simulink}), built
-programmatically from the verified MATLAB functions, reproduces the script engine to \SI{7e-17}{m}. It uses
-\texttt{ode4} (RK4) at \SI{1}{ms}~\cite{mw_lqr_sim}. In total, 67 Python and 30 MATLAB unit tests
-cover signs, limiting cases, linearization, estimator statistics, loop structure and linkage kinematics.
+programmatically, reproduces the script engine to \SI{7e-17}{m} over the full \SI{6}{s} of one case:
+stationary carriage, 6-state servo plant (not the full model), LQR-kf, no noise and no saturation, \texttt{ode4}
+(RK4) at \SI{1}{ms}~\cite{mw_lqr_sim}. Its plant block calls the same MATLAB function, so it verifies the
+block-level integration (sampling, hold, solver), not the plant equations; saturation is not exercised. In total, 89 Python and 32 MATLAB unit tests
+cover signs, limiting cases, linearization, estimator statistics, loop structure, linkage kinematics and
+the cross-checker itself (it must fail on missing or inconsistent data).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{simulink_model.png}
 \caption{Simulink block model (LQR-kf in exact state-space form, tilt saturation, MATLAB Function
-plant, continuous states). It matches the script engine to \SI{7e-17}{m}.}
+servo plant, continuous states). For its one stationary, noise-free case it matches the script engine
+to \SI{7e-17}{m}; it does not include the full rotating-plate model or the carriage.}
 \label{fig:simulink}
 \end{figure}
 
@@ -337,7 +343,7 @@ $\rho$: closed-loop spectral radius ($^\dagger$ unstable).}
 
 The nonlinear one-at-a-time grid (Fig.~\ref{fig:robust}) perturbs only the truth system: a hollow ball
 ($\gamma=0.6$), a larger ball, servo $\tau\in\{20,80,120\}$\,ms, a \SI{3}{rad/s} rate limit, an $8^\circ$
-tilt limit, a $\pm20\%$ $a_c$ error, 1--2 samples of latency, 2--4\,mm noise, and a combined case.
+tilt limit (known to the controllers' saturation and anti-windup), a $\pm20\%$ $a_c$ error, 1--2 samples of latency, 2--4\,mm noise, and a combined case.
 Only one of 120 runs fails: LQI-kf+FF with a \SI{120}{ms} servo hits the rim. LQRs-kf+FFp gives the
 smallest excursion in 13 of 15 conditions. The exceptions are a \emph{faster} servo (\SI{20}{ms}),
 where LQR-kf+FFp is better because LQRs-kf's servo model is wrong, and a +20\% $a_c$ error, where
@@ -359,9 +365,9 @@ saturates, and $\pm15^\circ$ can cancel up to $g\tan15^\circ=\SI{2.63}{m/s^2}$. 
 about \SIrange{2.3}{2.7}{rad/s} of plate tilt rate; with the push-rod geometry, $\pm15^\circ$ of tilt
 needs about $\pm39^\circ$ of horn rotation. A three-actuator (3-RRS) platform adds heave, which is useless here, plus
 inverse kinematics coupling both tilts and a third servo. It does not increase tilt authority, which is
-set by linkage geometry. The recommended design is therefore two actuators on a gimbal with at least
-$\pm15^\circ$ range, S-curve carriage profiles with $a_{max}\le\SI{2}{m/s^2}$, and a servo of
-$\tau\le\SI{40}{ms}$ with its angle sensed or calibrated.
+set by linkage geometry. Kinematically, two actuators on a gimbal with at least $\pm15^\circ$ range therefore suffice, with
+S-curve carriage profiles ($a_{max}\le\SI{2}{m/s^2}$) and a servo of $\tau\le\SI{40}{ms}$ whose angle is
+sensed or calibrated. Servo torque, push-rod forces and contact/friction margins are not yet verified.
 
 \begin{figure}[t]
 \centering
@@ -392,8 +398,8 @@ A moving ball-balancing platform was modeled with a verified rotating-plate roll
 LQI and LQG designs with acceleration feedforward. In simulation, LQG with preview feedforward holds the
 ball within \SI{5.3}{mm} during a \SI{2}{m/s^2} carriage move, and the servo-aware LQG raises the
 phase margin from 33.5$^\circ$ to 42$^\circ$ and is the most robust design. Two gimbal actuators with
-$\pm15^\circ$ range suffice. Every result is reproduced by independent MATLAB and Python
-implementations and cross-checked in Simulink, and the animations are drawn only from logged states.
+$\pm15^\circ$ range provide the required tilt; their torque sizing is future work. Every result is reproduced by independent MATLAB and Python
+implementations, and the animations are drawn only from logged states.
 
 \section*{Reproducibility and tool use}
 The code, parameter files and gate records are in the project repository (\texttt{run\_all.sh}
