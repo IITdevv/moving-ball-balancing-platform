@@ -5,10 +5,9 @@ carriage. MATLAB is the primary environment and Python is an independent re-impl
 read `config/parameters.json`, and every trajectory, controller output and metric is cross-checked
 between them.
 
-> **Everything here is simulation with provisional parameters.** There is no hardware data yet
-> (gate G8). MATLAB–Python agreement shows the two implementations are consistent; it does not show
-> the model is physically correct. The friction coefficient, servo dynamics and tray inertia still
-> have to be measured.
+> **This is a simulation-only project with nominal (assumed) physical parameters.** MATLAB–Python
+> agreement shows the two implementations are consistent; it does not show the model is physically
+> correct. The friction coefficient and servo dynamics are assumed model parameters.
 
 ## Clean setup (macOS, Apple Silicon)
 ```bash
@@ -39,12 +38,12 @@ block-model check (`matlab/simulink/verify_simulink.m`). The scripts call
 It stops at the first failure.
 
 ## Verification status
-See `docs/verification_changelog.md` (Stages 0–4) and `docs/decision_log.md`.
+See `docs/verification_changelog.md` (Stages 0–5) and `docs/decision_log.md`.
 - The strict cross-checker fails on any missing file or column, timestamp mismatch, one-sided NaN or
   differing failure flag. It is itself tested.
 - The full rolling model and the contact force are checked against an independent inertial-frame
   rigid-body simulation.
-- Contact loss (N ≤ 0) and slip (|F_t|/N > provisional μ_s) are failures.
+- Contact loss (N ≤ 0) and slip (|F_t|/N > assumed μ_s) are failures.
 - Each G4–G6 and shaping trial carries a validity label (`results/stage3/validity.csv`):
   - `valid`: no failure with either servo model
   - `servo-dependent`: valid only with the first-order servo
