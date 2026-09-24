@@ -1,104 +1,133 @@
-# Moving Ball-Balancing Platform (MMAE 543)
+# Moving Ball-Balancing Platform
 
-This project models, controls and simulates a two-axis ball-on-plate tray on a belt-driven linear
-carriage. MATLAB is the primary environment and Python is an independent re-implementation. Both
-read `config/parameters.json`, and every trajectory, controller output and metric is cross-checked
-between them.
+A two-axis ball-on-plate tray mounted on a belt-driven linear carriage: modeling, optimal control,
+state estimation and simulation-based validation, with an ongoing physical prototype and a research
+extension on coordinated carriage–tray control.
 
-> **This is a simulation-only project with nominal (assumed) physical parameters.** MATLAB–Python
-> agreement shows the two implementations are consistent; it does not show the model is physically
-> correct. The friction coefficient and servo dynamics are assumed model parameters.
+**Author:** Devarshi Patel, M.S. Autonomous Systems and Robotics, Illinois Institute of Technology.
+Started as the MMAE 543 (Modern Control Systems, Fall 2026) course project.
 
-## Clean setup (macOS, Apple Silicon)
-```bash
-brew install uv tectonic ffmpeg                       # Python manager, LaTeX engine, video encoder
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -e .         # numpy, scipy, pandas, matplotlib, control, pytest ...
-```
-MATLAB R2025b is also required, with Control System Toolbox. Simulink is needed only for the
-block-model check (`matlab/simulink/verify_simulink.m`). The scripts call
-`/Applications/MATLAB_R2025b.app/bin/matlab`; set `MATLAB=/path/to/matlab` to override.
+> **Read this first.** Every numerical result in this repository is a **simulation result obtained
+> with nominal (assumed) physical parameters**. No hardware experiment has been performed yet.
+> MATLAB–Python agreement shows that two independent implementations are consistent (verification).
+> It does not show that the model matches a real tray (validation).
 
-## Reproduce everything
-```bash
-./run_all.sh                          # everything below (~60 min)
-./run_all.sh g5 g6                    # selected gates only
-./run_all.sh report                   # sizing sweep, figures and tables, demo video, Simulink check, PDFs
-.venv/bin/python python/scripts/contact_study.py      # contact/friction study, both servo models
-.venv/bin/python python/scripts/validity_table.py     # validity labels used by the report
-```
+## Project status
 
-`run_all.sh` runs:
-- the Python and MATLAB test suites
-- gates G1–G7 in both languages
-- command-shaping gates `shape1` (first-order servo) and `shape2` (second-order servo)
-- the function-level controller cross-check (`ctrl`)
-- the strict MATLAB/Python cross-check of every expected trial
+| Workstream | Status | Where |
+|---|---|---|
+| **1. Simulation study (MMAE 543)** | **Complete and frozen** at tag `sim-v1.0` (`39faffc`) | `matlab/`, `python/`, `config/`, `report/`, `results/`, `docs/` |
+| **2. Physical prototype** | Design stage: stationary-tray layout, pivot-offset study, bench-test protocols. Nothing built or measured | `prototype/` |
+| **3. Integrated carriage–tray control** | Research extension (the carriage becomes a controlled input). Separate branch; not part of the course submission | branch `research/integrated-control` |
+| **4. Experimental validation** | Future work, after stationary balancing works on hardware | — |
 
-It stops at the first failure.
+The course report and presentation (`report/`) cover workstream 1 only and are not changed by later
+work.
 
-## Verification status
-See `docs/verification_changelog.md` (Stages 0–5) and `docs/decision_log.md`.
-- The strict cross-checker fails on any missing file or column, timestamp mismatch, one-sided NaN or
-  differing failure flag. It is itself tested.
-- The full rolling model and the contact force are checked against an independent inertial-frame
-  rigid-body simulation.
-- Contact loss (N ≤ 0) and slip (|F_t|/N > assumed μ_s) are failures.
-- Each G4–G6 and shaping trial carries a validity label (`results/stage3/validity.csv`):
-  - `valid`: no failure with either servo model
-  - `servo-dependent`: valid only with the first-order servo
-  - `invalid`
+## The problem
 
-## Deliverables
-| Item | File |
+The carriage acceleration a_c (up to 2 m/s²) pushes the ball relative to the tray. The plant has two
+tilt inputs (α, β) and two camera outputs (x, y), is open-loop unstable (two double integrators), and
+the camera measures only position. In `sim-v1.0`, the carriage follows a planned profile, and a_c is a
+**measured, matched disturbance** handled by feedback plus feedforward.
+
+## Models
+
+| Model | Use |
 |---|---|
-| IEEE two-column report | `report/ieee_report.pdf` (source `report/ieee_report.tex`; tables in `report/tables/` are generated) |
-| Presentation | `report/presentation.pdf` (slide figures in `report/figures/slides/`, from `make_report_figures.py --slides`); timed script in `docs/presentation_script.md`; question preparation in `docs/viva_preparation.md` |
-| Final consistency review | `docs/final_consistency_report.md` |
-| Simulation demo video | `report/demo_feedforward_comparison.mp4` |
-| Per-gate animations | `results/g2`, `g4`, `g5`, `g6` `*.mp4` |
-| Requirement traceability | `docs/requirements_traceability.md` |
-| Prototype workstream (not in the report) | `docs/simulation_to_hardware_checklist.md`, `docs/hardware_feasibility.md`, `docs/actuator_recommendation.md` |
-| Simulink block model | `matlab/simulink/bbp_lqr_kf.slx` (built by `build_bbp_simulink.m`) |
+| Reduced quasi-static rolling model, ẍ = γ(g sin α − a_c cos α), γ = 5/7 | Linearization and controller design |
+| **Full rotating-plate rolling model** (7 states incl. ball spin), verified to 1e-8 m against an independent inertial rigid-body simulation | **Truth plant** for every simulation; contact force and friction demand recovered from it |
+| First-order tilt servo (τ = 40 ms, 8 rad/s) | All reported results |
+| Second-order, acceleration-bounded servo | Sensitivity variant |
+| Six-state Simulink block model | Checks one stationary case (block-level integration only) |
 
-## Individual entry points
+Derivations: `docs/model_derivation.md`.
+
+## Controllers
+
+PID (pole placement) baseline; discrete LQR (Bryson weights); LQI; LQR with a steady-state Kalman
+filter; a servo-aware LQG (LQRs-kf). Options: acceleration feedforward (FF), preview of the planned
+carriage profile (FFp), and rate/acceleration command shaping (+SR). All run at 50 Hz with the same
+limits and noise.
+
+## Verification (sim-v1.0, final run 2026-09-24)
+
+| Check | Result |
+|---|---|
+| Python / MATLAB unit tests | 124 / 40 passed |
+| Strict MATLAB–Python trajectory cross-check (fails on any missing file, column, timestamp, NaN pattern or failure flag) | 330/330 trajectories, max position difference 1.6e-14 m |
+| Controller cross-check (identical inputs) | 16 controllers × 400 samples, max difference 1.8e-13 |
+| Simulink vs script engine (one stationary case) | 6.9e-17 m |
+| Full model vs independent inertial reference | 1e-8 m; contact force to 1e-6 g |
+
+Full record: `docs/verification_changelog.md`, `docs/final_consistency_report.md`.
+
+## Key simulation results (nominal parameters)
+
+- **Carriage move at 2 m/s²:** feedback alone gives a 40.3 mm peak ball displacement. Feedforward
+  reduces it to 14.4 mm, and preview feedforward to 5.3 mm.
+- **Robustness:** the servo is the dominant uncertainty.
+  - Designs on the ideal tilt model keep 26–34° phase margin.
+  - The servo-aware LQG gives 42° and a 133 ms delay margin.
+  - In a 120-run nonlinear uncertainty grid, 6 runs fail.
+- **Pure rolling:**
+  - LQR with a Kalman filter (with or without preview) keeps pure rolling in every
+    nominal-parameter trial under both servo models.
+  - Controllers using differentiated measurements need command shaping to stay valid.
+  - The friction coefficient μ_s = 0.2 is an assumption, not a measurement.
+
+## Install and reproduce
+
+Tested on macOS (Apple Silicon), Python 3.12, MATLAB R2025b with the Control System Toolbox (Simulink
+only for the block-model check).
+```bash
+brew install uv tectonic ffmpeg
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e .
+./run_all.sh                 # all gates, cross-checks, figures, report and slides (~55 min)
+./run_all.sh g5 g6           # selected gates only
+.venv/bin/python -m pytest -q
+```
+Set `MATLAB=/path/to/matlab` if MATLAB is not at `/Applications/MATLAB_R2025b.app/bin/matlab`.
+
+The repository tracks sources, configuration, figures, metrics tables and cross-check reports.
+Trajectory CSVs and animations (about 1.3 GB) are **regenerated** by `run_all.sh` and not tracked. The
+demo video is attached to the GitHub release rather than committed.
+
 | Task | MATLAB (`cd matlab; setup_paths;`) | Python |
 |---|---|---|
 | Tests | `run_all_tests` | `.venv/bin/python -m pytest -q` |
-| G1 linear model | `g1_linear_analysis; export_designs` | `python/scripts/g1_linear_analysis.py`, `export_designs.py` |
+| G1 linear model | `g1_linear_analysis; export_designs` | `python/scripts/g1_linear_analysis.py` |
 | G2 open loop | `g2_openloop` | `python/scripts/g2_openloop.py` |
-| G3–G6, shape1/2 | `run_control_matrix('g5')` | `python/scripts/run_control_matrix.py g5 --animate S5b:LQR-kf` |
+| G3–G6, command shaping | `run_control_matrix('g5')` | `python/scripts/run_control_matrix.py g5` |
 | G7 robustness | `g7_robustness` | `python/scripts/g7_robustness.py` |
-| Controller cross-check | `controller_crosscheck` (run after Python writes the inputs) | `python/scripts/controller_crosscheck.py [--compare]` |
-| Trajectory cross-check | – | `python/scripts/crosscheck_csv.py g5` |
+| Cross-checks | `controller_crosscheck` | `python/scripts/crosscheck_csv.py g5`, `controller_crosscheck.py --compare` |
+| Contact and validity | `stage2_full2_check` | `python/scripts/contact_study.py`, `validity_table.py` |
 
-## Models (see `docs/model_derivation.md`)
-- **Reduced quasi-static model** (4-state): used for linearization and controller design.
-- **Full rotating-plate rolling model** (7 states, including ball spin): the **truth plant** for
-  every simulation. Contact force and friction demand are recovered from it.
-- **Servo:** first order, τ = 40 ms, with rate limit and tilt saturation. A second-order,
-  acceleration-bounded servo (`full2`) is kept as a sensitivity variant.
+## Repository structure
 
-## Controllers
-| ID | Description |
+| Path | Contents |
 |---|---|
-| `PID` | Per-axis pole placement, filtered-derivative velocity, conditional-integration anti-windup |
-| `LQR-diff` | Discrete LQR (Bryson weights) with the same filtered-difference velocity as PID |
-| `LQR-kf` | Discrete LQR with a steady-state Kalman filter |
-| `LQI-diff`, `LQI-kf` | LQR with position integrators |
-| `LQRs-kf` | LQR and Kalman filter designed on the servo-augmented 6-state model |
-| option `+FF` / `+FFp` | Carriage feedforward atan(a_c/g) / with preview of the *planned* profile |
-| option `+SR` | Command shaping: rate- and acceleration-limited tilt command with exact discrete braking |
+| `config/` | Shared parameters, scenarios, robustness grid, shared noise sequence |
+| `matlab/` | Models, controllers, estimators, trajectories, simulations, analysis, visualization, Simulink, tests |
+| `python/bbp/` | Independent Python implementation; `python/tests/` (pytest), `python/scripts/` (entry points) |
+| `results/` | Figures, metrics tables and cross-check reports per gate |
+| `report/` | IEEE paper and slides (LaTeX sources, figures, generated tables) |
+| `docs/` | Model derivation, decision log, verification change log, consistency report, presentation script, viva preparation, simulation-to-hardware checklist |
+| `prototype/` | Physical-prototype workspace: design studies, experimental model (pivot offset), bench-test protocols |
+| `Moving_Ball_Balancing_Project_Master_Guide.pdf` | Project specification used at the start (provenance to be reviewed before any public release) |
 
-## Layout
-- `docs/`: derivation, decision log, test plan, gate status, verification change log, actuator note
-- `config/`: parameters, trial definitions, robustness grid, controller cross-check inputs, shared noise
-- `matlab/`: `models/`, `controllers/`, `estimators/`, `trajectories/`, `simulations/`,
-  `visualization/`, `analysis/`, `simulink/`, `tests/`
-- `python/bbp/`: the same modules in Python. `python/tests/` holds pytest; `python/scripts/` holds
-  entry points
-- `results/<gate>/`: figures, animations, metrics tables and cross-check reports. Trajectory CSVs and
-  videos are regenerated, not committed
+## Branches and tags
 
-Animations are drawn only from logged solver states. Frame timestamps are asserted against the
-solver time grid.
+| Ref | Meaning |
+|---|---|
+| tag `sim-v1.0` | Verified simulation baseline (course submission). Never moved |
+| `main` | `sim-v1.0` plus prototype design work and repository documentation |
+| `research/integrated-control` | Coordinated carriage–tray control research, branched from `sim-v1.0`; never merged into the baseline |
+
+## Citation and license
+
+Citation metadata: `CITATION.cff`. **No license has been chosen yet**, so no reuse rights are granted.
+Code development was assisted by an AI coding assistant (Claude, Anthropic). The author defined the
+physics, requirements and acceptance tests, and every reported number comes from executed,
+cross-checked simulations.

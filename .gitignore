@@ -12,3 +12,12 @@ results/**/*.gif
 results/**/*.csv
 report/*.mp4
 share/
+# local-only material (regenerated or not for the repository)
+results_int/
+/experiments/
+.idea/
+.vscode/
+.ipynb_checkpoints/
+*.log
+.env
+Thumbs.db

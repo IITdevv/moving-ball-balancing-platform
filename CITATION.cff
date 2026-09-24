@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the metadata below."
+type: software
+title: "Moving Ball-Balancing Platform: Modeling, Optimal Control, and Simulation-Based Validation"
+abstract: >-
+  Modeling, control and simulation of a two-axis ball-on-plate tray on a belt-driven linear
+  carriage: reduced and full rotating-plate rolling models, PID, LQR, LQI and LQG controllers with
+  carriage-acceleration feedforward and preview, contact and friction feasibility, and independent
+  MATLAB/Python implementations. Results are simulations with nominal (assumed) parameters.
+authors:
+  - family-names: Patel
+    given-names: Devarshi
+    affiliation: "Illinois Institute of Technology"
+version: "sim-v1.0"
+date-released: "2026-09-24"
+repository-code: "https://github.com/IITdevv/moving-ball-balancing-platform"
+keywords:
+  - ball and plate
+  - LQR
+  - Kalman filter
+  - disturbance feedforward
+  - moving base
+  - simulation
