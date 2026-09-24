@@ -1,0 +1,34 @@
+{
+  "_status": "Stationary tray, design iteration v2 (2026-09-24). ASSUMED values for design review; nothing measured or purchased. Overrides are applied to the frozen sim-v1.0 parameters with bbp.model.load_params(overrides=...); config/parameters.json is never edited.",
+  "overrides": {
+    "mechanism.horn_length": 0.040,
+    "mechanism.rod_length": 0.080,
+    "mechanism.attach_radius": 0.085
+  },
+  "alternate_overrides": {
+    "mechanism.horn_length": 0.035
+  },
+  "design": {
+    "command_limit_deg": 15.0,
+    "mech_stop_deg": 17.0,
+    "stop_contact_radius_m": 0.09,
+    "transmission_floor_deg": [30.0, 40.0],
+    "plate": {"material": "acrylic (PMMA)", "thickness_m": 0.005, "density_kg_m3": 1190.0, "side_m": 0.20,
+              "rim_height_m": 0.012, "rim_thickness_m": 0.003},
+    "surface_layer_options_m": [0.0, 0.0005, 0.001, 0.0015],
+    "surface_layer_density_kg_m3": 1200.0,
+    "pivot_offset_target_m": 0.010,
+    "pivot_offset_design_aim_m": 0.008,
+    "rod_joint_centres": "plate-end ball-joint centres at the U-joint centre height (tray-frame z = 0), so the frozen inverse kinematics apply unchanged; the brackets hang below the plate by h_p - plate thickness",
+    "ball_joint_stud_axes": "horn end: parallel to the servo shaft; plate end: parallel to the other tilt axis (x-rod stud along tray y, y-rod stud along tray x); articulation = angle of the rod out of the plane normal to the stud",
+    "torque_safety_factor": 2.5
+  },
+  "definitions": {
+    "alpha, beta": "plate tilts, R = R_Y(alpha) R_x(-beta); alpha about base Y (outer gimbal axis), beta about tray x (inner axis)",
+    "theta_x, theta_y": "servo horn angles, 0 = horn horizontal pointing toward the pivot axis side as in bbp.mechanism",
+    "h_p": "distance from the U-joint centre up to the ball contact surface",
+    "velocity ratio": "horn angular speed per unit plate angular speed, sigma_max of d(theta)/d(alpha, beta)",
+    "mechanical advantage": "plate moment per unit horn torque in the worst direction, 1 / sigma_max of d(alpha, beta)/d(theta)",
+    "transmission angle": "angle between horn and push-rod; 90 deg ideal, 0 or 180 deg toggle"
+  }
+}

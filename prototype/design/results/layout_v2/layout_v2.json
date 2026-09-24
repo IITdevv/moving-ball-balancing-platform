@@ -1,0 +1,334 @@
+{
+ "config": {
+  "_status": "Stationary tray, design iteration v2 (2026-09-24). ASSUMED values for design review; nothing measured or purchased. Overrides are applied to the frozen sim-v1.0 parameters with bbp.model.load_params(overrides=...); config/parameters.json is never edited.",
+  "overrides": {
+   "mechanism.horn_length": 0.04,
+   "mechanism.rod_length": 0.08,
+   "mechanism.attach_radius": 0.085
+  },
+  "alternate_overrides": {
+   "mechanism.horn_length": 0.035
+  },
+  "design": {
+   "command_limit_deg": 15.0,
+   "mech_stop_deg": 17.0,
+   "stop_contact_radius_m": 0.09,
+   "transmission_floor_deg": [
+    30.0,
+    40.0
+   ],
+   "plate": {
+    "material": "acrylic (PMMA)",
+    "thickness_m": 0.005,
+    "density_kg_m3": 1190.0,
+    "side_m": 0.2,
+    "rim_height_m": 0.012,
+    "rim_thickness_m": 0.003
+   },
+   "surface_layer_options_m": [
+    0.0,
+    0.0005,
+    0.001,
+    0.0015
+   ],
+   "surface_layer_density_kg_m3": 1200.0,
+   "pivot_offset_target_m": 0.01,
+   "pivot_offset_design_aim_m": 0.008,
+   "rod_joint_centres": "plate-end ball-joint centres at the U-joint centre height (tray-frame z = 0), so the frozen inverse kinematics apply unchanged; the brackets hang below the plate by h_p - plate thickness",
+   "ball_joint_stud_axes": "horn end: parallel to the servo shaft; plate end: parallel to the other tilt axis (x-rod stud along tray y, y-rod stud along tray x); articulation = angle of the rod out of the plane normal to the stud",
+   "torque_safety_factor": 2.5
+  },
+  "definitions": {
+   "alpha, beta": "plate tilts, R = R_Y(alpha) R_x(-beta); alpha about base Y (outer gimbal axis), beta about tray x (inner axis)",
+   "theta_x, theta_y": "servo horn angles, 0 = horn horizontal pointing toward the pivot axis side as in bbp.mechanism",
+   "h_p": "distance from the U-joint centre up to the ball contact surface",
+   "velocity ratio": "horn angular speed per unit plate angular speed, sigma_max of d(theta)/d(alpha, beta)",
+   "mechanical advantage": "plate moment per unit horn torque in the worst direction, 1 / sigma_max of d(alpha, beta)/d(theta)",
+   "transmission angle": "angle between horn and push-rod; 90 deg ideal, 0 or 180 deg toggle"
+  }
+ },
+ "horn_40": {
+  "grid_15deg": {
+   "all_reachable": true,
+   "horn_range_deg": [
+    -33.224189532610055,
+    33.517724664279235
+   ],
+   "trans_range_deg": [
+    53.7918990369296,
+    120.61463017438639
+   ],
+   "cond_J_max": 1.2234282259530376,
+   "velocity_ratio_max": 2.5482210318147485,
+   "velocity_ratio_level": 2.1250000026284965,
+   "mech_advantage_min": 2.050888580333914,
+   "mech_advantage_level": 2.1250000026284965,
+   "articulation_max_deg": 19.069964473479136,
+   "rod_rod_min_mm": 110.33269957055275,
+   "rod_post_min_mm": 78.35012002859548,
+   "tip_above_base_min_mm": 18.083342172465933
+  },
+  "grid_17deg_stop": {
+   "all_reachable": true,
+   "horn_range_deg": [
+    -38.144362915839054,
+    38.705071711615304
+   ],
+   "trans_range_deg": [
+    47.66072595493479,
+    124.6847306271792
+   ],
+   "cond_J_max": 1.3260186308490287,
+   "velocity_ratio_max": 2.738224097066749,
+   "velocity_ratio_level": 2.1250000026284965,
+   "mech_advantage_min": 2.0290170852054334,
+   "mech_advantage_level": 2.1250000026284965,
+   "articulation_max_deg": 22.190446057414118,
+   "rod_rod_min_mm": 107.30688241540595,
+   "rod_post_min_mm": 76.21502042142193,
+   "tip_above_base_min_mm": 15.294200106350367
+  },
+  "linkage_limit_deg": {
+   "transmission_floor_30": 21.5,
+   "transmission_floor_40": 19.0
+  },
+  "fk_roundtrip_max_err_rad": 3.9709902033280287e-13,
+  "loads": {
+   "sim_peak_torque_shaped_Nm": 0.07924469294881453,
+   "sim_rms_torque_shaped_Nm": 0.01198791834975918,
+   "sim_peak_horn_speed_shaped": 5.70780298719117,
+   "sim_peak_torque_unshaped_Nm": 0.23781505091937225,
+   "sim_peak_horn_speed_unshaped": 7.136998478745587,
+   "sim_peak_rod_force_N": 5.945386038804045,
+   "sim_peak_support_N": 5.031407129301971,
+   "envelope_113_3_Nm": 0.1404594915405099,
+   "envelope_113_worst_case": {
+    "alpha_deg": 0.0,
+    "beta_deg": -14.999999999999998,
+    "ball_mm": [
+     87.50000000000001,
+     -87.50000000000001
+    ],
+    "acc": [
+     -113.0,
+     113.0
+    ],
+    "rate": [
+     -3.0,
+     -3.0
+    ]
+   },
+   "envelope_372_8_Nm": 0.4151837089555955,
+   "horn_speed_at_3rad_s_plate_worst": 7.644663095444246,
+   "horn_accel_at_113_worst": 287.9489765950666
+  },
+  "torque_speed_points": [
+   {
+    "name": "A: sim peak with +SR \u00d72.5",
+    "tau_Nm": 0.19811173237203633,
+    "omega_rad_s": 5.70780298719117,
+    "max_t60_s_for_stall": {
+     "0.5": 0.11077349912196553,
+     "1.0": 0.14712060526225737,
+     "1.5": 0.1592363073090213,
+     "2.0": 0.16529415833240327,
+     "2.5": 0.16892886894643244
+    }
+   },
+   {
+    "name": "B: envelope with +SR \u00d72.5",
+    "tau_Nm": 0.3511487288512748,
+    "omega_rad_s": 7.644663095444246,
+    "max_t60_s_for_stall": {
+     "0.5": 0.04078052484283809,
+     "1.0": 0.08888232924779518,
+     "1.5": 0.10491626404944757,
+     "2.0": 0.11293323145027376,
+     "2.5": 0.11774341189076945
+    }
+   },
+   {
+    "name": "C: sim peak without shaping \u00d72.5",
+    "tau_Nm": 0.5945376272984306,
+    "omega_rad_s": 7.136998478745587,
+    "max_t60_s_for_stall": {
+     "0.5": null,
+     "1.0": 0.05949268520372082,
+     "1.5": 0.08857112526295523,
+     "2.0": 0.10311034529257242,
+     "2.5": 0.11183387731034274
+    }
+   }
+  ],
+  "stops": {
+   "stop_deg": 17.0,
+   "horn_angle_at_stop_deg": [
+    -38.144362915839054,
+    38.705071711615304
+   ],
+   "margin_to_linkage_limit_deg": {
+    "transmission_floor_30": 4.5,
+    "transmission_floor_40": 2.0
+   },
+   "stop_force_per_Nm_servo_N": 23.61111111111111,
+   "impact_energy_J_3rad_s": 0.006826378377
+  }
+ },
+ "surface_layer_options": [
+  {
+   "surface_layer_mm": 0.0,
+   "extra_mass_g": 0.0,
+   "tray_mass_kg": 0.302272,
+   "I_pivot_kgm2": 0.0010254417226666667,
+   "h_p_increase_mm": 0.0
+  },
+  {
+   "surface_layer_mm": 0.5,
+   "extra_mass_g": 24.000000000000004,
+   "tray_mass_kg": 0.326272,
+   "I_pivot_kgm2": 0.0011054432226666668,
+   "h_p_increase_mm": 0.5
+  },
+  {
+   "surface_layer_mm": 1.0,
+   "extra_mass_g": 48.00000000000001,
+   "tray_mass_kg": 0.350272,
+   "I_pivot_kgm2": 0.001185453722666667,
+   "h_p_increase_mm": 1.0
+  },
+  {
+   "surface_layer_mm": 1.5,
+   "extra_mass_g": 72.00000000000001,
+   "tray_mass_kg": 0.374272,
+   "I_pivot_kgm2": 0.0012654822226666669,
+   "h_p_increase_mm": 1.5
+  }
+ ],
+ "horn_35": {
+  "grid_15deg": {
+   "all_reachable": true,
+   "horn_range_deg": [
+    -38.645330868370785,
+    39.27525401762955
+   ],
+   "trans_range_deg": [
+    47.13445209440811,
+    125.22864744113883
+   ],
+   "cond_J_max": 1.3396251184630772,
+   "velocity_ratio_max": 3.181502175852575,
+   "velocity_ratio_level": 2.428571432844251,
+   "mech_advantage_min": 2.344349389431794,
+   "mech_advantage_level": 2.428571432844251,
+   "articulation_max_deg": 19.061135106389496,
+   "rod_rod_min_mm": 109.15630838913552,
+   "rod_post_min_mm": 77.09598874583328,
+   "tip_above_base_min_mm": 18.142579827723495
+  },
+  "grid_17deg_stop": {
+   "all_reachable": true,
+   "horn_range_deg": [
+    -44.64824157763785,
+    45.94603952577477
+   ],
+   "trans_range_deg": [
+    39.07071041952813,
+    130.06995513470576
+   ],
+   "cond_J_max": 1.5399670567706343,
+   "velocity_ratio_max": 3.6194135801430996,
+   "velocity_ratio_level": 2.428571432844251,
+   "mech_advantage_min": 2.3202097054703392,
+   "mech_advantage_level": 2.428571432844251,
+   "articulation_max_deg": 22.17344919143709,
+   "rod_rod_min_mm": 105.69229736101497,
+   "rod_post_min_mm": 74.3369965778547,
+   "tip_above_base_min_mm": 15.403669089883088
+  },
+  "linkage_limit_deg": {
+   "transmission_floor_30": 18.75,
+   "transmission_floor_40": 16.75
+  },
+  "fk_roundtrip_max_err_rad": 2.5240920464852934e-13,
+  "loads": {
+   "sim_peak_torque_shaped_Nm": 0.06930933687026333,
+   "sim_rms_torque_shaped_Nm": 0.010483665840190197,
+   "sim_peak_horn_speed_shaped": 6.578725781798966,
+   "sim_peak_torque_unshaped_Nm": 0.20808806494192245,
+   "sim_peak_horn_speed_unshaped": 8.168317641580934,
+   "sim_peak_rod_force_N": 5.9453860400941885,
+   "sim_peak_support_N": 5.031407129301971,
+   "envelope_113_3_Nm": 0.12290205503373501,
+   "envelope_113_worst_case": {
+    "alpha_deg": 0.0,
+    "beta_deg": -14.999999999999998,
+    "ball_mm": [
+     87.50000000000001,
+     -87.50000000000001
+    ],
+    "acc": [
+     -113.0,
+     113.0
+    ],
+    "rate": [
+     -3.0,
+     -3.0
+    ]
+   },
+   "envelope_372_8_Nm": 0.3632857451463445,
+   "horn_speed_at_3rad_s_plate_worst": 9.544506527557726,
+   "horn_accel_at_113_worst": 359.509745871341
+  },
+  "torque_speed_points": [
+   {
+    "name": "A: sim peak with +SR \u00d72.5",
+    "tau_Nm": 0.17327334217565832,
+    "omega_rad_s": 6.578725781798966,
+    "max_t60_s_for_stall": {
+     "0.5": 0.10401629960953879,
+     "1.0": 0.1315978443694697,
+     "1.5": 0.14079169262277996,
+     "2.0": 0.14538861674943512,
+     "2.5": 0.14814677122542821
+    }
+   },
+   {
+    "name": "B: envelope with +SR \u00d72.5",
+    "tau_Nm": 0.30725513758433753,
+    "omega_rad_s": 9.544506527557726,
+    "max_t60_s_for_stall": {
+     "0.5": 0.042294894417984064,
+     "1.0": 0.07600610062250472,
+     "1.5": 0.08724316935734494,
+     "2.0": 0.09286170372476506,
+     "2.5": 0.09623282434521713
+    }
+   },
+   {
+    "name": "C: sim peak without shaping \u00d72.5",
+    "tau_Nm": 0.5202201623548062,
+    "omega_rad_s": 8.168317641580934,
+    "max_t60_s_for_stall": {
+     "0.5": null,
+     "1.0": 0.06150890466574788,
+     "1.5": 0.08374005449795133,
+     "2.0": 0.09485562941405305,
+     "2.5": 0.10152497436371409
+    }
+   }
+  ],
+  "stops": {
+   "stop_deg": 17.0,
+   "horn_angle_at_stop_deg": [
+    -44.64824157763785,
+    45.94603952577477
+   ],
+   "margin_to_linkage_limit_deg": {
+    "transmission_floor_30": 1.75,
+    "transmission_floor_40": -0.25
+   },
+   "stop_force_per_Nm_servo_N": 26.984126984126984,
+   "impact_energy_J_3rad_s": 0.006826378377
+  }
+ }
+}
