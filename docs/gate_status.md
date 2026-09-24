@@ -127,3 +127,9 @@ Contact and friction feasibility are now enforced. **The G4, G5 and G7 tables ab
 Six runs are now failures, all at t = 1 ms after a large initial command step. The Kalman-filter
 designs never fail under either servo model. See `docs/verification_changelog.md` (Stage 2) and
 `results/stage2/contact_study.csv`. The paper and slides are updated in Stage 4.
+
+## Stage 3 verification status (2026-09-24)
+- Clean reproduction matches Stage 2 except for the circle rows (analytic reference derivatives, D25).
+- New tested option: command shaping `+SR`.
+- Validity labels are in `results/stage3/validity.csv`.
+- The paper and slides are regenerated in Stage 4.

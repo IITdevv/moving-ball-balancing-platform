@@ -23,7 +23,7 @@ def ref_fun(case):
         return T.with_derivatives(T.ref_zero, smooth=False)
     if r["type"] == "step":
         return T.with_derivatives(lambda t: T.ref_step(t, r["xr"], r["yr"], r["t_step"]), smooth=False)
-    return T.with_derivatives(lambda t: T.ref_circle(t, r["radius"], r["period"], r["t_start"], r["t_ramp"]), smooth=True)
+    return lambda t: T.ref_circle_derivs(t, r["radius"], r["period"], r["t_start"], r["t_ramp"])
 
 
 def profile(case, p):

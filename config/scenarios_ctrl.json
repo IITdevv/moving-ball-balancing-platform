@@ -208,6 +208,56 @@
         "S4scurve_half",
         "S4trap"
       ]
+    },
+    "shape1": {
+      "controllers": [
+        "PID",
+        "PID+SR",
+        "LQR-diff",
+        "LQR-diff+SR",
+        "LQR-kf",
+        "LQR-kf+SR",
+        "LQR-kf+FFp",
+        "LQR-kf+FFp+SR"
+      ],
+      "noise": true,
+      "cases": [
+        "S1a",
+        "S1c",
+        "S1d",
+        "S2step",
+        "S2circ",
+        "S5a",
+        "S5b",
+        "S4scurve"
+      ],
+      "variant": "full",
+      "_note": "Stage 3: command shaping (+SR) on the reported first-order-servo truth plant"
+    },
+    "shape2": {
+      "controllers": [
+        "PID",
+        "PID+SR",
+        "LQR-diff",
+        "LQR-diff+SR",
+        "LQR-kf",
+        "LQR-kf+SR",
+        "LQR-kf+FFp",
+        "LQR-kf+FFp+SR"
+      ],
+      "noise": true,
+      "cases": [
+        "S1a",
+        "S1c",
+        "S1d",
+        "S2step",
+        "S2circ",
+        "S5a",
+        "S5b",
+        "S4scurve"
+      ],
+      "variant": "full2",
+      "_note": "Stage 3: command shaping (+SR) on the second-order-servo sensitivity plant"
     }
   },
   "_drop_note": "drop: sample k is lost if k % every == offset or burst[0] <= k < burst[1] (0-based controller sample index)"

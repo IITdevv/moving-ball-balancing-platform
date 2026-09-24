@@ -76,7 +76,8 @@ def main():
         for cid in g["controllers"]:
             ctrl = Ct.make_controller(cid, p)
             log, clog, info = simulate(p, ctrl, Sc.profile(case, p), case["T"], Sc.z0(case),
-                                       ref_fun=Sc.ref_fun(case), noise=nz, drop=Sc.drop_mask(case, N), variant="full")
+                                       ref_fun=Sc.ref_fun(case), noise=nz, drop=Sc.drop_mask(case, N),
+                                       variant=g.get("variant", "full"))
             runs[cid] = (log, clog, info)
             # reduced (quasi-static) model with identical inputs -> assumption-A1 deviation
             log_q, _, _ = simulate(p, Ct.make_controller(cid, p), Sc.profile(case, p), case["T"], Sc.z0(case),

@@ -1,0 +1,17 @@
+PASS  PID              max|py-ml| = 2.44e-15  saturated samples  38
+PASS  PID+FF           max|py-ml| = 2.44e-15  saturated samples  58
+PASS  PID+FFp          max|py-ml| = 2.44e-15  saturated samples  60
+PASS  PID+SR           max|py-ml| = 1.47e-13  saturated samples  25
+PASS  LQR-diff         max|py-ml| = 5.33e-15  saturated samples  10
+PASS  LQR-diff+SR      max|py-ml| = 1.83e-13  saturated samples   0
+PASS  LQR-kf           max|py-ml| = 9.44e-15  saturated samples  10
+PASS  LQR-kf+FF        max|py-ml| = 9.16e-15  saturated samples  10
+PASS  LQR-kf+FFp       max|py-ml| = 9.21e-15  saturated samples  10
+PASS  LQR-kf+SR        max|py-ml| = 9.66e-15  saturated samples   2
+PASS  LQR-kf+FFp+SR    max|py-ml| = 9.16e-15  saturated samples   2
+PASS  LQI-diff         max|py-ml| = 2.19e-14  saturated samples 121
+PASS  LQI-kf           max|py-ml| = 2.47e-14  saturated samples  22
+PASS  LQI-kf+FF        max|py-ml| = 2.41e-14  saturated samples  43
+PASS  LQRs-kf          max|py-ml| = 2.20e-14  saturated samples  11
+PASS  LQRs-kf+FFp      max|py-ml| = 2.25e-14  saturated samples  11
+PASS  AGGREGATE: 16 controllers x 400 samples, tol 1e-12

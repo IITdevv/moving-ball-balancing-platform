@@ -3,6 +3,6 @@ PASS  S1b__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m 
 PASS  S1c__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
 PASS  S1d__PID                           rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
 PASS  S2step__PID                        rows 6001/6001  max|dpos| = 1.04e-16 m  max|dt| = 8.9e-16 s
-PASS  S2circ__PID                        rows 10001/10001  max|dpos| = 1.36e-11 m  max|dt| = 1.8e-15 s
+PASS  S2circ__PID                        rows 10001/10001  max|dpos| = 1.04e-16 m  max|dt| = 1.8e-15 s
 PASS  metrics table (6 rows) max rel diff = 4.61e-06
 PASS  AGGREGATE: 6/6 expected trajectories compared

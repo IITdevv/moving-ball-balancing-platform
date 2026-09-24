@@ -95,5 +95,10 @@
   "contact": {
     "mu_s_provisional": 0.2,
     "_note": "PROVISIONAL static friction coefficient for feasibility flags only (NOT measured). Rolling is flagged invalid ('slip') when |F_t|/N exceeds it and 'contact' when N <= 0. Measure the real ball/tray pair before hardware conclusions."
+  },
+  "command_shaping": {
+    "rate_max": 3.0,
+    "accel_max": 50.0,
+    "_note": "'+SR' controller option (Stage 3, provisional design choice): the commanded tilt slews toward the controller output with |rate| <= rate_max [rad/s] and |accel| <= accel_max [rad/s^2], braking so it does not overshoot. accel_max keeps accel_max * 0.0875 m (rim) ~ 0.45 g; rate_max covers the 2.3-2.7 rad/s the preview-FF move needs. Estimators are told the SHAPED command."
   }
 }

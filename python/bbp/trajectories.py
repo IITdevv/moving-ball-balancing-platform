@@ -110,3 +110,28 @@ def with_derivatives(fun, smooth, h=1e-4):
         rp, rm = fun(t + h), fun(t - h)
         return np.hstack([r, (rp - rm) / (2 * h), (rp - 2 * r + rm) / (h * h)])
     return g
+
+
+def ref_circle_derivs(t, radius=0.04, period=4.0, t_start=1.0, t_ramp=1.0):
+    """Circle reference with ANALYTIC first and second derivatives -> N x 6 [r, r_dot, r_ddot] (Stage 3).
+
+    rho(s) = R g(q), q = clip(s / t_ramp, 0, 1), g = q^2 (3 - 2q) (smoothstep), s = max(t - t_start, 0);
+    p = rho [cos ws, sin ws]. Replaces central differences (h = 1e-4), whose second difference amplified
+    last-bit sin/cos rounding by 1e8 and made MATLAB/Python inputs differ by ~1e-10.
+    """
+    t = np.atleast_1d(np.asarray(t, float))
+    w = 2 * np.pi / period
+    s = np.clip(t - t_start, 0.0, None)
+    q = np.clip(s / t_ramp, 0.0, 1.0)
+    inside = (s > 0) & (s < t_ramp)
+    rho = radius * q * q * (3 - 2 * q)
+    rho_d = np.where(inside, radius * 6 * q * (1 - q) / t_ramp, 0.0)
+    rho_dd = np.where(inside, radius * (6 - 12 * q) / t_ramp ** 2, 0.0)
+    c, sn = np.cos(w * s), np.sin(w * s)
+    started = t > t_start
+    wv = np.where(started, w, 0.0)
+    r = np.column_stack([rho * c, rho * sn])
+    rd = np.column_stack([rho_d * c - rho * wv * sn, rho_d * sn + rho * wv * c])
+    rdd = np.column_stack([rho_dd * c - 2 * rho_d * wv * sn - rho * wv ** 2 * c,
+                           rho_dd * sn + 2 * rho_d * wv * c - rho * wv ** 2 * sn])
+    return np.hstack([r, rd, rdd])

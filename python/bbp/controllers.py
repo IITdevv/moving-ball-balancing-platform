@@ -251,11 +251,72 @@ class LQR:
         return u
 
 
+class Shaped:
+    """'+SR' option: slew/acceleration-limited command shaping around any controller (Stage 3).
+
+    The shaped command u moves toward the inner controller's output with |du/dt| <= rate_max and
+    |d2u/dt2| <= accel_max. Braking uses the exact DISCRETE stopping distance: a speed v (between
+    m*a*Ts and (m+1)*a*Ts) decelerated by a*Ts per step travels Ts*[(m+1)v - a*Ts*m(m+1)/2] before
+    stopping; inverting it gives the largest admissible speed for a distance d (brake_speed). It is
+    applied to the error AND to the distance to the mechanical tilt stop, so the command never needs an
+    unbraked stop. (The continuous sqrt(2 a d) rule limit-cycles and overshoots in discrete time.)
+    The inner controller's estimator is told the SHAPED (actually applied) command.
+    """
+
+    def __init__(self, inner, p):
+        c = p["command_shaping"]
+        self.inner, self.rate_max, self.accel_max = inner, c["rate_max"], c["accel_max"]
+        self.Ts, self.lim = p["sensor"]["sample_time"], p["plate"]["tilt_limit"]
+        self.name = inner.name + "+SR"
+        self.design_model = inner.design_model + "; command shaping (rate/accel limited)"
+        self.ff_preview = getattr(inner, "ff_preview", 0.0)
+        self.reset()
+
+    @property
+    def xhat(self):
+        return self.inner.xhat
+
+    def reset(self):
+        self.inner.reset()
+        self.u, self.v = np.zeros(2), np.zeros(2)
+
+    @staticmethod
+    def brake_speed(d, dv, Ts):
+        """Largest speed that can be stopped within distance d >= 0 with per-step speed decrements dv."""
+        d = max(d, 0.0)
+        m = 0
+        while True:
+            v = (d / Ts + dv * m * (m + 1) / 2) / (m + 1)
+            if v < (m + 1) * dv:
+                return v
+            m += 1
+
+    def step(self, t, y, ref, ac):
+        u_des = np.clip(self.inner.step(t, y, ref, ac), -self.lim, self.lim)
+        e = u_des - self.u
+        dv = self.accel_max * self.Ts
+        vb = lambda dist: np.array([self.brake_speed(d_, dv, self.Ts) for d_ in np.atleast_1d(dist)])
+        v_target = np.sign(e) * np.minimum(vb(np.abs(e)), self.rate_max)
+        # the mechanical tilt stop is a braking constraint too: never need an unbraked stop at +-lim
+        v_target = np.clip(v_target, -vb(self.u + self.lim), vb(self.lim - self.u))
+        self.v = self.v + np.clip(v_target - self.v, -dv, dv)
+        self.u = np.clip(self.u + self.v * self.Ts, -self.lim, self.lim)
+        if hasattr(self.inner, "u_prev"):
+            self.inner.u_prev = self.u.copy()      # estimator predicts with the applied command
+        return self.u.copy()
+
+
 def make_controller(cid, p):
-    """Factory from ids like 'PID', 'PID+FF', 'LQR-diff', 'LQR-kf+FF', 'LQR-kf+FFp' (preview), 'LQI-kf'."""
-    ff = "preview" if cid.endswith("+FFp") else cid.endswith("+FF")
-    base = cid.split("+")[0]
+    """Factory from '+'-separated ids: base 'PID' | 'LQR-diff' | 'LQR-kf' | 'LQI-diff' | 'LQI-kf' | 'LQRs-kf'
+    with options FF (feedforward), FFp (preview feedforward), SR (command shaping), e.g. 'LQR-kf+FFp+SR'."""
+    base, *opts = cid.split("+")
+    unknown = set(opts) - {"FF", "FFp", "SR"}
+    if unknown:
+        raise ValueError(f"unknown controller option(s) {unknown} in {cid}")
+    ff = "preview" if "FFp" in opts else ("FF" in opts)
     if base == "PID":
-        return PID(p, ff=ff)
-    kind, est = base.split("-")
-    return LQR(p, estimator=est, integral=(kind == "LQI"), ff=ff, servo=(kind == "LQRs"))
+        c = PID(p, ff=ff)
+    else:
+        kind, est = base.split("-")
+        c = LQR(p, estimator=est, integral=(kind == "LQI"), ff=ff, servo=(kind == "LQRs"))
+    return Shaped(c, p) if "SR" in opts else c

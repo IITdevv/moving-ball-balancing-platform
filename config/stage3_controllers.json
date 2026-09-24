@@ -1,0 +1,8 @@
+{
+  "_note": "Function-level MATLAB/Python controller cross-check: identical synthetic measurement, reference and carriage-acceleration sequences (incl. noise, a saturation burst and dropped frames) fed to every controller variant.",
+  "controllers": ["PID", "PID+FF", "PID+FFp", "PID+SR", "LQR-diff", "LQR-diff+SR", "LQR-kf", "LQR-kf+FF",
+                  "LQR-kf+FFp", "LQR-kf+SR", "LQR-kf+FFp+SR", "LQI-diff", "LQI-kf", "LQI-kf+FF", "LQRs-kf", "LQRs-kf+FFp"],
+  "N": 400,
+  "burst": [100, 110, 0.04],
+  "drop": {"every": 11, "offset": 5, "burst": [250, 262]}
+}

@@ -12,7 +12,7 @@ if ~isfield(c, 'ref') || isempty(c.ref)
 elseif strcmp(c.ref.type, 'step')
     r = c.ref; ref_fun = bbp_ref_with_derivs(@(t) bbp_ref_step(t, r.xr, r.yr, r.t_step), false);
 else
-    r = c.ref; ref_fun = bbp_ref_with_derivs(@(t) bbp_ref_circle(t, r.radius, r.period, r.t_start, r.t_ramp), true);
+    r = c.ref; ref_fun = @(t) bbp_ref_circle_derivs(t, r.radius, r.period, r.t_start, r.t_ramp);
 end
 z0 = zeros(6, 1); z0(1:numel(c.z0)) = c.z0(:);
 N = round(c.T/p.sensor.sample_time);

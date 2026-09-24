@@ -93,3 +93,59 @@ Every new failure occurs in the first step after a large initial command step (8
 **Open:**
 - μ_s and the servo dynamics are provisional.
 - The paper, slides and gate tables need regenerating (Stage 4).
+
+## Stage 3: simulation verification (2026-09-24)
+
+**New or changed code (both languages unless noted):**
+- Command shaping `Shaped`/`ShapedController` (`+SR`), with exact discrete braking (`brake_speed`)
+  that also brakes toward the tilt stop.
+- `make_controller` parses `+`-separated options and rejects unknown ones.
+- Analytic circle-reference derivatives `ref_circle_derivs`.
+- Shaping gates `shape1` (first-order servo) and `shape2` (second-order servo).
+- Function-level controller cross-check (`controller_crosscheck.py` / `.m`, sharing one input file).
+- `validity_table.py`.
+- `run_all.sh` adds the `shape1`, `shape2` and `ctrl` gates and fixes the input ordering.
+
+**Defects found and fixed during Stage 3 (caught by the new tests):**
+1. The first shaper braked with the continuous √(2a|e|) rule. In discrete time it limit-cycled
+   (±0.01 rad at 25 Hz) and overshot by 30 mrad. That also made MATLAB/Python differences grow
+   chaotically, from 1e-10 to 2.5e-3.
+2. The shaper still needed unbraked stops (−51.75 rad/s²) when clipped at the ±15° stop. Fixed by
+   braking toward the stop, using the exact discrete stopping distance (tested to 1e-12).
+3. The circle reference's finite-difference derivatives. See D25.
+
+**Verification (executed):**
+
+| Check | Result |
+|---|---|
+| Controller cross-check: 16 variants × 400 samples on identical inputs (noise, saturation burst, dropouts, FF/preview/shaping) | Max difference 1.9e-13 |
+| Closed-loop replay against DOP853 (rtol 1e-12) with the engine's commands, impulses and profile breakpoints | < 1e-8 for both servo models |
+| Latency | Exact delay for L = 0, 1, 3 |
+| Logging | Synchronized: times, a_c at the sample instant, ZOH commands, carriage profile |
+| Dropouts | Appear as NaN measurements |
+| Determinism | Bit-identical reruns |
+
+**Test suites:**
+- Python: 117 passed (`.venv/bin/python -m pytest -q`).
+- MATLAB: 39 passed (`runtests('tests')`).
+- Strict cross-check: G2–G7 plus shape1/shape2 (450 trajectories), the `full2` check, and G1/design comparisons all PASS.
+
+**Reproduction against the Stage 2 tables:**
+- G6, G7 and every non-circle row: **identical**.
+- Circle rows (8) changed by D25. Example: G5 S2circ LQR-kf RMSE 1.004 → 0.996 mm.
+- Failure flags: identical everywhere.
+- Circle MATLAB/Python agreement: 1.2e-11 → 1e-16 m.
+
+**Command shaping** (8 noisy scenarios; `results/shape1`, `results/shape2`, `results/stage3/validity.csv`):
+
+| Controller | Valid under both servo models | Change with +SR |
+|---|---|---|
+| PID | 1/8 | → 7/8 |
+| LQR-diff | 3/8 | → 8/8 |
+| LQR-kf, LQR-kf+FFp | 8/8 | 8/8; friction margin improves (max μ_req 0.13 → 0.07/0.04, min N/m 2.7 → 6.4 m/s², first-order servo) |
+
+- **Cost of shaping:** mean RMSE +3–9 %. S-curve peak for LQR-kf+FFp 5.29 → 6.77 mm.
+- **G4–G6 labels:** PID 8/17, LQR-diff 4/14, PID+FF 1/3 and LQR-kf+FF 1/3 are `servo-dependent`.
+  LQI-diff 2/6 and LQI-kf 2/11 are `invalid`. LQR-kf and LQR-kf+FFp are `valid` in every trial.
+- Averages over failed second-order runs cover truncated trajectories. Use the validity labels, not
+  those averages.

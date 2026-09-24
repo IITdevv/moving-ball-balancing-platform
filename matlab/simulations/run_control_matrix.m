@@ -6,6 +6,7 @@ root = setup_paths();
 p = load_params();
 S = jsondecode(fileread(fullfile(root, 'config', 'scenarios_ctrl.json')));
 g = S.gates.(gate);
+variant = 'full'; if isfield(g, 'variant'), variant = g.variant; end
 out = fullfile(root, 'results', gate); if ~exist(out, 'dir'), mkdir(out); end
 rows = {};
 for ci = 1:numel(g.cases)
@@ -15,7 +16,7 @@ for ci = 1:numel(g.cases)
     for k = 1:numel(g.controllers)
         cid = g.controllers{k};
         ctl = bbp_make_controller(cid, p);
-        [log, clog, info] = bbp_simulate(p, ctl, prof, c.T, z0, struct('ref_fun', ref_fun, 'noise', noise, 'drop', drop, 'variant', 'full'));
+        [log, clog, info] = bbp_simulate(p, ctl, prof, c.T, z0, struct('ref_fun', ref_fun, 'noise', noise, 'drop', drop, 'variant', variant));
         writetable(log, fullfile(out, sprintf('%s__%s_matlab.csv', c.id, strrep(cid, '+', 'p'))));
         tes = 0; if isfield(c, 't_eval_start'), tes = c.t_eval_start; end
         tst = NaN; if isfield(c, 'ref') && isfield(c.ref, 't_step'), tst = c.ref.t_step; end
