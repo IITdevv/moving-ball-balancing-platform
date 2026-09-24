@@ -120,3 +120,15 @@ def test_engine_patch_at_zero_offset_reproduces_frozen_run_and_restores(p):
     with E.pivot_offset(0.015):
         moved = run()
     assert not ref[["x", "y"]].equals(moved[["x", "y"]])
+
+
+def test_experimental_params_include_surface_layer():
+    import exp_params as X
+    p0, e0 = X.experimental_params(0.010, 0.0)
+    p1, e1 = X.experimental_params(0.010, 0.001, 1200.0)
+    assert e0["h_p"] == pytest.approx(0.010) and e1["h_p"] == pytest.approx(0.011)
+    assert e1["tray_mass"] - e0["tray_mass"] == pytest.approx(1200 * 0.2 ** 2 * 0.001)        # 48 g
+    assert e1["tray_I_pivot"] > e0["tray_I_pivot"]
+    assert e0["tray_cm_above_pivot"] == pytest.approx(0.010 - 0.0012881378, abs=1e-9)       # plate CoM 1.3 mm below its top
+    # the frozen configuration is untouched
+    assert M.load_params()["plate"]["pivot_height"] == 0.15

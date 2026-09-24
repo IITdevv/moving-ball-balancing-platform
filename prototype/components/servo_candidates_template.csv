@@ -1,0 +1,2 @@
+model,source,datasheet_voltage_V,operating_voltage_V,stall_torque_Nm,no_load_t60_s,curve_csv,continuous_torque_Nm,travel_deg,deadband_deg,gear_material,output_bearing,update_rate_Hz,notes
+EXAMPLE-ROW-DELETE-ME,"manufacturer datasheet URL or document id, page",,,,,,,,,,,,"fill only with manufacturer values; leave unknown fields empty"

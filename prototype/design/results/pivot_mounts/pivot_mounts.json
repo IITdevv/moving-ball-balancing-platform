@@ -1,0 +1,626 @@
+{
+ "compound_articulation_deg_at_stop_corner": 23.862519497971398,
+ "compound_articulation_deg_at_15_corner": 21.0905811789991,
+ "rows": [
+  {
+   "option": "A",
+   "variant": "{\"e\": 6.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 14.0,
+   "clearance_as_drawn_mm": -2.582355941210755,
+   "lift_needed_mm": 3.582355941210755,
+   "h_p_mm": 17.582355941210757,
+   "vertical_clearance_mm": 1.0000000000000009,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 12.582355941210755,
+   "moving_fork_swing_below_cross_mm": 7.120497417597072,
+   "corner_slope_deg": [
+    0.09998723200924847,
+    0.13582603829067647
+   ],
+   "local_web_mm": null,
+   "tray_cm_above_pivot_mm": 15.082355941210755,
+   "gravity_torque_plate_Nm_at_15deg": 0.01156488628381949,
+   "S4_peak_FFp_mm": 7.261222736415559,
+   "S4_peak_FFp_SR_mm": 9.172702920003372,
+   "mu_req_max_unshaped": 0.2280106069352221,
+   "mu_req_max_shaped": 0.09106696659968971,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    15,
+    50
+   ],
+   "difficulty": "low"
+  },
+  {
+   "option": "A",
+   "variant": "{\"e\": 6.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 15.000000000000002,
+   "clearance_as_drawn_mm": -2.582355941210755,
+   "lift_needed_mm": 3.582355941210755,
+   "h_p_mm": 18.582355941210757,
+   "vertical_clearance_mm": 1.0000000000000009,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 12.582355941210755,
+   "moving_fork_swing_below_cross_mm": 7.120497417597072,
+   "corner_slope_deg": [
+    0.09998723200924847,
+    0.13582603829067647
+   ],
+   "local_web_mm": null,
+   "tray_cm_above_pivot_mm": 15.082355941210755,
+   "gravity_torque_plate_Nm_at_15deg": 0.01156488628381949,
+   "S4_peak_FFp_mm": 7.416496736415559,
+   "S4_peak_FFp_SR_mm": 9.349956920003372,
+   "mu_req_max_unshaped": 0.2279694069352221,
+   "mu_req_max_shaped": 0.0938550665996897,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    15,
+    50
+   ],
+   "difficulty": "low"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 0.0, \"w\": 6.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 9.500000000000002,
+   "clearance_as_drawn_mm": -2.2489360710795085,
+   "lift_needed_mm": 3.2489360710795085,
+   "h_p_mm": 12.748936071079509,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 7.748936071079509,
+   "moving_fork_swing_below_cross_mm": 5.579449252188563,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 5.0,
+   "tray_cm_above_pivot_mm": 10.248936071079509,
+   "gravity_torque_plate_Nm_at_15deg": 0.007858704611811146,
+   "S4_peak_FFp_mm": 6.5572567951673015,
+   "S4_peak_FFp_SR_mm": 8.38558081953678,
+   "mu_req_max_unshaped": 0.20982665536473522,
+   "mu_req_max_shaped": 0.07742248405661495,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 0.0, \"w\": 6.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 10.5,
+   "clearance_as_drawn_mm": -2.2489360710795085,
+   "lift_needed_mm": 3.2489360710795085,
+   "h_p_mm": 13.74893607107951,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 7.748936071079509,
+   "moving_fork_swing_below_cross_mm": 5.579449252188563,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 5.0,
+   "tray_cm_above_pivot_mm": 10.248936071079509,
+   "gravity_torque_plate_Nm_at_15deg": 0.007858704611811146,
+   "S4_peak_FFp_mm": 6.691856795167302,
+   "S4_peak_FFp_SR_mm": 8.531906819536779,
+   "mu_req_max_unshaped": 0.21795185536473524,
+   "mu_req_max_shaped": 0.08028540405661495,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 0.0, \"w\": 8.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 9.500000000000002,
+   "clearance_as_drawn_mm": -2.833679480524982,
+   "lift_needed_mm": 3.833679480524982,
+   "h_p_mm": 13.333679480524982,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 8.333679480524982,
+   "moving_fork_swing_below_cross_mm": 6.164192661634036,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 5.0,
+   "tray_cm_above_pivot_mm": 10.833679480524982,
+   "gravity_torque_plate_Nm_at_15deg": 0.008307075613119509,
+   "S4_peak_FFp_mm": 6.635963258078662,
+   "S4_peak_FFp_SR_mm": 8.471143983667298,
+   "mu_req_max_unshaped": 0.21457781251516156,
+   "mu_req_max_shaped": 0.07909655765838458,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 0.0, \"w\": 8.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 10.5,
+   "clearance_as_drawn_mm": -2.833679480524982,
+   "lift_needed_mm": 3.833679480524982,
+   "h_p_mm": 14.333679480524983,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 8.333679480524982,
+   "moving_fork_swing_below_cross_mm": 6.164192661634036,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 5.0,
+   "tray_cm_above_pivot_mm": 10.833679480524982,
+   "gravity_torque_plate_Nm_at_15deg": 0.008307075613119509,
+   "S4_peak_FFp_mm": 6.7705632580786625,
+   "S4_peak_FFp_SR_mm": 8.617469983667299,
+   "mu_req_max_unshaped": 0.22270301251516159,
+   "mu_req_max_shaped": 0.08195947765838459,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 0.0, \"w\": 10.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 9.500000000000002,
+   "clearance_as_drawn_mm": -3.4184228899704556,
+   "lift_needed_mm": 4.418422889970456,
+   "h_p_mm": 13.918422889970458,
+   "vertical_clearance_mm": 1.0000000000000009,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 8.918422889970458,
+   "moving_fork_swing_below_cross_mm": 6.748936071079509,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 5.0,
+   "tray_cm_above_pivot_mm": 11.418422889970458,
+   "gravity_torque_plate_Nm_at_15deg": 0.008755446614427875,
+   "S4_peak_FFp_mm": 6.714669720990023,
+   "S4_peak_FFp_SR_mm": 8.556707147797816,
+   "mu_req_max_unshaped": 0.21932896966558796,
+   "mu_req_max_shaped": 0.08077063126015423,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 0.0, \"w\": 10.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 10.5,
+   "clearance_as_drawn_mm": -3.4184228899704556,
+   "lift_needed_mm": 4.418422889970456,
+   "h_p_mm": 14.91842288997046,
+   "vertical_clearance_mm": 1.0000000000000009,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 8.918422889970458,
+   "moving_fork_swing_below_cross_mm": 6.748936071079509,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 5.0,
+   "tray_cm_above_pivot_mm": 11.418422889970458,
+   "gravity_torque_plate_Nm_at_15deg": 0.008755446614427875,
+   "S4_peak_FFp_mm": 6.849269720990024,
+   "S4_peak_FFp_SR_mm": 8.703033147797816,
+   "mu_req_max_unshaped": 0.22745416966558796,
+   "mu_req_max_shaped": 0.08363355126015423,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 2.0, \"w\": 6.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 7.500000000000001,
+   "clearance_as_drawn_mm": -2.2489360710795085,
+   "lift_needed_mm": 3.2489360710795085,
+   "h_p_mm": 10.748936071079509,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 5.748936071079509,
+   "moving_fork_swing_below_cross_mm": 5.579449252188563,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 3.0,
+   "tray_cm_above_pivot_mm": 8.248936071079509,
+   "gravity_torque_plate_Nm_at_15deg": 0.006325139653007887,
+   "S4_peak_FFp_mm": 6.288056795167302,
+   "S4_peak_FFp_SR_mm": 8.09292881953678,
+   "mu_req_max_unshaped": 0.19357625536473522,
+   "mu_req_max_shaped": 0.07169664405661495,
+   "unshaped_mu_above_assumed_mu_s": false,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 2.0, \"w\": 6.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 8.5,
+   "clearance_as_drawn_mm": -2.2489360710795085,
+   "lift_needed_mm": 3.2489360710795085,
+   "h_p_mm": 11.748936071079509,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 5.748936071079507,
+   "moving_fork_swing_below_cross_mm": 5.579449252188563,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 3.0,
+   "tray_cm_above_pivot_mm": 8.248936071079507,
+   "gravity_torque_plate_Nm_at_15deg": 0.006325139653007885,
+   "S4_peak_FFp_mm": 6.422656795167302,
+   "S4_peak_FFp_SR_mm": 8.23925481953678,
+   "mu_req_max_unshaped": 0.20170145536473522,
+   "mu_req_max_shaped": 0.07455956405661494,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 2.0, \"w\": 8.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 7.500000000000001,
+   "clearance_as_drawn_mm": -2.833679480524982,
+   "lift_needed_mm": 3.833679480524982,
+   "h_p_mm": 11.333679480524983,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 6.333679480524983,
+   "moving_fork_swing_below_cross_mm": 6.164192661634036,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 3.0,
+   "tray_cm_above_pivot_mm": 8.833679480524983,
+   "gravity_torque_plate_Nm_at_15deg": 0.0067735106543162504,
+   "S4_peak_FFp_mm": 6.366763258078662,
+   "S4_peak_FFp_SR_mm": 8.178491983667298,
+   "mu_req_max_unshaped": 0.1983274125151616,
+   "mu_req_max_shaped": 0.07337071765838458,
+   "unshaped_mu_above_assumed_mu_s": false,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 2.0, \"w\": 8.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 8.5,
+   "clearance_as_drawn_mm": -2.833679480524982,
+   "lift_needed_mm": 3.833679480524982,
+   "h_p_mm": 12.333679480524983,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 6.333679480524983,
+   "moving_fork_swing_below_cross_mm": 6.164192661634036,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 3.0,
+   "tray_cm_above_pivot_mm": 8.833679480524983,
+   "gravity_torque_plate_Nm_at_15deg": 0.0067735106543162504,
+   "S4_peak_FFp_mm": 6.501363258078663,
+   "S4_peak_FFp_SR_mm": 8.324817983667298,
+   "mu_req_max_unshaped": 0.2064526125151616,
+   "mu_req_max_shaped": 0.07623363765838459,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 2.0, \"w\": 10.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 7.500000000000001,
+   "clearance_as_drawn_mm": -3.4184228899704556,
+   "lift_needed_mm": 4.418422889970456,
+   "h_p_mm": 11.918422889970456,
+   "vertical_clearance_mm": 1.0000000000000009,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 6.918422889970456,
+   "moving_fork_swing_below_cross_mm": 6.748936071079509,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 3.0,
+   "tray_cm_above_pivot_mm": 9.418422889970456,
+   "gravity_torque_plate_Nm_at_15deg": 0.007221881655624612,
+   "S4_peak_FFp_mm": 6.445469720990023,
+   "S4_peak_FFp_SR_mm": 8.264055147797817,
+   "mu_req_max_unshaped": 0.20307856966558793,
+   "mu_req_max_shaped": 0.07504479126015422,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "B",
+   "variant": "{\"pocket\": 2.0, \"w\": 10.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 8.5,
+   "clearance_as_drawn_mm": -3.4184228899704556,
+   "lift_needed_mm": 4.418422889970456,
+   "h_p_mm": 12.918422889970458,
+   "vertical_clearance_mm": 1.0000000000000009,
+   "hole_radial_clearance_mm": null,
+   "rod_bracket_below_plate_mm": 6.918422889970456,
+   "moving_fork_swing_below_cross_mm": 6.748936071079509,
+   "corner_slope_deg": [
+    0.13116111079125228,
+    0.1751352435985846
+   ],
+   "local_web_mm": 3.0,
+   "tray_cm_above_pivot_mm": 9.418422889970456,
+   "gravity_torque_plate_Nm_at_15deg": 0.007221881655624612,
+   "S4_peak_FFp_mm": 6.580069720990023,
+   "S4_peak_FFp_SR_mm": 8.410381147797818,
+   "mu_req_max_unshaped": 0.21120376966558796,
+   "mu_req_max_shaped": 0.07790771126015422,
+   "unshaped_mu_above_assumed_mu_s": true,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    30,
+    100
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "option": "C",
+   "variant": "{\"w\": 6.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 6.0,
+   "clearance_as_drawn_mm": -1.664192661634036,
+   "lift_needed_mm": 2.664192661634036,
+   "h_p_mm": 8.664192661634036,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": 9.8411749187409,
+   "rod_bracket_below_plate_mm": 3.664192661634037,
+   "moving_fork_swing_below_cross_mm": 5.579449252188563,
+   "corner_slope_deg": [
+    0.11230516894166466,
+    0.15143265661860525
+   ],
+   "local_web_mm": null,
+   "tray_cm_above_pivot_mm": 6.164192661634036,
+   "gravity_torque_plate_Nm_at_15deg": 0.004726594932597079,
+   "S4_peak_FFp_mm": 6.058224369187231,
+   "S4_peak_FFp_SR_mm": 7.799313837837351,
+   "mu_req_max_unshaped": 0.1780529868315091,
+   "mu_req_max_shaped": 0.06613085621892235,
+   "unshaped_mu_above_assumed_mu_s": false,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    60,
+    200
+   ],
+   "difficulty": "high"
+  },
+  {
+   "option": "C",
+   "variant": "{\"w\": 6.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 7.000000000000001,
+   "clearance_as_drawn_mm": -1.664192661634036,
+   "lift_needed_mm": 2.664192661634036,
+   "h_p_mm": 9.664192661634036,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": 9.8411749187409,
+   "rod_bracket_below_plate_mm": 3.664192661634037,
+   "moving_fork_swing_below_cross_mm": 5.579449252188563,
+   "corner_slope_deg": [
+    0.11230516894166466,
+    0.15143265661860525
+   ],
+   "local_web_mm": null,
+   "tray_cm_above_pivot_mm": 6.164192661634036,
+   "gravity_torque_plate_Nm_at_15deg": 0.004726594932597079,
+   "S4_peak_FFp_mm": 6.154814369187231,
+   "S4_peak_FFp_SR_mm": 7.937077837837352,
+   "mu_req_max_unshaped": 0.1851183868315091,
+   "mu_req_max_shaped": 0.06869233621892236,
+   "unshaped_mu_above_assumed_mu_s": false,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    60,
+    200
+   ],
+   "difficulty": "high"
+  },
+  {
+   "option": "C",
+   "variant": "{\"w\": 8.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 6.0,
+   "clearance_as_drawn_mm": -2.2489360710795085,
+   "lift_needed_mm": 3.2489360710795085,
+   "h_p_mm": 9.248936071079509,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": 8.103631092752204,
+   "rod_bracket_below_plate_mm": 4.24893607107951,
+   "moving_fork_swing_below_cross_mm": 6.164192661634036,
+   "corner_slope_deg": [
+    0.11230516894166466,
+    0.15143265661860525
+   ],
+   "local_web_mm": null,
+   "tray_cm_above_pivot_mm": 6.748936071079509,
+   "gravity_torque_plate_Nm_at_15deg": 0.005174965933905442,
+   "S4_peak_FFp_mm": 6.11470473510557,
+   "S4_peak_FFp_SR_mm": 7.879870428896197,
+   "mu_req_max_unshaped": 0.18218443291660516,
+   "mu_req_max_shaped": 0.06762866476734875,
+   "unshaped_mu_above_assumed_mu_s": false,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    60,
+    200
+   ],
+   "difficulty": "high"
+  },
+  {
+   "option": "C",
+   "variant": "{\"w\": 8.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 7.000000000000001,
+   "clearance_as_drawn_mm": -2.2489360710795085,
+   "lift_needed_mm": 3.2489360710795085,
+   "h_p_mm": 10.248936071079509,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": 8.103631092752204,
+   "rod_bracket_below_plate_mm": 4.24893607107951,
+   "moving_fork_swing_below_cross_mm": 6.164192661634036,
+   "corner_slope_deg": [
+    0.11230516894166466,
+    0.15143265661860525
+   ],
+   "local_web_mm": null,
+   "tray_cm_above_pivot_mm": 6.748936071079509,
+   "gravity_torque_plate_Nm_at_15deg": 0.005174965933905442,
+   "S4_peak_FFp_mm": 6.2207567951673015,
+   "S4_peak_FFp_SR_mm": 8.019765819536781,
+   "mu_req_max_unshaped": 0.18951365536473522,
+   "mu_req_max_shaped": 0.07026518405661496,
+   "unshaped_mu_above_assumed_mu_s": false,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    60,
+    200
+   ],
+   "difficulty": "high"
+  },
+  {
+   "option": "C",
+   "variant": "{\"w\": 10.0}",
+   "surface_layer_mm": 0.0,
+   "h_p_as_drawn_mm": 6.0,
+   "clearance_as_drawn_mm": -2.833679480524982,
+   "lift_needed_mm": 3.833679480524982,
+   "h_p_mm": 9.833679480524982,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": 6.3112892635535065,
+   "rod_bracket_below_plate_mm": 4.8336794805249825,
+   "moving_fork_swing_below_cross_mm": 6.748936071079509,
+   "corner_slope_deg": [
+    0.11230516894166466,
+    0.15143265661860525
+   ],
+   "local_web_mm": null,
+   "tray_cm_above_pivot_mm": 7.333679480524982,
+   "gravity_torque_plate_Nm_at_15deg": 0.005623336935213804,
+   "S4_peak_FFp_mm": 6.171185101023908,
+   "S4_peak_FFp_SR_mm": 7.960427019955044,
+   "mu_req_max_unshaped": 0.18631587900170118,
+   "mu_req_max_shaped": 0.06912647331577514,
+   "unshaped_mu_above_assumed_mu_s": false,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    60,
+    200
+   ],
+   "difficulty": "high"
+  },
+  {
+   "option": "C",
+   "variant": "{\"w\": 10.0}",
+   "surface_layer_mm": 1.0,
+   "h_p_as_drawn_mm": 7.000000000000001,
+   "clearance_as_drawn_mm": -2.833679480524982,
+   "lift_needed_mm": 3.833679480524982,
+   "h_p_mm": 10.833679480524982,
+   "vertical_clearance_mm": 1.0,
+   "hole_radial_clearance_mm": 6.3112892635535065,
+   "rod_bracket_below_plate_mm": 4.8336794805249825,
+   "moving_fork_swing_below_cross_mm": 6.748936071079509,
+   "corner_slope_deg": [
+    0.11230516894166466,
+    0.15143265661860525
+   ],
+   "local_web_mm": null,
+   "tray_cm_above_pivot_mm": 7.333679480524982,
+   "gravity_torque_plate_Nm_at_15deg": 0.005623336935213804,
+   "S4_peak_FFp_mm": 6.299463258078662,
+   "S4_peak_FFp_SR_mm": 8.105328983667299,
+   "mu_req_max_unshaped": 0.19426481251516156,
+   "mu_req_max_shaped": 0.07193925765838459,
+   "unshaped_mu_above_assumed_mu_s": false,
+   "note": "interpolated from results/pivot_offset (tested at 0, 5, 10, 15, 20, 30 mm)",
+   "cost_usd": [
+    60,
+    200
+   ],
+   "difficulty": "high"
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+"""Analysis tools checked on SYNTHETIC data generated from the stated physics.
+Synthetic values exist only to test the code; they are not measurements and are never reported."""
+import numpy as np
+import pandas as pd
+import pytest
+
+import p1_analysis as P1
+import p2_analysis as P2
+
+G, R = 9.81, 0.0125
+
+
+def synthetic_incline(theta_deg, mu_s, mu_k, rng, fps=240, T=0.35, px_noise=2e-4, ang_noise=0.02):
+    th = np.radians(theta_deg)
+    t = np.arange(0, T, 1 / fps)
+    if (2 / 7) * np.tan(th) <= mu_s:                       # pure rolling
+        a = (5 / 7) * G * np.sin(th)
+        al = a / R
+    else:                                                    # slipping: sliding + spin-up
+        a = G * (np.sin(th) - mu_k * np.cos(th))
+        al = 5 * mu_k * G * np.cos(th) / (2 * R)
+    x = a * t ** 2 / 2 + rng.normal(0, px_noise, t.size)
+    phi = al * t ** 2 / 2 + rng.normal(0, ang_noise, t.size)
+    return t, x, phi
+
+
+def test_p1_recovers_slip_onset_and_kinetic_friction():
+    rng = np.random.default_rng(0)
+    mu_s, mu_k = 0.30, 0.25
+    rows = []
+    for th in np.arange(36, 58, 2.0):
+        for rep in range(5):
+            t, x, phi = synthetic_incline(th, mu_s, mu_k, rng)
+            rows.append(dict(theta_deg=th, **P1.fit_run(t, x, phi, R)))
+    s, _ = P1.analyse(pd.DataFrame(rows), R)
+    true_theta = np.degrees(np.arctan(mu_s / (2 / 7)))       # 46.4 deg
+    assert s["theta_last_roll_deg"] <= true_theta <= s["theta_first_slip_deg"]
+    assert s["mu_s_lower_bound"] <= mu_s <= s["mu_s_upper_bound"]
+    assert s["mu_k_translation_mean"] == pytest.approx(mu_k, abs=0.01)
+    assert s["mu_k_rotation_mean"] == pytest.approx(mu_k, abs=0.01)
+    assert s["gamma_eff_mean"] == pytest.approx(5 / 7, abs=0.01)
+
+
+def test_p1_does_not_invent_a_transition():
+    rng = np.random.default_rng(1)
+    rows = [dict(theta_deg=th, **P1.fit_run(*synthetic_incline(th, 0.5, 0.4, rng), R)) for th in (20, 25, 30) for _ in range(3)]
+    s, _ = P1.analyse(pd.DataFrame(rows), R)
+    assert "mu_s" not in s and "note" in s
+
+
+def synthetic_servo(steps, tau=0.035, L=0.008, deadband=0.3, dt=0.001, noise=0.01, seed=0):
+    """First-order + delay with a command deadband (steps smaller than `deadband` do not move)."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(0, 0.5 * len(steps), dt)
+    cmd = np.zeros_like(t)
+    for i, c in enumerate(np.cumsum(steps)):
+        cmd[t >= 0.5 * i + 0.1] = c
+    y, tgt = np.zeros_like(t), 0.0
+    for k in range(1, len(t)):
+        d = cmd[max(0, k - int(L / dt))]
+        if abs(d - tgt) >= deadband:
+            tgt = d
+        y[k] = y[k - 1] + dt / tau * (tgt - y[k - 1])
+    return pd.DataFrame(dict(t_s=t, cmd_deg=cmd, angle_deg=y + rng.normal(0, noise, t.size)))
+
+
+def test_p2_recovers_time_constant_delay_and_deadband():
+    d = synthetic_servo([0.2, -0.2, 0.5, -0.5, 1.0, -1.0, 2.0, -2.0, 10.0, -10.0])
+    st = P2.analyse_log(d)
+    big = st[st.step_deg.abs() >= 2]
+    assert big.tau_s.median() == pytest.approx(0.035, rel=0.05)
+    assert big.fit_delay_s.median() == pytest.approx(0.008, abs=0.002)
+    db = P2.deadband(st)
+    assert db["largest_step_not_moved_deg"] == pytest.approx(0.2)
+    assert db["smallest_step_moved_deg"] == pytest.approx(0.5)

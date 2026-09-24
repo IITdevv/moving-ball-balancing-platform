@@ -17,16 +17,16 @@ submission (`report/`, `docs/`), which stays simulation-only.
 | Folder | Contents |
 |---|---|
 | `design/` | Engineering design studies and their calculation scripts (`stationary_design_calc.py` → `design/results/`) |
-| `components/` | Selected parts, datasheets, quotes (to come) |
+| `components/` | Servo screening tool and candidate template (nothing selected); datasheets and quotes to come |
 | `calibration/` | Calibration procedures and fitted parameters (to come) |
-| `experiments/protocols/` | Bench-test procedures: P1 friction by slip onset, P2 servo characterization |
-| `experiments/` | Raw data and analysis, one folder per dated experiment (to come) |
-| `model/` | Experimental model: `exp_model.py` (pivot offset h_p, verified against the independent inertial reference; `pytest -q prototype/model`); parameter overrides with provenance (to come) |
+| `experiments/` | Protocols P1 (friction by slip onset) and P2 (servo bench), analysis tools, data templates; one folder per dated session once tests are performed |
+| `model/` | Experimental model: `exp_model.py` (pivot offset h_p, verified against the independent inertial reference), `exp_params.py` (h_p incl. surface layer, tray mass properties with the layer, provenance) |
 
 ## Current status
 - `design/stationary_tray_design_study.md`: iteration 1 (reviewed; kept unchanged as a record).
-- `design/stationary_tray_layout_v2.md`: iteration 2 for design review: 40 mm horn, 5 mm acrylic,
-  pivot-offset target h_p ≤ 10 mm, stops ±17°, servo criteria, bench-test protocols.
+- `design/stationary_tray_layout_v2.md`: iteration 2 (provisionally approved): 40 mm horn, 5 mm acrylic
+  with replaceable surface, stops ±17° (±15° usable), servo requirement 0.35 N·m at 7.6 rad/s (provisional).
+- `design/pivot_mount_options.md`: three pivot-mount alternatives for review (none selected).
 - Nothing bought, built or measured.
 
 ## Reproduce
@@ -34,6 +34,7 @@ submission (`report/`, `docs/`), which stays simulation-only.
 .venv/bin/python prototype/design/stationary_design_calc.py   # iteration 1
 .venv/bin/python prototype/design/layout_v2_calc.py           # iteration 2 layout checks and loads
 .venv/bin/python prototype/design/pivot_offset_study.py       # pivot-offset consequences
-.venv/bin/python -m pytest -q prototype/model                 # experimental-model tests
+.venv/bin/python prototype/design/pivot_mount_options.py      # pivot-mount alternatives
+.venv/bin/python -m pytest -q prototype                       # prototype tests (model, screening, tools)
 ```
 - The simulation-to-hardware gate is recorded in `docs/simulation_to_hardware_checklist.md`.

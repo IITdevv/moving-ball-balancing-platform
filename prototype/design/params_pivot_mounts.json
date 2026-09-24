@@ -1,0 +1,51 @@
+{
+  "_status": "ASSUMED dimensions for comparing pivot-mount concepts (2026-09-24). Not part selections: every value must be re-checked against the actual joint, bearings and machining chosen.",
+  "common": {
+    "plate_thickness_m": 0.005,
+    "surface_layer_options_m": [0.0, 0.001],
+    "plate_side_m": 0.20,
+    "acrylic_E_Pa": 3.0e9,
+    "acrylic_density": 1190.0,
+    "tilt_stop_deg": 17.0,
+    "min_clearance_target_m": 0.001,
+    "ball_mass_kg": 0.0642
+  },
+  "options": {
+    "A": {
+      "name": "Commercial miniature universal joint under a hub plate",
+      "hub_thickness_m": 0.003,
+      "hub_radius_m": 0.030,
+      "yoke_face_offset_range_m": [0.006, 0.012],
+      "yoke_face_offset_nominal_m": 0.009,
+      "fixed_yoke_boss_radius_m": 0.005,
+      "fixed_yoke_half_width_m": 0.008,
+      "support_radius_m": 0.030,
+      "cost_usd": [15, 50],
+      "difficulty": "low"
+    },
+    "B": {
+      "name": "Custom low-profile gimbal fork fixed directly to the plate underside (optional shallow pocket)",
+      "pin_diameter_m": 0.003,
+      "boss_radius_m": 0.004,
+      "gap_m": 0.0005,
+      "pocket_depth_options_m": [0.0, 0.002],
+      "pocket_radius_m": 0.020,
+      "fixed_fork_half_width_m": 0.010,
+      "support_radius_m": 0.018,
+      "cost_usd": [30, 100],
+      "difficulty": "medium"
+    },
+    "C": {
+      "name": "Gimbal recessed in a central through-hole, closed by a flush cap",
+      "cap_thickness_m": 0.0015,
+      "boss_radius_m": 0.004,
+      "gap_m": 0.0005,
+      "hole_radius_m": 0.018,
+      "fixed_fork_half_width_m": 0.010,
+      "fork_arm_half_thickness_m": 0.002,
+      "support_radius_m": 0.025,
+      "cost_usd": [60, 200],
+      "difficulty": "high"
+    }
+  }
+}

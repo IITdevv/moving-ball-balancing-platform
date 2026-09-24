@@ -1,0 +1,15 @@
+{
+  "servo_id": "",
+  "servo_model": "",
+  "datasheet_source": "",
+  "horn_length_mm": 40,
+  "load_inertia_kgm2_measured": null,
+  "load_inertia_method": "",
+  "lever_arm_m": null,
+  "masses_kg": [],
+  "angle_sensor": "",
+  "angle_sensor_resolution_deg": null,
+  "logging_rate_Hz": null,
+  "supply_V_nominal": null,
+  "notes": "every value measured or taken from a named source; leave null if unknown"
+}
