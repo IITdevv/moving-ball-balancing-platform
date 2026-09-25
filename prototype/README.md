@@ -26,9 +26,12 @@ submission (`report/`, `docs/`), which stays simulation-only.
 - `design/stationary_tray_design_study.md`: iteration 1 (reviewed; kept unchanged as a record).
 - `design/stationary_tray_layout_v2.md`: iteration 2 (provisionally approved): 40 mm horn, 5 mm acrylic
   with replaceable surface, stops ±17° (±15° usable), servo requirement 0.35 N·m at 7.6 rad/s (provisional).
-- `design/pivot_mount_options.md` + `pivot_option_B_check.md`: option B selected as the first-build pivot
-  (compact fork, h_p ≈ 10.8–11.3 mm, +SR mandatory); C kept as the upgrade.
-- `components/servo_shortlist.md`: 5 screened candidates from manufacturer data; P2 decides.
+- `design/pivot_mount_options.md` + `pivot_option_B_check.md`: **option B accepted** (compact fork; pivot
+  offset minimised subject to manufacturability, about 10.8–11.3 mm accepted with command shaping; +SR
+  mandatory unless P1 says otherwise); C is a possible later refinement.
+- `components/servo_shortlist.md`: 5 screened candidates from manufacturer data.
+  `components/p2_purchase_note.md`: one Feetech ST-3025-C001 and one Savöx SB-2274SG+ approved for P2
+  (not yet ordered); the matched pair is bought only after P2.
 - `experiments/protocols/`: P1 friction, P2 servo bench, **P3 tray flatness and stiffness**.
 - Nothing bought, built or measured.
 

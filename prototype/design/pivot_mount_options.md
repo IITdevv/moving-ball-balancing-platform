@@ -1,9 +1,13 @@
 # Pivot-mount alternatives for the stationary tray (for design review)
 
-**Status:** 2026-09-24. **Decision:**
-- **Option B is the primary first-build pivot**, with a compact fork (w ≈ 6–8 mm, h_p ≈ 10.8–11.3 mm)
-  and command shaping mandatory. See the focused check in `pivot_option_B_check.md`.
-- **Option C** is kept as the higher-fidelity upgrade.
+**Status:** 2026-09-24. **Decision (accepted):**
+- **Option B is the primary pivot design.**
+- **Requirement:** minimise the pivot offset subject to manufacturability and tilt clearance. About
+  10.8–11.3 mm is accepted for option B with command shaping (see `pivot_option_B_check.md`). The
+  earlier ≤ 10 mm figure is no longer a hard target.
+- **Command shaping is mandatory** for option B unless P1 friction measurements justify revisiting.
+- **Option C** is a possible later refinement, only if experiments show that a smaller offset
+  materially improves real performance.
 - **Option A** only if simplicity becomes more important than model fidelity. All dimensions are assumptions
 (`params_pivot_mounts.json`) and must be re-checked against the actual joint, bearings and machining.
 

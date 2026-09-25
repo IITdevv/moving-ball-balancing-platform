@@ -1,6 +1,6 @@
 # Pivot option B: focused offset check before freezing (2026-09-24)
 
-**Decision under review:**
+**Decision (accepted 2026-09-24):**
 - Option B (custom low-profile fork, 2 mm pocket) is the primary first-build pivot.
 - Option C (recessed gimbal, flush cap) is the higher-fidelity upgrade.
 - Option A only if simplicity outweighs model fidelity.
@@ -51,5 +51,9 @@ The contact margin (min N/m) is unaffected in this range. Regulation (S1d), trac
 - **Option C** (8.7–9.8 mm) remains the upgrade path if hardware shows sensitivity to h_p, or if C can
   be made accurately.
 
-**Recommendation:** freeze B with a compact fork (w ≈ 6–8 mm, h_p ≈ 10.8–11.3 mm), +SR mandatory.
-Measure the built h_p and enter it in the experimental model.
+**Accepted:**
+- Option B with a compact fork (w ≈ 6–8 mm).
+- The pivot offset is minimised subject to manufacturability and clearance; about 10.8–11.3 mm is
+  accepted with command shaping.
+- +SR is mandatory unless P1 justifies revisiting.
+- The built h_p is measured and entered in the experimental model.
