@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive reduced-order simulation of a ball-balancing tray on a moving carriage.">
+  <meta name="theme-color" content="#101820">
+  <title>Moving Ball-Balancing Platform — Interactive Demo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23101820'/%3E%3Cpath d='M7 26 20 12l13 14' fill='none' stroke='%2369d1c5' stroke-width='3'/%3E%3Ccircle cx='20' cy='16' r='4' fill='%23ffbe6b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">B</span><span>CONTROL LAB <i>/</i> MMAE 543</span></div>
+      <span class="baseline">SIM-V1.0 REFERENCE</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">INTERACTIVE ENGINEERING DEMO <span class="live-dot"></span></p>
+        <h1 id="page-title">Keep the ball.<br><em>Move the base.</em></h1>
+        <p class="lede">Drive the carriage, disturb the ball, and watch the two-axis tray respond. The model runs in this page—no install or download.</p>
+      </div>
+      <div class="model-note"><span class="note-icon">i</span><span><strong>What you’re seeing</strong><br>A reduced rolling model with the project’s LQR and Kalman-filter gains. Educational interactive model—not the full research plant or hardware.</span></div>
+    </section>
+
+    <section class="workspace" aria-label="Interactive simulation">
+      <div class="sim-panel">
+        <div class="panel-head">
+          <div><span class="section-kicker">01 / LIVE PLANT</span><h2>Tray and carriage</h2></div>
+          <div class="run-state"><span id="runDot" class="state-dot"></span><span id="runLabel">RUNNING</span></div>
+        </div>
+        <div class="canvas-wrap"><canvas id="scene" aria-label="Animated isometric view of a ball on a tilting tray, its two motor-driven support linkages, and a moving carriage"></canvas><div class="scene-caption"><span><b class="legend-ball"></b> BALL</span><span><b class="legend-tray"></b> TRAY</span><span><b class="legend-motor"></b> MOTOR-DRIVEN SUPPORTS · SCHEMATIC</span><span><b class="legend-pivot"></b> PASSIVE PIVOT</span></div></div>
+        <div class="readouts" aria-live="polite">
+          <div><span>BALL X</span><strong id="readX">0.0 <small>mm</small></strong></div>
+          <div><span>BALL Y</span><strong id="readY">0.0 <small>mm</small></strong></div>
+          <div><span>TRAY TILT</span><strong id="readTilt">0.00° <small>/ 0.00°</small></strong></div>
+          <div><span>CARRIAGE / SPEED</span><strong id="readCart">0.000 <small>m</small> · 0.00 <small>m/s</small></strong></div>
+        </div>
+        <div class="chart-wrap"><div class="chart-title"><span>BALL POSITION <i>— tray frame</i></span><span class="chart-legend"><b></b> X <b></b> Y <b></b> RIM</span></div><canvas id="plot" aria-label="Scrolling plot of ball position on the tray"></canvas></div>
+      </div>
+
+      <aside class="control-panel">
+        <div class="panel-head control-title"><div><span class="section-kicker">02 / EXPERIMENT</span><h2>Set the motion</h2></div></div>
+        <label class="field-label" for="scenario">CARRIAGE INPUT</label>
+        <select id="scenario">
+          <option value="manual">Manual acceleration</option>
+          <option value="shuttle">Smooth out-and-back move</option>
+        </select>
+        <div class="range-head"><label class="field-label" for="accel">ACCELERATION COMMAND</label><output id="accelOut">0.00 m/s²</output></div>
+        <input id="accel" type="range" min="-2" max="2" value="0" step="0.05" aria-label="Carriage acceleration command">
+        <div class="range-scale"><span>−2 m/s²</span><span>0</span><span>+2 m/s²</span></div>
+        <p class="control-hint">The carriage follows your command with acceleration and jerk limits.</p>
+
+        <div class="divider"></div>
+        <label class="field-label" for="controller">TRAY CONTROLLER</label>
+        <select id="controller">
+          <option value="ff">LQR + Kalman + acceleration feedforward</option>
+          <option value="feedback">LQR + Kalman (feedback only)</option>
+          <option value="off">No tray feedback</option>
+        </select>
+        <p class="control-hint">Feedforward compensates for measured carriage acceleration; feedback corrects ball-position error.</p>
+
+        <div class="divider"></div>
+        <div class="range-head"><span class="field-label">EXTERNAL DISTURBANCE</span><span class="micro-label">ONE-SHOT</span></div>
+        <div class="disturbance-row"><button id="tapX" class="disturbance" type="button"><span class="button-symbol">↗</span><span><strong>Ball tap</strong><small>+x velocity impulse</small></span></button><button id="brake" class="disturbance" type="button"><span class="button-symbol">Ⅱ</span><span><strong>Brake belt</strong><small>unexpected stop</small></span></button></div>
+        <div class="disturbance-row single"><button id="tapY" class="disturbance" type="button"><span class="button-symbol">↗</span><span><strong>Side tap</strong><small>+y velocity impulse</small></span></button><span class="impulse-label">0.22 m/s impulse</span></div>
+        <div class="divider"></div>
+        <div class="button-row"><button id="pause" class="button secondary" type="button">Pause</button><button id="reset" class="button primary" type="button">Reset experiment <span aria-hidden="true">↺</span></button></div>
+        <div id="event" class="event" role="status">Ball starts centered. Choose a motion or apply a disturbance.</div>
+      </aside>
+    </section>
+
+    <section class="lower">
+      <article class="equation-card"><span class="section-kicker">MODEL AT A GLANCE</span><p class="equation">ẍ = <span>5</span>/<span>7</span> (g sin α − a<sub>c</sub> cos α)</p><p class="equation secondary-equation">ÿ = <span>5</span>/<span>7</span> (g cos α sin β + a<sub>c</sub> sin α sin β)</p><p class="small-copy">Solid-sphere rolling factor 5/7 · first-order tilt servos · camera sampled at 50 Hz · carriage acceleration and jerk constrained.</p></article>
+      <article class="scope-card"><span class="section-kicker">MODEL SCOPE</span><div class="scope-grid"><div><b class="check">✓</b><span>Carriage motion<br>and tray feedback</span></div><div><b class="check">✓</b><span>Acceleration<br>feedforward option</span></div><div><b class="cross">–</b><span>Full rotating-plate<br>transients</span></div><div><b class="cross">–</b><span>Slip / contact<br>failure physics</span></div></div></article>
+    </section>
+    <footer><span>Moving Ball-Balancing Platform <i>·</i> Devarshi Patel</span><span>Reduced-order simulation · no experimental results claimed.</span></footer>
+  </main>
+</body>
+</html>
