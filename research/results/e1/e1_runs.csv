@@ -1,0 +1,25 @@
+case,controller,servo,failed,fail_reason,peak_ball_mm,rms_ball_mm,rms_tilt_deg,peak_tilt_deg,rms_tilt_rate_deg_s,peak_correction_mm,final_carriage_error_mm,lateness_limit_ms,peak_ac,mu_req_max,N_min,filter_active_pct
+S4scurve,R1: LQR-kf+FFp+SR (reference),full,False,,6.7718,2.7534,4.2425,13.497,34.886,0,0,57.4,2,0.022888,9.714,
+S4scurve,R0: LQR-kf+FFp (context),full,False,,5.2913,2.1302,4.0504,12.883,33.004,0,0,57.4,2,0.021703,9.7423,
+S4scurve,J: joint transport +SR,full,False,,7.3213,2.7966,4.0414,12.519,32.625,6.3787,0.46706,57.4,2,0.01997,9.6455,
+S4scurve,"F: joint transport +SR, friction filter",full,False,,7.3213,2.7966,4.0414,12.519,32.625,6.3787,0.46706,57.4,2,0.01997,9.6455,0
+S4scurve,R1: LQR-kf+FFp+SR (reference),full2,False,,7.3543,2.9494,4.3965,13.997,37.079,0,0,57.4,2,0.024188,9.1267,
+S4scurve,R0: LQR-kf+FFp (context),full2,False,,5.8211,2.2452,4.1772,13.281,34.75,0,0,57.4,2,0.02018,9.4111,
+S4scurve,J: joint transport +SR,full2,False,,7.7329,2.9748,4.1502,12.84,34.238,6.6518,0.48927,57.4,2,0.020399,9.2268,
+S4scurve,"F: joint transport +SR, friction filter",full2,False,,7.7329,2.9748,4.1502,12.84,34.238,6.6518,0.48927,57.4,2,0.020399,9.2268,0
+S4scurve_half,R1: LQR-kf+FFp+SR (reference),full,False,,4.1236,1.4259,1.9763,6.7317,20.168,0,0,97.4,1,0.011544,9.787,
+S4scurve_half,R0: LQR-kf+FFp (context),full,False,,4.074,1.3386,1.934,6.2827,19.666,0,0,97.4,1,0.011706,9.7868,
+S4scurve_half,J: joint transport +SR,full,False,,4.1232,1.3146,1.8671,6.1947,18.397,3.4311,0.20319,97.4,1.0876,0.012523,9.7883,
+S4scurve_half,"F: joint transport +SR, friction filter",full,False,,4.1232,1.3146,1.8671,6.1947,18.397,3.4311,0.20319,97.4,1.0876,0.012523,9.7883,0
+S4scurve_half,R1: LQR-kf+FFp+SR (reference),full2,False,,4.2605,1.4973,2.0506,6.9265,20.917,0,0,97.4,1,0.011254,9.6116,
+S4scurve_half,R0: LQR-kf+FFp (context),full2,False,,4.2179,1.4059,2.0031,6.499,20.088,0,0,97.4,1,0.010957,9.6735,
+S4scurve_half,J: joint transport +SR,full2,False,,4.2592,1.3737,1.9245,6.335,19.03,3.4303,0.21508,97.4,1.0699,0.013143,9.6893,
+S4scurve_half,"F: joint transport +SR, friction filter",full2,False,,4.2592,1.3737,1.9245,6.335,19.03,3.4303,0.21508,97.4,1.0699,0.013143,9.6893,0
+S4trap,R1: LQR-kf+FFp+SR (reference),full,False,,11.433,4.5866,4.8505,14.54,42.715,0,0,52.45,2,0.065574,9.5964,
+S4trap,R0: LQR-kf+FFp (context),full,False,,4.7191,1.7782,4.0176,12.979,43.009,0,0,52.45,2,0.034564,9.6478,
+S4trap,J: joint transport +SR,full,False,,13.218,5.3703,4.5415,13.916,38.742,11.68,0.54526,52.45,2,0.070106,9.1886,
+S4trap,"F: joint transport +SR, friction filter",full,False,,13.218,5.3703,4.5415,13.916,38.742,11.68,0.54526,52.45,2,0.070106,9.1886,0
+S4trap,R1: LQR-kf+FFp+SR (reference),full2,False,,12.161,4.8003,5.0425,14.778,45.34,0,0,52.45,2,0.08175,8.0187,
+S4trap,R0: LQR-kf+FFp (context),full2,False,,5.1218,1.8796,4.1412,13.241,42.704,0,0,52.45,2,0.035374,7.7122,
+S4trap,J: joint transport +SR,full2,False,,13.725,5.6342,4.6789,14.216,40.868,11.904,0.56046,52.45,2,0.074542,8.4265,
+S4trap,"F: joint transport +SR, friction filter",full2,False,,13.725,5.6342,4.6789,14.216,40.868,11.904,0.56046,52.45,2,0.074542,8.4265,0
