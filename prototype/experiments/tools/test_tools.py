@@ -115,3 +115,89 @@ def test_p2_slew_speed_recovers_rate_limited_move():
         ang[k] = min(80.0, ang[k - 1] + v * dt)
     ang = ang + np.random.default_rng(5).normal(0, 0.02, t.size)
     assert P2.slew_speed(t, ang) == pytest.approx(rate, rel=0.02)
+
+
+def test_p2_logger_core_host_build_and_decode(tmp_path):
+    """Compiles the firmware-independent logger core with its host test (SIMULATED inputs), decodes the
+    binary log and runs the P2 step analysis on it. Checks the chain, not any servo."""
+    import shutil
+    import subprocess
+    from pathlib import Path
+    import p2_decode_log as D
+    cxx = shutil.which("c++") or shutil.which("g++") or shutil.which("clang++")
+    if cxx is None:
+        pytest.skip("no C++ compiler")
+    here = Path(__file__).resolve().parents[1] / "p2_logger"
+    exe, log = tmp_path / "test_core", tmp_path / "sim.bin"
+    subprocess.run([cxx, "-std=c++17", "-O2", "-Wall", f"-I{here / 'firmware' / 'p2_logger'}",
+                    str(here / "host_test" / "test_core.cpp"), "-o", str(exe)], check=True)
+    res = subprocess.run([str(exe), str(log)], capture_output=True, text=True)
+    assert res.returncode == 0, res.stdout
+    df, meta = D.decode(log)
+    assert meta["n"] == 3100 and meta["seq_gaps"] == 0 and meta["servo_id"] == "SIMULATED"
+    assert meta["flag_counts"]["enc_parity"] == 13 and meta["flag_counts"]["output_off"] == 0
+    assert np.allclose(np.diff(df.t_s), 1e-3)
+    st = P2.analyse_log(df[["t_s", "cmd_deg", "angle_deg"]])
+    big = st[st.step_deg.abs() >= 1.0]
+    assert big.tau_s.median() == pytest.approx(0.035, rel=0.1)       # simulated first-order servo tau
+    db = P2.deadband(st)
+    assert db["largest_step_not_moved_deg"] == pytest.approx(0.2)     # simulated deadband 0.3 deg
+    assert db["smallest_step_moved_deg"] == pytest.approx(0.5)
+
+
+def _synthetic_clip(slip, fps=240, T=0.3, r_px=30.0, px_per_m=3000.0, theta_deg=30.0):
+    """SYNTHETIC side-view frames: dark ball rolling (or slipping) along +x with two red dots 90 deg
+    apart on its visible great circle. Used only to test the tracker code."""
+    g, r_m = 9.81, 0.0125
+    th = np.radians(theta_deg)
+    a = (5 / 7) * g * np.sin(th) if not slip else g * (np.sin(th) - 0.1 * np.cos(th))
+    al = a / r_m if not slip else 5 * 0.1 * g * np.cos(th) / (2 * r_m)
+    t = np.arange(0, T, 1 / fps)
+    x_m, phi = a * t ** 2 / 2, al * t ** 2 / 2
+    H, W = 120, 900
+    yy, xx = np.mgrid[0:H, 0:W]
+    frames = []
+    for xi, ph in zip(x_m, phi):
+        f = np.full((H, W, 3), 200, np.uint8)
+        cx, cy = 60 + xi * px_per_m, 60.0
+        f[(xx - cx) ** 2 + (yy - cy) ** 2 <= r_px ** 2] = 40
+        for off in (0.0, np.pi / 2):                      # rolling to +x turns the ball clockwise on screen
+            mx, my = cx + 0.6 * r_px * np.cos(ph + off), cy + 0.6 * r_px * np.sin(ph + off)
+            f[(xx - mx) ** 2 + (yy - my) ** 2 <= 16] = (220, 30, 30)
+        frames.append(f)
+    return frames, t, x_m, phi
+
+
+@pytest.mark.parametrize("slip", [False, True])
+def test_p1_tracker_recovers_translation_rotation_and_regime(slip):
+    import p1_track as TR
+    frames, t, x_true, phi_true = _synthetic_clip(slip)
+    P = TR.TrackParams(fps=240, px_per_m=3000.0, ball_lo=0, ball_hi=90)
+    df = TR.track(frames, P)
+    assert df.ball_ok.all() and df.marker_ok.all()
+    assert np.max(np.abs(df.x_m - x_true)) < 0.3 / 3000 * 3            # within ~1 px
+    assert np.max(np.abs(df.phi_rad - phi_true)) < np.radians(3)
+    fit = P1.fit_run(df.t_s.to_numpy(), df.x_m.to_numpy(), df.phi_rad.to_numpy(), 0.0125)
+    assert P1.classify(fit) == ("slip" if slip else "roll")
+
+
+def test_p1_tracker_reads_video_through_ffmpeg(tmp_path):
+    """Encode SYNTHETIC frames losslessly with ffmpeg, then track them through read_frames()."""
+    import shutil
+    import subprocess
+    import p1_track as TR
+    if shutil.which("ffmpeg") is None:
+        pytest.skip("ffmpeg not available")
+    frames, t, x_true, phi_true = _synthetic_clip(False)
+    H, W, _ = frames[0].shape
+    vid = tmp_path / "clip.mkv"
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "240",
+                          "-i", "-", "-c:v", "ffv1", "-pix_fmt", "bgr0", str(vid)], stdin=subprocess.PIPE)
+    for f in frames:
+        p.stdin.write(f.tobytes())
+    p.stdin.close()
+    assert p.wait() == 0
+    df = TR.track(TR.read_frames(vid), TR.TrackParams(fps=240, px_per_m=3000.0))
+    assert len(df) == len(frames)
+    assert np.max(np.abs(df.x_m - x_true)) < 1e-3
+    assert np.max(np.abs(df.phi_rad - phi_true)) < np.radians(3)

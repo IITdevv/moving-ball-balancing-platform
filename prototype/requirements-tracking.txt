@@ -1,0 +1,4 @@
+# OPTIONAL, prototype environment only (never the frozen sim-v1.0 environment).
+# tools/p1_track.py works without it (ffmpeg decoding); OpenCV only speeds up video reading.
+# Not installed; install into a separate prototype venv only if the pilot clips show it is useful.
+opencv-python-headless

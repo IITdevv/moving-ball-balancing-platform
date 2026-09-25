@@ -69,8 +69,40 @@ two must agree; disagreement flags a marking or tracking error.
   travel along the incline), phi_rad (marker angle about the ball centre, unwrapped).
   - Rotation is atan2 of the marker position relative to the tracked ball centre.
   - With two dots, use whichever is visible and correct for the 90° offset.
-- **Tracking tool:** the method is not fixed yet (decision D1 below): manual point tracking in a
-  video-analysis program, or a small script to be written against the first recorded clip.
+- **Tracking tool (decided: hybrid, §4a):** pilot clips are tracked manually first. The automated
+  tracker (`tools/p1_track.py`) is used for the full sweep only if it agrees with the manual pilot
+  tracks.
+
+### 4a. Pilot validation (hybrid tracking workflow)
+
+1. **Pilot clips:** record at least 3 before the sweep:
+   - one clearly rolling (≈ 20°);
+   - one clearly slipping (well above the expected onset);
+   - one with an unmarked ball.
+2. **Manual tracking:** track ≥ 20 frames of each in a video-analysis program. For each frame, record
+   the ball centre (x, y px), one marker (x, y px) and the frame number.
+3. **Validate from the manual tracks:**
+   - **scale:** the ruler length in px;
+   - **frame timing:** LED or clock versus frame count;
+   - **centre tracking:** repeat one clip, and the two manual tracks should agree within 1 px;
+   - **marker unwrapping:** φ is monotonic without 2π jumps;
+   - **signs:** on the rolling clip, x (down-slope) and r φ increase together. This sets `phi_sign`
+     and `track_axis`.
+4. **Automated tracker:** set its parameters (`TrackParams` JSON: fps, px_per_m, ROI, ball grey
+   window, marker colour and tolerance, track axis, phi_sign) from the pilot clips. Run it on the same
+   clips.
+5. **Acceptance of the automated tracker:**
+   - RMS difference from the manual track ≤ 0.3 mm in x and ≤ 2° in φ;
+   - identical rolling/slipping classification on all pilot clips.
+
+   If this fails, track the sweep manually.
+6. **Sweep cross-check:** re-track manually a random ≥ 10 % of sweep runs (at least one per angle
+   near onset). Report the agreement.
+7. **Records:** raw videos are never edited. Manual tracks, tracker parameters and tracker outputs are
+   kept side by side as the audit trail.
+
+The tracker has been checked only on **synthetic** frames (`tools/test_tools.py`), not on real video.
+Synthetic checks are not measured validation.
 
 ## 5. Procedure
 
