@@ -1,135 +1,162 @@
-# Protocol P1: ball–surface static friction by slip onset (draft for review)
+# Protocol P1: static friction of the actual ball–surface pair by slip onset
 
-**Status:** procedure only. Nothing has been measured. Equipment is listed as requirements, not
-products.
+**Status:** final procedure for review, 2026-09-24. **Not yet performed; nothing has been measured.**
+Equipment is listed as requirements, not products.
 
-## 1. What this measures, and what it does not
+**Acceptance target (provisional, not a measured value):** the lower bound of μ_s must be at least
+**0.28**. That is 1.5 × the largest friction demand in valid simulated runs (0.185, `sim-v1.0`).
+Until P1 is done, the simulations keep using the *assumed* μ_s = 0.2, and command shaping stays
+mandatory for option B.
 
-**Measured:** the static friction capacity μ_s of the actual Ø25 mm steel ball on each candidate
-tray surface, found as the incline at which a ball released from rest **stops rolling purely and
-starts to slip**. Slip is detected directly by comparing the ball's translation with its rotation.
-Kinetic friction μ_k and the effective rolling factor γ_eff come from the same runs.
+## 1. What is measured, and what is not
 
-**Not measured by this protocol:**
-- The angle at which a resting ball *starts to move*. That angle is set by rolling resistance, surface
-  waviness and the ball's seat. It says nothing about static friction, because a ball starts rolling on
-  any incline without slipping. Rolling resistance is measured separately (§7).
-- Friction under the fast-changing normal load of real balancing. §8 covers the later on-tray check.
+**Measured**, for the actual Ø25 mm solid steel ball on each candidate contact surface, mounted on a
+5 mm acrylic backing as it will be on the tray:
 
-## 2. Physics
-
-For a solid sphere (I = (2/5) m r², γ = 5/7) released from rest on an incline θ:
-
-**Pure rolling** (requires |F| ≤ μ_s N):
-- a = γ g sin θ, and the angular acceleration is α_b = a / r.
-- The friction needed is F/N = (1 − γ) tan θ = (2/7) tan θ.
-- The slip velocity v_s = v − ω r stays **zero**.
-
-**Rolling becomes impossible** when (2/7) tan θ > μ_s. The ball then slides and spins at the same time:
-- a = g (sin θ − μ_k cos θ)
-- α_b = (5/2) μ_k g cos θ / r
-- dv_s/dt = g (sin θ − (7/2) μ_k cos θ) > 0, so v_s **grows linearly** from zero.
-
-So the **slip-onset angle θ\*** gives **μ_s = (2/7) tan θ\***.
-
-| μ_s | 0.10 | 0.15 | 0.20 | 0.28 | 0.30 | 0.50 |
-|---|---|---|---|---|---|---|
-| θ\* | 19.3° | 27.7° | 35.0° | 44.4° | 46.4° | 60.3° |
-
-In a slipping run, μ_k is estimated **twice**, from the translation and from the rotation:
-- μ_k = tan θ − a / (g cos θ)
-- μ_k = 2 r α_b / (5 g cos θ)
-
-The two must agree; disagreement flags a tracking or marking error. In rolling runs,
-γ_eff = a / (g sin θ) checks the 5/7 assumption.
-
-## 3. Acceptance target for the tray surface
-
-Valid simulated runs need μ_req up to **0.185** (`sim-v1.0`). A surface is acceptable if the
-**lower bound** of its measured μ_s is **≥ 0.28 (1.5 × 0.185)**, i.e. no slip below θ\* ≈ 44°. A
-surface with a lower bound between 0.2 and 0.28 is usable only with command shaping (+SR) and a rerun
-of the validity study with the measured value.
-
-## 4. Equipment (requirements)
-
-| Item | Requirement |
+| Quantity | How |
 |---|---|
-| Incline board | Rigid, ≥ 0.4 m long, hinged; adjustable 15°–65°, lockable; the surface sample clamped flat on it (no bubbles; same backing as the tray) |
-| Angle measurement | Digital inclinometer, resolution ≤ 0.1°, checked against a reference level |
-| Release gate | Hinged fence or a lifting pin that releases the ball **from rest with no spin**, at a marked start line |
-| Balls | The Ø25 mm solid steel balls intended for the tray, cleaned the same way before every session |
-| Rotation markers | Small matte dots or a thin meridian line in a contrasting colour. Markings touch the surface, so compare marked and unmarked balls in rolling runs (γ_eff) to check they do not change friction |
-| Camera | Side view, ≥ 120 fps (240 fps preferred), fixed exposure ≤ 1 ms, frame timing verified against a clock in view; scale bar in the plane of the ball centre |
-| Lighting | Diffuse, flicker-free at the frame rate |
-| Surface samples | Bare acrylic (as cut), matte/abraded acrylic, and 1–3 thin replaceable layers (e.g. a rubber sheet, cork, anti-slip film). Record thickness: it adds to the pivot offset h_p |
-| Environment | Record temperature and humidity; clean surfaces with the same agent and wait time |
+| **μ_s**, static friction capacity | The incline θ\* at which a ball released from rest stops *rolling without slip* and starts to *slip*. Slip is detected from the ball's translation versus its rotation |
+| μ_k, kinetic friction | From slipping runs, two independent ways (translation and rotation) |
+| γ_eff, effective rolling factor | From rolling runs, a / (g sin θ) |
+| c_rr, rolling resistance | Separate low-angle test (§8) |
+
+**Not measured:**
+- The angle at which a resting ball *starts to move*. On any incline a free ball starts by rolling
+  without slip, so that angle reflects rolling resistance and surface waviness, not static friction.
+- Friction under the fast-varying normal load of real balancing. That is checked later on the
+  assembled tray (§10).
+
+## 2. Physics: rolling versus slipping
+
+Solid sphere, I = (2/5) m r², γ = 5/7, released from rest on an incline θ, rolling direction x.
+
+| Regime | Translation | Rotation | Slip velocity v_s = ẋ − r φ̇ | Friction used |
+|---|---|---|---|---|
+| **Rolling** (possible if (2/7) tan θ ≤ μ_s) | a = γ g sin θ | φ̈ = a / r | **stays 0** | F/N = (2/7) tan θ |
+| **Slipping** (if (2/7) tan θ > μ_s) | a = g (sin θ − μ_k cos θ) | φ̈ = (5/2) μ_k g cos θ / r | **grows linearly**: dv_s/dt = g (sin θ − (7/2) μ_k cos θ) > 0 | F/N = μ_k |
+
+**Slip onset:** μ_s = (2/7) tan θ\*.
+
+| μ_s | 0.10 | 0.15 | 0.20 | **0.28 (target)** | 0.30 | 0.50 |
+|---|---|---|---|---|---|---|
+| θ\* | 19.3° | 27.7° | 35.0° | **44.4°** | 46.4° | 60.3° |
+
+In slipping runs: μ_k = tan θ − a/(g cos θ) (translation) and μ_k = 2 r φ̈ / (5 g cos θ) (rotation). The
+two must agree; disagreement flags a marking or tracking error.
+
+## 3. Test articles
+
+| Item | Specification |
+|---|---|
+| Balls | The Ø25 mm solid steel balls intended for the tray: at least 2, labelled. Measure diameter (calipers) and mass (scale) and record them |
+| Surfaces | Each candidate, on a 5 mm acrylic backing (the tray's structural plate):<br>1. bare acrylic as cut;<br>2. matte/abraded acrylic;<br>3.–5. up to three replaceable sheets (e.g. thin rubber, cork, anti-slip film), attached as on the tray |
+| Surface record | Material, thickness (adds to the pivot offset h_p), attachment method, cleaning procedure |
+| Markers | On each ball, two small matte dots on one great circle, 90° apart, contrasting colour, ≤ 3 mm. Dots touch the surface once per revolution, so compare marked and unmarked balls (§6, check 3) |
+
+## 4. Measurement system (translation and rotation, synchronised)
+
+- **One side camera captures both translation and rotation in the same frames.** Synchronisation is
+  intrinsic: no second sensor is needed.
+- **Camera axis:** perpendicular to the rolling plane, ball centre in focus, at least 0.25 m of track
+  in view.
+- **Frame rate:** ≥ 120 fps (240 fps preferred). Exposure ≤ 1 ms. Fixed focus and fixed exposure.
+- **Frame timing:** verify with a running clock or an LED blinking at a known rate in view. Record
+  the true frame interval.
+- **Scale:** a ruler in the plane of the ball centre, parallel to the track.
+- **Lighting:** diffuse and flicker-free. Steel is specular, so avoid point sources that make
+  highlights look like markers.
+- **Tracking output per run** (template `templates/p1_track.csv`): columns t_s, x_m (ball-centre
+  travel along the incline), phi_rad (marker angle about the ball centre, unwrapped).
+  - Rotation is atan2 of the marker position relative to the tracked ball centre.
+  - With two dots, use whichever is visible and correct for the 90° offset.
+- **Tracking tool:** the method is not fixed yet (decision D1 below): manual point tracking in a
+  video-analysis program, or a small script to be written against the first recorded clip.
 
 ## 5. Procedure
 
-1. Clamp surface sample S. Clean ball and surface. Log sample ID, ball ID, temperature, humidity.
-2. Set θ to 20°. Measure θ with the inclinometer on the sample surface, next to the track.
-3. Place the ball at the start line against the gate. Start recording. Release. Record ≥ 0.25 m of travel.
-4. Repeat 5 times at this angle.
-5. Increase θ by 2° and repeat. Once slip appears, go back and refine with 0.5° steps between the last
-   pure-rolling angle and the first slipping angle.
-6. Continue 2 steps beyond onset to obtain μ_k from clearly slipping runs.
-7. Repeat the whole sequence on a second day, and with a second ball.
+1. Clamp the surface sample on the incline board. Clean the ball and surface with the recorded
+   agent; wait for it to dry.
+2. Record in `runs.csv` (template `templates/p1_runs.csv`): surface ID, thickness, ball ID and
+   marking, temperature, humidity, date.
+3. Set θ = 20°. Measure θ with the inclinometer **on the sample surface** beside the track.
+4. Place the ball at the start line against the release gate. The gate must release it from rest
+   without spin (lift straight up or drop away).
+5. Start recording and release. Record at least 0.25 m of travel. Stop the ball in a soft catch.
+6. Repeat 5 times at this angle.
+7. Increase θ by 2°. Once slipping appears, refine with 0.5° steps between the last all-rolling angle
+   and the first all-slipping angle.
+8. Continue two coarse steps past onset, for μ_k.
+9. Repeat on a second day and with the second ball.
+10. Reference cases each session:
+    - one angle well below onset (must roll);
+    - one well above (must slip).
 
-## 6. Analysis
+## 6. Analysis (`tools/p1_analysis.py`)
 
-1. Track the ball centre x(t) and the marker angle φ(t) in every frame. Fit a quadratic to x(t) and to
-   φ(t) (constant acceleration in both regimes).
-2. Slip velocity v_s(t) = ẋ − r φ̇. A run is **slipping** if the fitted dv_s/dt is positive and its 95 %
-   interval excludes zero. Otherwise it is **rolling**.
-3. θ\* is the midpoint between the last angle where all 5 runs roll and the first where all 5 slip.
-   Mixed angles are reported as the transition band.
-4. μ_s = (2/7) tan θ\*, reported with the lower bound (2/7) tan θ_last-rolling.
-5. From slipping runs: μ_k two ways (§2), with their agreement. From rolling runs: γ_eff.
+1. **Per run:** fit x(t) and φ(t) with constant-acceleration quadratics. The slip-velocity growth is
+   d(v_s)/dt = a − r φ̈, with its standard error from both fits.
+2. **Classification:** **slipping** if the 95 % interval of d(v_s)/dt lies above 0, otherwise
+   **rolling**.
+3. **Per angle:** all-rolling, all-slipping, or mixed (reported as the transition band).
+4. **Results:**
+   - θ\* = midpoint between the last all-rolling and the first all-slipping angle;
+   - μ_s = (2/7) tan θ\*, **lower bound = (2/7) tan (last all-rolling angle)**;
+   - μ_k two ways;
+   - γ_eff.
+5. **Checks:**
+   1. The two μ_k estimates agree within their spread.
+   2. The reference angles classify correctly.
+   3. γ_eff of marked and unmarked balls agree within 1 %.
 
-## 7. Rolling resistance (separate, not μ_s)
+The script was verified only on **synthetic** data generated from the physics above (tests in
+`tools/test_tools.py`). No measured data exist yet.
 
-On a 0.5°–3° incline, a = γ g (sin θ − c_rr cos θ). The intercept of a against sin θ gives the rolling
-resistance coefficient c_rr (equivalently the break-away angle, θ₀ = atan c_rr). Soft surfaces raise
-μ_s but also raise c_rr, which acts like a deadband: a plate error below θ₀ does not move the ball.
-Choose a surface that satisfies §3 with the smallest c_rr.
-
-## 8. Uncertainty budget (per surface)
+## 7. Uncertainty budget
 
 | Source | Effect on μ_s |
 |---|---|
-| Angle reading ±0.1° | (2/7) sec² θ × 0.1° = ±0.0007 at 35°, ±0.0010 at 44° |
-| Angle step (0.5° bracket) | ±0.0019 at 35°, ±0.0025 at 44° (half-bracket) |
-| Slip detection | With v_s resolution ≈ 5 mm/s over a ≈ 0.4 s run, the detectable excess (7/2) μ cos θ ≈ 0.0005 in μ. Negligible |
-| Run-to-run and day-to-day variation | Dominant; estimated from the repeats. Report mean, standard deviation and the lower bound |
-| Marker effect | Checked by γ_eff with and without markings |
+| Angle reading ±0.1° | ±0.0007 at 35°; ±0.0010 at 44° |
+| Angle bracket 0.5° | ±0.0019 at 35°; ±0.0025 at 44° (half-bracket) |
+| Slip detection: v_s resolution ≈ 5 mm/s over a ≈ 0.4 s run | ≈ 0.0005 in μ, negligible |
+| Rotation tracking, marker-angle noise ≈ 1° per frame at 240 fps | Averaged by the quadratic fit; included in the fitted standard error |
+| Frame timing | Measured in §4; a 1 % error scales a and φ̈ equally, so slip classification is unaffected |
+| Run-to-run, ball-to-ball, day-to-day | **Dominant.** Estimated from the repeats; report mean, standard deviation and the **lower bound** |
 
 **Limitations:**
-- The normal load is constant during a run (m g cos θ, 0.3–0.6 N over 20°–60°). On the tray it varies with plate motion
+- The normal load is constant within a run (m g cos θ, 0.3–0.6 N over 20°–60°). On the tray it varies
   (simulated N/m 2–10 m/s², i.e. 0.13–0.64 N), and friction may depend on load.
-- The contact is slow and steady. Real slip in balancing is caused by fast tilt accelerations, not steep
-  static tilts.
-- Surface wear and contamination change μ over time. Repeat after long test sessions.
+- Slip on the tray is caused by fast accelerations, not steep static tilts.
+- Wear and contamination change μ over time: repeat after long sessions.
 
-## 9. Cross-check and later on-tray check
+## 8. Rolling resistance (separate)
 
-- **Direct sliding check:** three identical steel balls fixed so they cannot rotate, under a light
-  sled loaded so each carries about one ball weight. Tilt until the sled slides: μ_s = tan θ_slide.
-  This measures the same steel–surface pair with no rolling kinematics. Agreement within the
-  run-to-run spread supports the result.
-- **On the assembled tray (after stage 8):** with the ball at a known position, apply tilt-acceleration
-  steps of increasing size. Detect slip from the top camera plus marker rotation, and compare with the
-  friction demand that the experimental model predicts at onset.
+- At 0.5°–3°: a = γ g (sin θ − c_rr cos θ). The intercept of a against sin θ gives c_rr (break-away
+  angle θ₀ = atan c_rr).
+- A soft surface can raise μ_s but also c_rr, which behaves like a deadband.
+- Choose the surface that meets the acceptance target (μ_s lower bound ≥ 0.28, provisional) with the smallest c_rr.
 
-## 10. Decisions this test resolves
+## 9. Cross-check (direct sliding)
 
-1. Which tray surface to build with, and whether the replaceable-surface design is needed.
-2. Whether the ball can be marked for rotation tracking without changing friction.
-3. μ_s (and c_rr, γ_eff) for experimental model `exp-v0.x`, followed by a rerun of the contact study
-   and validity labels.
-4. Whether command shaping is mandatory on hardware (if the lower bound is below 0.28).
-5. The surface thickness, which adds to the pivot offset h_p.
+- Three identical steel balls fixed so they cannot rotate, under a light sled loaded so each carries
+  about one ball weight.
+- Tilt until it slides: μ_s = tan θ_slide.
+- Agreement within the run-to-run spread supports §6.
 
-## 11. Data
+## 10. Later, on the assembled tray (after stationary balancing works)
 
-Raw videos and the log sheet go to `prototype/experiments/YYYY-MM-DD_P1_friction/raw/`, unedited. The
-analysis script and results go to the same folder. Every value is labelled *measured*.
+- Tilt-acceleration steps of increasing size with the ball at a known position.
+- Detect slip from the top camera plus marker rotation.
+- Compare with the friction demand the experimental model predicts at onset.
+
+## 11. Outputs and the decisions they resolve
+
+| Output | Decision |
+|---|---|
+| μ_s lower bound per surface | **Surface choice.** Target ≥ 0.28 (provisional). A surface between 0.2 and 0.28 is usable only with command shaping and a rerun of the validity study at the measured value |
+| Whether any surface reaches ≥ 0.28 | **Whether command shaping stays mandatory** for option B (the option-B check showed unshaped control needs up to 0.236) |
+| Surface thickness | Pivot offset h_p in the experimental model |
+| c_rr, γ_eff | Experimental-model terms |
+| Marker effect | Whether marked balls can be used on the tray |
+
+**Data:** `prototype/experiments/YYYY-MM-DD_P1_friction_<surface>/raw/` holds the unedited videos,
+`runs.csv` and the track files. Every value is labelled *measured*.

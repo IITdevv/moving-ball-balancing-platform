@@ -1,0 +1,8 @@
+torque_Nm,hanging_mass_kg,added_inertia_kgm2,lift_per_80deg_mm,note
+0,0,0,34.9,no load
+0.1,0.408,0.0002548,34.9,
+0.2,0.815,0.0005097,34.9,A: shaped simulated peak x2.5
+0.3,1.223,0.0007645,34.9,
+0.35,1.427,0.0008919,34.9,B: screening point
+0.45,1.835,0.001147,34.9,
+0.6,2.446,0.001529,34.9,C: unshaped simulated peak x2.5

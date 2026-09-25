@@ -101,3 +101,17 @@ def test_p3_separates_rigid_tilt_from_bending():
     assert c["rigid_tilt_deg"] == pytest.approx(exp_rigid, abs=1e-3)
     assert c["bending_slope_deg"] == pytest.approx(exp_bend, abs=1e-3)
     assert c["rigid_deg_per_N"] == pytest.approx(c["rigid_tilt_deg"] / 0.63)
+
+
+def test_p2_slew_speed_recovers_rate_limited_move():
+    """Synthetic 80 deg move at a true slew rate of 400 deg/s after a short acceleration (synthetic only)."""
+    dt = 0.001
+    t = np.arange(0, 0.5, dt)
+    rate, acc = 400.0, 20000.0
+    ang = np.zeros_like(t)
+    v = 0.0
+    for k in range(1, len(t)):
+        v = min(rate, v + acc * dt) if ang[k - 1] < 80 else 0.0
+        ang[k] = min(80.0, ang[k - 1] + v * dt)
+    ang = ang + np.random.default_rng(5).normal(0, 0.02, t.size)
+    assert P2.slew_speed(t, ang) == pytest.approx(rate, rel=0.02)

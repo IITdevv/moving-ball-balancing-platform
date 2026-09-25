@@ -1,10 +1,12 @@
 # Experiments
 
+Readiness, needed equipment and open decisions: **`READINESS.md`**.
+
 | Folder | Contents |
 |---|---|
 | `protocols/` | P1 friction by slip onset, P2 servo bench characterization, P3 tray flatness and stiffness (procedures, acceptance criteria) |
 | `tools/` | Analysis scripts `p1_analysis.py`, `p2_analysis.py`, `p3_analysis.py` (checked on synthetic data by `test_tools.py`; synthetic data are never results) |
-| `templates/` | Blank run lists, track/log formats and rig-configuration file to copy into each experiment |
+| `templates/` | Blank run lists, track/log formats, rig configuration, P2 load points and test matrix |
 | `YYYY-MM-DD_P1_friction_<surface>/`, `YYYY-MM-DD_P2_servo_<id>/` | One folder per session: `raw/` (unedited), `runs.csv`, analysis outputs. Created when a test is actually performed |
 
 No experiment has been performed yet. Every value in a session folder is labelled measured,

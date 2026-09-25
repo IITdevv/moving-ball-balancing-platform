@@ -43,6 +43,17 @@ def fit_step(t, cmd, ang, k, k_end, move_threshold_deg=0.05, settle_band_deg=0.1
                 steady_error_deg=float(c1 - final), peak_speed_deg_s=float(np.max(np.abs(slope))))
 
 
+def slew_speed(t, ang, lo=0.2, hi=0.8):
+    """Steady slew speed [deg/s] of one large move: straight-line fit of angle over the part of the
+    transition between `lo` and `hi` of the total angle change (T6 torque-speed points)."""
+    a0, a1 = float(np.median(ang[:10])), float(np.median(ang[-10:]))
+    frac = (ang - a0) / (a1 - a0) if abs(a1 - a0) > 1e-9 else np.zeros_like(ang)
+    m = (frac >= lo) & (frac <= hi)
+    if m.sum() < 3:
+        return np.nan
+    return float(np.polyfit(t[m], ang[m], 1)[0])
+
+
 def analyse_log(d):
     t, cmd, ang = d.t_s.to_numpy(), d.cmd_deg.to_numpy(), d.angle_deg.to_numpy()
     ks = list(step_segments(t, cmd)) + [len(t)]
@@ -65,8 +76,12 @@ def main():
         st = analyse_log(pd.read_csv(folder / m.file)).assign(run_id=m.run_id, test=m.test, load_Nm=m.get("load_Nm", np.nan))
         all_steps.append(st)
         if m.test == "T6":
-            big = st[st.step_deg.abs() >= 20]
-            ts_rows.append(dict(load_Nm=m.load_Nm, speed_rad_s=float(np.radians(big.peak_speed_deg_s).median())))
+            d = pd.read_csv(folder / m.file)
+            t, cmd, ang = d.t_s.to_numpy(), d.cmd_deg.to_numpy(), d.angle_deg.to_numpy()
+            ks = list(step_segments(t, cmd)) + [len(t)]
+            speeds = [abs(slew_speed(t[a:b], ang[a:b])) for a, b in zip(ks[:-1], ks[1:]) if abs(cmd[a] - cmd[a - 1]) >= 20]
+            ts_rows.append(dict(run_id=m.run_id, load_Nm=m.load_Nm, direction=m.get("notes", ""),
+                                speed_rad_s=float(np.radians(np.nanmedian(speeds))) if speeds else np.nan))
     steps = pd.concat(all_steps, ignore_index=True)
     steps.to_csv(folder / "p2_steps.csv", index=False, float_format="%.6g")
     small = steps[(steps.test == "T2") & steps.moved]
