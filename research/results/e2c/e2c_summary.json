@@ -1,0 +1,340 @@
+{
+ "R: LQR-kf+SR (tilt only)": {
+  "full": {
+   "envelope_m_s": 0.6,
+   "contiguous_from_lowest": [
+    0.1,
+    0.6
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "failure_reasons": {
+    "rim": 14
+   },
+   "max_mu_req_captured": 0.07695778681613258,
+   "min_N_captured": 6.416246247539574,
+   "max_travel_used_mm": 0.0,
+   "filter_active_frac_max": null
+  },
+  "full2": {
+   "envelope_m_s": 0.55,
+   "contiguous_from_lowest": [
+    0.1,
+    0.55
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55
+   ],
+   "failure_reasons": {
+    "rim": 15
+   },
+   "max_mu_req_captured": 0.156106852777145,
+   "min_N_captured": 3.202913377664597,
+   "max_travel_used_mm": 0.0,
+   "filter_active_frac_max": null
+  }
+ },
+ "B: hierarchical, LQR-kf+SR": {
+  "full": {
+   "envelope_m_s": 0.75,
+   "contiguous_from_lowest": [
+    0.1,
+    0.75
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75
+   ],
+   "failure_reasons": {
+    "rim": 11
+   },
+   "max_mu_req_captured": 0.1433933283540555,
+   "min_N_captured": 6.416246247539574,
+   "max_travel_used_mm": 182.42842832100936,
+   "filter_active_frac_max": null
+  },
+  "full2": {
+   "envelope_m_s": 0.7,
+   "contiguous_from_lowest": [
+    0.1,
+    0.7
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "failure_reasons": {
+    "rim": 11,
+    "slip": 1
+   },
+   "max_mu_req_captured": 0.19069314613744182,
+   "min_N_captured": 3.202913377664597,
+   "max_travel_used_mm": 152.3658430086714,
+   "filter_active_frac_max": null
+  }
+ },
+ "A: joint LQR+SR": {
+  "full": {
+   "envelope_m_s": 0.75,
+   "contiguous_from_lowest": [
+    0.1,
+    0.75
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75
+   ],
+   "failure_reasons": {
+    "rim": 11
+   },
+   "max_mu_req_captured": 0.1433933283540555,
+   "min_N_captured": 7.469126085671077,
+   "max_travel_used_mm": 177.80354300065474,
+   "filter_active_frac_max": null
+  },
+  "full2": {
+   "envelope_m_s": 0.75,
+   "contiguous_from_lowest": [
+    0.1,
+    0.75
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75
+   ],
+   "failure_reasons": {
+    "rim": 11
+   },
+   "max_mu_req_captured": 0.14574848356336514,
+   "min_N_captured": 3.5966783556401287,
+   "max_travel_used_mm": 179.20045504190088,
+   "filter_active_frac_max": null
+  }
+ },
+ "R: LQR-kf (tilt only)": {
+  "full": {
+   "envelope_m_s": 0.7,
+   "contiguous_from_lowest": [
+    0.1,
+    0.7
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "failure_reasons": {
+    "rim": 12
+   },
+   "max_mu_req_captured": 0.0788356727446846,
+   "min_N_captured": 3.2443461838802294,
+   "max_travel_used_mm": 0.0,
+   "filter_active_frac_max": null
+  },
+  "full2": {
+   "envelope_m_s": 0.25,
+   "contiguous_from_lowest": [
+    0.1,
+    0.25
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25
+   ],
+   "failure_reasons": {
+    "contact": 21
+   },
+   "max_mu_req_captured": 0.04830358565466717,
+   "min_N_captured": 1.6230778828425603,
+   "max_travel_used_mm": 0.0,
+   "filter_active_frac_max": null
+  }
+ },
+ "B: hierarchical, LQR-kf": {
+  "full": {
+   "envelope_m_s": 0.85,
+   "contiguous_from_lowest": [
+    0.1,
+    0.85
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85
+   ],
+   "failure_reasons": {
+    "rim": 9
+   },
+   "max_mu_req_captured": 0.14326310687712643,
+   "min_N_captured": 3.2443461838802294,
+   "max_travel_used_mm": 182.42842832100936,
+   "filter_active_frac_max": null
+  },
+  "full2": {
+   "envelope_m_s": 0.25,
+   "contiguous_from_lowest": [
+    0.1,
+    0.25
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25
+   ],
+   "failure_reasons": {
+    "contact": 21
+   },
+   "max_mu_req_captured": 0.04830358565466717,
+   "min_N_captured": 1.6230778828425603,
+   "max_travel_used_mm": 0.0,
+   "filter_active_frac_max": null
+  }
+ },
+ "A: joint LQR": {
+  "full": {
+   "envelope_m_s": 0.85,
+   "contiguous_from_lowest": [
+    0.1,
+    0.85
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85
+   ],
+   "failure_reasons": {
+    "rim": 9
+   },
+   "max_mu_req_captured": 0.14326310687712643,
+   "min_N_captured": 6.208176519649598,
+   "max_travel_used_mm": 174.9478946453769,
+   "filter_active_frac_max": null
+  },
+  "full2": {
+   "envelope_m_s": 0.25,
+   "contiguous_from_lowest": [
+    0.1,
+    0.25
+   ],
+   "captured_speeds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25
+   ],
+   "failure_reasons": {
+    "contact": 21
+   },
+   "max_mu_req_captured": 0.08477972952743708,
+   "min_N_captured": 1.3423883263126566,
+   "max_travel_used_mm": 21.441142983996208,
+   "filter_active_frac_max": null
+  }
+ }
+}
