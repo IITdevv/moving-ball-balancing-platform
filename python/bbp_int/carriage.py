@@ -139,3 +139,70 @@ def limit_command(ac_cmd, ac_prev_cmd, Vc, Xc, p, Ts):
                 good, bad = (mid, bad) if ok(mid, d) else (good, mid)
             a = good
     return float(a)
+
+
+class CorrectedPlannedCarriage:
+    """E1: the drive follows a planned profile plus a commanded CORRECTION acceleration d (ZOH per
+    control period): a(t) = a_plan(t) + d. Position and velocity are integrated exactly (plan evaluated
+    analytically, correction integrated in closed form). With d = 0 it reproduces PlannedCarriage."""
+    commanded = True
+
+    def __init__(self, profile):
+        self.profile = profile
+
+    def reset(self, X0=None):
+        X, V, A = self.profile.evaluate(0.0)
+        self.Xd = self.Vd = self.d = 0.0
+        self.X, self.V, self.A = float(X[0]), float(V[0]), float(A[0])
+
+    def state(self, t=None):
+        return self.X, self.V, self.A
+
+    def measured_ac(self, t=None):
+        return self.A
+
+    def planned_ac(self, t):
+        return float(self.profile.evaluate(t)[2][0])
+
+    def plan(self, t):
+        X, V, A = self.profile.evaluate(t)
+        return float(X[0]), float(V[0]), float(A[0])
+
+    def advance(self, h0, n_half, dt_half, d):
+        d = 0.0 if d is None else float(d)
+        t = np.arange(h0, h0 + n_half + 1) * dt_half
+        s = t - t[0]
+        Xp, Vp, Ap = self.profile.evaluate(t)
+        Xd = self.Xd + self.Vd * s + d * s ** 2 / 2
+        Vd = self.Vd + d * s
+        X, V, A = Xp + Xd, Vp + Vd, Ap + d
+        self.Xd, self.Vd, self.d = float(Xd[-1]), float(Vd[-1]), d
+        self.X, self.V, self.A = float(X[-1]), float(V[-1]), float(A[-1])
+        return X, V, A
+
+
+def limit_correction(d, d_prev, Xd, Vd, t, profile, p, Ts, d_max=0.5, xd_max=0.015):
+    """Limits on the correction d added to a planned profile (E1): |d| <= d_max, |d - d_prev| <= j_max Ts,
+    total |a_plan + d| <= a_max over the next period, total |V| <= v_max at its end, and the correction
+    displacement guard |Xd| <= xd_max (braking assumed at half of d_max, because the planned profile may
+    leave little acceleration headroom). The total-acceleration bound is applied last, so the guard is
+    conservative rather than exact; the plan (+-0.20 m) plus 15 mm stays inside the +-0.22 m soft limit."""
+    c = p["carriage"]
+    dj = c["j_max"] * Ts
+    d = float(np.clip(d, -d_max, d_max))
+    d = float(np.clip(d, d_prev - dj, d_prev + dj))
+    Vd1 = Vd + d * Ts
+    Xd1 = Xd + Vd * Ts + d * Ts ** 2 / 2
+    if Vd1 != 0 and abs(Xd1) + Vd1 ** 2 / (2 * 0.5 * d_max) + abs(Vd1) * d_max / (2 * c["j_max"]) > xd_max \
+            and np.sign(Vd1) == np.sign(Xd1 if Xd1 != 0 else Vd1):
+        d = float(np.clip(-np.sign(Vd1) * d_max, d_prev - dj, d_prev + dj))
+    s = np.linspace(0, Ts, 41)
+    _, Vp, Ap = profile.evaluate(t + s)
+    # total speed |Vp(s) + Vd + d s| <= v_max at every sample of the period
+    for sj, vj in zip(s[1:], Vp[1:]):
+        if vj + Vd + d * sj > c["v_max"]:
+            d = (c["v_max"] - vj - Vd) / sj
+        if vj + Vd + d * sj < -c["v_max"]:
+            d = (-c["v_max"] - vj - Vd) / sj
+    d = float(np.clip(d, -c["a_max"] - Ap.min(), c["a_max"] - Ap.max()))      # total acceleration bound, last
+    return d

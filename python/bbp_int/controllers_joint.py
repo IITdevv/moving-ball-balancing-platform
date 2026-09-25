@@ -138,3 +138,91 @@ class JointLQR:
         if hasattr(self.inner, "u"):                # keep the frozen shaper's x state equal to the applied command
             self.inner.u[0], self.inner.v[0] = tilt[0], self.sr_v
         return tilt, a
+
+
+class JointTrack:
+    """E1 joint transport controller: the carriage follows a planned profile plus an LQR correction;
+    the tray uses preview feedforward of the planned acceleration plus the same joint LQR (original E2
+    weights, not retuned) on [x, vx, Xc - Xplan, Vc - Vplan]. Optional predictive friction filter
+    (the E2b filter, tilt change reduced first, then the correction).
+    Use with bbp_int.carriage.CorrectedPlannedCarriage; ac_cmd returned = the correction d."""
+
+    def __init__(self, p, profile, shaped=True, friction_filter=False, mu_design=None, N_design=2.0):
+        from .friction_aware import FrictionAwareJoint
+        self.f = FrictionAwareJoint(p, mu_design=mu_design, N_design=N_design, shaped=shaped)
+        self.p, self.profile, self.use_filter = p, profile, friction_filter
+        self.pv = p["actuator"]["tau"] + p["sensor"]["sample_time"] / 2      # same preview as FFp
+        self.name = "JT[" + ("F" if friction_filter else "") + "LQR+SR]"
+        self.ff_preview = 0.0                                                 # preview computed here from the plan
+        self.reset()
+
+    @property
+    def xhat(self):
+        return self.f.inner.xhat
+
+    @property
+    def inner(self):
+        return self.f.inner
+
+    def reset(self):
+        self.f.reset()
+        self.d_prev, self.Xd, self.Vd = 0.0, 0.0, 0.0
+        self.active = 0
+
+    def step(self, tk, y, ref, ac_in, car):
+        from .carriage import limit_correction
+        f, p = self.f, self.p
+        tilt = np.array(f.inner.step(tk, y, ref, ac_in), float)
+        xh = f.inner.xhat
+        Xp, Vp, Ap = (float(v[0]) for v in self.profile.evaluate(tk))
+        a_prev_plan = float(self.profile.evaluate(tk + self.pv)[2][0])
+        self.Xd, self.Vd = car["X"] - Xp, car["V"] - Vp
+        if np.all(np.isfinite(xh)):
+            u = -f.K @ np.array([xh[0] - ref[0], xh[2], self.Xd, self.Vd])
+        else:
+            u = np.zeros(2)
+        alpha_d = float(np.clip(np.arctan(a_prev_plan / p["gravity"]) + u[0], -f.lim, f.lim))
+        sr_state = (f.sr_u, f.sr_v)
+        if f.shaped:
+            alpha_d = f._shape_x(alpha_d)
+        d_d = limit_correction(u[1], self.d_prev, self.Xd, self.Vd, tk, self.profile, p, f.Ts)
+        alpha, d = alpha_d, d_d
+        if self.use_filter and np.all(np.isfinite(xh)):
+            cmd = lambda al: np.array([al, tilt[1]])
+            ok = lambda al, dd: f._ok(xh, cmd(al), Ap + dd)[0]
+            if not ok(alpha_d, d_d):
+                self.active += 1
+                dv = p["command_shaping"]["accel_max"] * f.Ts
+                v_lo = float(np.clip(0.0, sr_state[1] - dv, sr_state[1] + dv))
+                a_p = f.applied[0]
+                tilt_at = lambda lam: float(np.clip(a_p + f.Ts * (v_lo + lam * ((alpha_d - a_p) / f.Ts - v_lo)), -f.lim, f.lim))
+                if ok(tilt_at(0.0), d_d):
+                    lo, hi = 0.0, 1.0
+                    for _ in range(10):
+                        mid = 0.5 * (lo + hi)
+                        lo, hi = (mid, hi) if ok(tilt_at(mid), d_d) else (lo, mid)
+                    alpha = tilt_at(lo)
+                else:
+                    alpha = tilt_at(0.0)
+                    if ok(alpha, self.d_prev):
+                        lo, hi = 0.0, 1.0
+                        for _ in range(10):
+                            mid = 0.5 * (lo + hi)
+                            lo, hi = (mid, hi) if ok(alpha, self.d_prev + mid * (d_d - self.d_prev)) else (lo, mid)
+                        d = self.d_prev + lo * (d_d - self.d_prev)
+                    else:
+                        cands = [(alpha, self.d_prev), (alpha_d, self.d_prev), (alpha, d_d), (alpha_d, d_d)]
+                        alpha, d = min(cands, key=lambda c: f.predict(xh, cmd(c[0]), Ap + c[1])[0])
+                d = limit_correction(d, self.d_prev, self.Xd, self.Vd, tk, self.profile, p, f.Ts)
+        if f.shaped:
+            f.sr_v = (alpha - sr_state[0]) / f.Ts
+            f.sr_u = alpha
+        tilt[0] = alpha
+        f.applied = tilt.copy()
+        self.d_prev = d
+        core = _core(f.inner)
+        core.u_prev, core.ac_prev = tilt.copy(), Ap + d
+        if hasattr(f.inner, "u"):
+            f.inner.u[0], f.inner.v[0] = tilt[0], f.sr_v
+        f._propagate_servo(tilt, f.Ts)
+        return tilt, d
