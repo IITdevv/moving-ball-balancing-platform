@@ -10,7 +10,7 @@ is not reinterpreted.
 
 ## Measured (captured runs up to the envelope)
 
-| μ_limit | Servo | Envelope [m/s] | Settling at the envelope / median [s] | Peak carriage displacement [mm] | Peak tray angle [°] | Min N/m [m/s²] | **Peak realised μ_req** | Limiter active, max / mean [% of steps] | Rolling/contact failures |
+| μ_limit | Servo | Envelope [m/s] | Settling at the envelope / median [s] | Peak carriage displacement [mm] | Peak tray angle [°] | Min N/m [m/s²] | **Peak realised μ_req** | Limiter active, max / mean [% of 20 ms control decisions] | Rolling/contact failures |
 |---|---|---|---|---|---|---|---|---|---|
 | 0.08 | 1st | 0.75 | 1.06 / 0.62 | 178 | 15.0 | 7.47 | **0.138** | 8.0 / 3.1 | none (rim only above the envelope) |
 | 0.08 | 2nd | 0.75 | 1.07 / 0.62 | 178 | 15.0 | 4.05 | **0.140** | 8.0 / 3.1 | none |
@@ -26,7 +26,7 @@ Tilt-only reference (E2c): 0.60 / 0.55 m/s at a peak μ_req of 0.077 / 0.156.
 ## Finding
 
 **The one-step filter does not enforce the friction limit.** With μ_limit = 0.08, the realised peak
-is still 0.138–0.140, although the limiter acts on up to 8 % of steps. The envelope is therefore flat
+is still 0.138–0.140, although the limiter acts on up to 8 % of the 20 ms control decisions. The envelope is therefore flat
 (0.75 m/s) across all budgets.
 - **This is not evidence that capture is free of friction cost.** The limit was never realised, so
   the intended "envelope vs allowed μ" map was not produced.
@@ -58,3 +58,5 @@ predicted μ_req exceeding the limit:
 
 The same budgets (0.08–0.15) and the same scenario would then map envelope against *realised*
 friction.
+
+_Note (2026-09-24): limiter/filter activity is counted per 20 ms control decision (the number of controller updates), not per 1 ms integration step. The wording in the results documents was clarified accordingly; no number changed. The pre-registered plans are left as committed._

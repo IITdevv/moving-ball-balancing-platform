@@ -23,7 +23,7 @@ E2c's verdict is unchanged.
 | Max μ_req, captured runs | 0.077 / 0.156 | 0.143 / 0.146 | **0.143 / 0.146** |
 | Min N/m, captured runs [m/s²] | 6.42 / 3.20 | 7.47 / 3.60 | **7.47 / 3.90** |
 | Failures (all above the envelope) | rim only | rim only | rim only |
-| Filter activity (fraction of steps) | — | — | ≤ 0.5 % (one run at 0.40 m/s); 0 elsewhere |
+| Filter activity (fraction of 20 ms control decisions) | — | — | ≤ 0.5 % (one run at 0.40 m/s); 0 elsewhere |
 
 F is **identical to A** except where the filter acted once, at 0.40 m/s with the 2nd-order servo.
 There it lowered μ_req from 0.119 to 0.110 and raised min N/m from 3.60 to 3.90 m/s².
@@ -35,7 +35,7 @@ There it lowered μ_req from 0.119 to 0.110 and raised min N/m from 3.60 to 3.90
 3. Max μ_req vs the design budget 0.15: 0.143 / 0.146, within budget. Min N/m 7.47 / 3.90, above 2.
 4. μ_req at matched speeds: as for A in E2c. Equal to R up to 0.40 m/s; higher from 0.45 m/s, where
    R saturates at the 15° tilt limit (0.077).
-5. Filter activity: ≤ 0.5 % of steps.
+5. Filter activity: ≤ 0.5 % of the 20 ms control decisions.
 
 ## Pre-registered primary criteria (the E2 rule, unchanged)
 
