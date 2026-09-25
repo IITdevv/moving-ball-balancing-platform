@@ -39,7 +39,7 @@
           <div><span>TRAY TILT</span><strong id="readTilt">0.00° <small>/ 0.00°</small></strong></div>
           <div><span>CARRIAGE / SPEED</span><strong id="readCart">0.000 <small>m</small> · 0.00 <small>m/s</small></strong></div>
         </div>
-        <div class="chart-wrap"><div class="chart-title"><span>BALL POSITION <i>— tray frame</i></span><span class="chart-legend"><b></b> X <b></b> Y <b></b> RIM</span></div><canvas id="plot" aria-label="Scrolling plot of ball position on the tray"></canvas></div>
+        <div class="chart-wrap"><div class="chart-title"><span>LIVE TELEMETRY <i>— scrolling, shared time axis</i></span><span class="chart-legend"><b></b> X / α / carriage <b></b> Y / β <b></b> command / limit</span></div><canvas id="plot" aria-label="Four scrolling plots showing ball position, tray tilt, carriage position, and carriage acceleration"></canvas></div>
       </div>
 
       <aside class="control-panel">
@@ -52,21 +52,26 @@
         <div class="range-head"><label class="field-label" for="accel">ACCELERATION COMMAND</label><output id="accelOut">0.00 m/s²</output></div>
         <input id="accel" type="range" min="-2" max="2" value="0" step="0.05" aria-label="Carriage acceleration command">
         <div class="range-scale"><span>−2 m/s²</span><span>0</span><span>+2 m/s²</span></div>
-        <p class="control-hint">The carriage follows your command with acceleration and jerk limits.</p>
+        <p class="control-hint"><span id="actualAccel">Actual belt acceleration: 0.00 m/s².</span> Limited to 2 m/s² and 20 m/s³. <span class="key-hint">Keyboard: hold ← / → or A / D; release to coast.</span></p>
 
         <div class="divider"></div>
-        <label class="field-label" for="controller">TRAY CONTROLLER</label>
+        <div class="balance-toggle"><div><label for="autoBalance">AUTOMATIC TRAY BALANCE</label><small>Position-only camera estimate + state feedback</small></div><label class="switch"><input id="autoBalance" type="checkbox" checked aria-label="Automatic tray balance"><span class="switch-track" aria-hidden="true"></span></label></div>
+        <label class="field-label" for="controller">CONTROL LAW</label>
         <select id="controller">
           <option value="ff">LQR + Kalman + acceleration feedforward</option>
-          <option value="feedback">LQR + Kalman (feedback only)</option>
-          <option value="off">No tray feedback</option>
+          <option value="feedback">LQR + Kalman feedback only</option>
         </select>
-        <p class="control-hint">Feedforward compensates for measured carriage acceleration; feedback corrects ball-position error.</p>
+        <p class="control-hint">Feedforward compensates for the current measured belt acceleration; feedback corrects ball-position error. This is the fixed-motion architecture, not the unfinished joint carriage controller.</p>
 
         <div class="divider"></div>
-        <div class="range-head"><span class="field-label">EXTERNAL DISTURBANCE</span><span class="micro-label">ONE-SHOT</span></div>
-        <div class="disturbance-row"><button id="tapX" class="disturbance" type="button"><span class="button-symbol">↗</span><span><strong>Ball tap</strong><small>+x velocity impulse</small></span></button><button id="brake" class="disturbance" type="button"><span class="button-symbol">Ⅱ</span><span><strong>Brake belt</strong><small>unexpected stop</small></span></button></div>
-        <div class="disturbance-row single"><button id="tapY" class="disturbance" type="button"><span class="button-symbol">↗</span><span><strong>Side tap</strong><small>+y velocity impulse</small></span></button><span class="impulse-label">0.22 m/s impulse</span></div>
+        <label class="field-label" for="disturbance">DISTURBANCE SCENARIO</label>
+        <select id="disturbance">
+          <option value="release">Rolling-entry initial state · 0.20 m/s</option>
+          <option value="tapx">Lateral impulse · +x, 0.22 m/s</option>
+          <option value="tapy">Lateral impulse · +y, 0.22 m/s</option>
+          <option value="brake">Unexpected carriage braking</option>
+        </select>
+        <button id="applyDisturbance" class="button disturbance-apply" type="button">Apply selected disturbance <span aria-hidden="true">↗</span></button>
         <div class="divider"></div>
         <div class="button-row"><button id="pause" class="button secondary" type="button">Pause</button><button id="reset" class="button primary" type="button">Reset experiment <span aria-hidden="true">↺</span></button></div>
         <div id="event" class="event" role="status">Ball starts centered. Choose a motion or apply a disturbance.</div>
@@ -75,7 +80,7 @@
 
     <section class="lower">
       <article class="equation-card"><span class="section-kicker">MODEL AT A GLANCE</span><p class="equation">ẍ = <span>5</span>/<span>7</span> (g sin α − a<sub>c</sub> cos α)</p><p class="equation secondary-equation">ÿ = <span>5</span>/<span>7</span> (g cos α sin β + a<sub>c</sub> sin α sin β)</p><p class="small-copy">Solid-sphere rolling factor 5/7 · first-order tilt servos · camera sampled at 50 Hz · carriage acceleration and jerk constrained.</p></article>
-      <article class="scope-card"><span class="section-kicker">MODEL SCOPE</span><div class="scope-grid"><div><b class="check">✓</b><span>Carriage motion<br>and tray feedback</span></div><div><b class="check">✓</b><span>Acceleration<br>feedforward option</span></div><div><b class="cross">–</b><span>Full rotating-plate<br>transients</span></div><div><b class="cross">–</b><span>Slip / contact<br>failure physics</span></div></div></article>
+      <article class="scope-card"><span class="section-kicker">MODEL SCOPE</span><div class="scope-grid"><div><b class="check">✓</b><span>Carriage motion<br>and tray feedback</span></div><div><b class="check">✓</b><span>Acceleration<br>feedforward option</span></div><div><b class="cross">–</b><span>Full rotating-plate<br>transients</span></div><div><b class="cross">–</b><span>Slip / contact<br>failure physics</span></div><div><b class="cross">–</b><span>Joint carriage-control<br>research controller</span></div><div><b class="check">✓</b><span>Browser simulation<br>runs locally in-page</span></div></div></article>
     </section>
     <footer><span>Moving Ball-Balancing Platform <i>·</i> Devarshi Patel</span><span>Reduced-order simulation · no experimental results claimed.</span></footer>
   </main>
