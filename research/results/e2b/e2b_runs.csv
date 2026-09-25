@@ -1,0 +1,151 @@
+controller,servo,v0,failed,fail_reason,captured,settle_5mm_s,peak_x_mm,travel_used_mm,mu_req_max,N_min,filter_active_frac
+R: LQR-kf+SR (tilt only),full,0.1,False,,True,0.669,80,0,0.0290896,6.41625,
+R: LQR-kf+SR (tilt only),full,0.15,False,,True,0.641,80,0,0.0188945,7.52081,
+R: LQR-kf+SR (tilt only),full,0.2,False,,True,0.619,80,0,0.0219692,9.24295,
+R: LQR-kf+SR (tilt only),full,0.25,False,,True,0.585,80,0,0.0290608,9.36023,
+R: LQR-kf+SR (tilt only),full,0.3,False,,True,0.492,80,0,0.0433557,9.16083,
+R: LQR-kf+SR (tilt only),full,0.35,False,,True,0.312,80,0,0.0584681,9.10323,
+R: LQR-kf+SR (tilt only),full,0.4,False,,True,0.53,80,0,0.0724449,9.18666,
+R: LQR-kf+SR (tilt only),full,0.45,False,,True,0.681,80,0,0.0759029,9.4702,
+R: LQR-kf+SR (tilt only),full,0.5,False,,True,0.826,80,0,0.0768484,9.44928,
+R: LQR-kf+SR (tilt only),full,0.55,False,,True,0.997,80,0,0.076903,9.43164,
+R: LQR-kf+SR (tilt only),full,0.6,False,,True,1.098,86.4379,0,0.0769578,9.40368,
+R: LQR-kf+SR (tilt only),full,0.65,True,rim,False,,87.7129,0,0.0770001,9.37518,
+R: LQR-kf+SR (tilt only),full,0.7,True,rim,False,,87.6734,0,0.0768386,9.34306,
+R: LQR-kf+SR (tilt only),full,0.75,True,rim,False,,87.7673,0,0.0764581,9.30665,
+R: LQR-kf+SR (tilt only),full,0.8,True,rim,False,,87.8239,0,0.0756771,9.26715,
+R: LQR-kf+SR (tilt only),full,0.85,True,rim,False,,87.6746,0,0.0744575,9.23224,
+R: LQR-kf+SR (tilt only),full,0.9,True,rim,False,,87.5465,0,0.0726925,9.20657,
+R: LQR-kf+SR (tilt only),full,0.95,True,rim,False,,88.1339,0,0.070515,9.20303,
+R: LQR-kf+SR (tilt only),full,1,True,rim,False,,88.2739,0,0.0675547,9.23468,
+R: LQR-kf+SR (tilt only),full,1.05,True,rim,False,,88.177,0,0.0637793,9.3115,
+R: LQR-kf+SR (tilt only),full,1.1,True,rim,False,,88.0484,0,0.059209,9.43116,
+R: LQR-kf+SR (tilt only),full,1.15,True,rim,False,,88.0874,0,0.0540616,9.60163,
+R: LQR-kf+SR (tilt only),full,1.2,True,rim,False,,88.4874,0,0.0501703,9.77813,
+R: LQR-kf+SR (tilt only),full,1.25,True,rim,False,,88.2246,0,0.0444988,9.81,
+R: LQR-kf+SR (tilt only),full,1.3,True,rim,False,,88.5717,0,0.0389987,9.81,
+A: joint LQR+SR,full,0.1,False,,True,0.652,80,22.063,0.0606701,7.46913,
+A: joint LQR+SR,full,0.15,False,,True,0.633,80,12.8285,0.0404816,8.73212,
+A: joint LQR+SR,full,0.2,False,,True,0.611,80,7.85055,0.0283997,9.58463,
+A: joint LQR+SR,full,0.25,False,,True,0.587,80,14.2275,0.0369522,9.44182,
+A: joint LQR+SR,full,0.3,False,,True,0.556,80,24.2376,0.0461507,9.35364,
+A: joint LQR+SR,full,0.35,False,,True,0.509,80,36.4509,0.0555627,9.30548,
+A: joint LQR+SR,full,0.4,False,,True,0.422,80,48.5031,0.0686253,9.2674,
+A: joint LQR+SR,full,0.45,False,,True,0.249,80,60.6815,0.0872553,9.23069,
+A: joint LQR+SR,full,0.5,False,,True,0.479,80,75.1873,0.109608,9.23691,
+A: joint LQR+SR,full,0.55,False,,True,0.595,80,93.7611,0.13047,9.17812,
+A: joint LQR+SR,full,0.6,False,,True,0.734,80,112.21,0.13733,9.02044,
+A: joint LQR+SR,full,0.65,False,,True,0.78,80,140.898,0.142375,8.88047,
+A: joint LQR+SR,full,0.7,False,,True,0.724,80,174.026,0.143085,8.84839,
+A: joint LQR+SR,full,0.75,False,,True,1.055,80,177.804,0.143393,8.81155,
+A: joint LQR+SR,full,0.8,True,rim,False,,87.5847,55.4012,0.143708,8.77193,
+A: joint LQR+SR,full,0.85,True,rim,False,,87.8462,33.924,0.144142,8.73227,
+A: joint LQR+SR,full,0.9,True,rim,False,,87.7553,24.825,0.1438,8.68129,
+A: joint LQR+SR,full,0.95,True,rim,False,,87.5639,19.296,0.142675,8.62778,
+A: joint LQR+SR,full,1,True,rim,False,,87.8518,15.684,0.140527,8.60162,
+A: joint LQR+SR,full,1.05,True,rim,False,,87.6768,12.9,0.136904,8.62467,
+A: joint LQR+SR,full,1.1,True,rim,False,,87.5807,10.8,0.131929,8.69889,
+A: joint LQR+SR,full,1.15,True,rim,False,,88.0662,9.264,0.126153,8.815,
+A: joint LQR+SR,full,1.2,True,rim,False,,87.5265,7.856,0.11803,9.03173,
+A: joint LQR+SR,full,1.25,True,rim,False,,88.1922,6.884,0.112186,9.24379,
+A: joint LQR+SR,full,1.3,True,rim,False,,88.1409,5.984,0.103867,9.53408,
+F: friction-aware joint LQR+SR,full,0.1,False,,True,0.652,80,22.063,0.0606701,7.46913,0
+F: friction-aware joint LQR+SR,full,0.15,False,,True,0.633,80,12.8285,0.0404816,8.73212,0
+F: friction-aware joint LQR+SR,full,0.2,False,,True,0.611,80,7.85055,0.0283997,9.58463,0
+F: friction-aware joint LQR+SR,full,0.25,False,,True,0.587,80,14.2275,0.0369522,9.44182,0
+F: friction-aware joint LQR+SR,full,0.3,False,,True,0.556,80,24.2376,0.0461507,9.35364,0
+F: friction-aware joint LQR+SR,full,0.35,False,,True,0.509,80,36.4509,0.0555627,9.30548,0
+F: friction-aware joint LQR+SR,full,0.4,False,,True,0.42,80,48.6675,0.0685912,9.27055,0.005
+F: friction-aware joint LQR+SR,full,0.45,False,,True,0.249,80,60.6815,0.0872553,9.23069,0
+F: friction-aware joint LQR+SR,full,0.5,False,,True,0.479,80,75.1873,0.109608,9.23691,0
+F: friction-aware joint LQR+SR,full,0.55,False,,True,0.595,80,93.7611,0.13047,9.17812,0
+F: friction-aware joint LQR+SR,full,0.6,False,,True,0.734,80,112.21,0.13733,9.02044,0
+F: friction-aware joint LQR+SR,full,0.65,False,,True,0.78,80,140.898,0.142375,8.88047,0
+F: friction-aware joint LQR+SR,full,0.7,False,,True,0.724,80,174.026,0.143085,8.84839,0
+F: friction-aware joint LQR+SR,full,0.75,False,,True,1.055,80,177.804,0.143393,8.81155,0
+F: friction-aware joint LQR+SR,full,0.8,True,rim,False,,87.5847,55.4012,0.143708,8.77193,0
+F: friction-aware joint LQR+SR,full,0.85,True,rim,False,,87.8462,33.924,0.144142,8.73227,0
+F: friction-aware joint LQR+SR,full,0.9,True,rim,False,,87.7553,24.825,0.1438,8.68129,0
+F: friction-aware joint LQR+SR,full,0.95,True,rim,False,,87.5639,19.296,0.142675,8.62778,0
+F: friction-aware joint LQR+SR,full,1,True,rim,False,,87.8518,15.684,0.140527,8.60162,0.1
+F: friction-aware joint LQR+SR,full,1.05,True,rim,False,,87.6768,12.9,0.136904,8.62467,0.111111
+F: friction-aware joint LQR+SR,full,1.1,True,rim,False,,87.5807,10.8,0.131929,8.69889,0
+F: friction-aware joint LQR+SR,full,1.15,True,rim,False,,88.0662,9.264,0.126153,8.815,0
+F: friction-aware joint LQR+SR,full,1.2,True,rim,False,,87.5265,7.856,0.11803,9.03173,0
+F: friction-aware joint LQR+SR,full,1.25,True,rim,False,,88.1922,6.884,0.112186,9.24379,0
+F: friction-aware joint LQR+SR,full,1.3,True,rim,False,,88.1409,5.984,0.103867,9.53408,0
+R: LQR-kf+SR (tilt only),full2,0.1,False,,True,0.681,80,0,0.0679862,3.90001,
+R: LQR-kf+SR (tilt only),full2,0.15,False,,True,0.65,80,0,0.0313721,4.63682,
+R: LQR-kf+SR (tilt only),full2,0.2,False,,True,0.626,80,0,0.0224371,7.50986,
+R: LQR-kf+SR (tilt only),full2,0.25,False,,True,0.597,80,0,0.0286478,5.74444,
+R: LQR-kf+SR (tilt only),full2,0.3,False,,True,0.524,80,0,0.0428346,4.0432,
+R: LQR-kf+SR (tilt only),full2,0.35,False,,True,0.315,80,0,0.05867,3.20291,
+R: LQR-kf+SR (tilt only),full2,0.4,False,,True,0.512,80,0,0.0739548,3.7045,
+R: LQR-kf+SR (tilt only),full2,0.45,False,,True,0.677,80,0,0.0893456,4.20608,
+R: LQR-kf+SR (tilt only),full2,0.5,False,,True,0.844,80,0,0.118229,4.70766,
+R: LQR-kf+SR (tilt only),full2,0.55,False,,True,1.039,80,0,0.156107,4.18571,
+R: LQR-kf+SR (tilt only),full2,0.6,True,rim,False,,87.5033,0,0.0780597,5.42147,
+R: LQR-kf+SR (tilt only),full2,0.65,True,rim,False,,87.5573,0,0.0775513,5.65118,
+R: LQR-kf+SR (tilt only),full2,0.7,True,rim,False,,87.8168,0,0.0777493,5.88089,
+R: LQR-kf+SR (tilt only),full2,0.75,True,rim,False,,87.6851,0,0.0779688,6.1106,
+R: LQR-kf+SR (tilt only),full2,0.8,True,rim,False,,87.5339,0,0.0784467,6.34031,
+R: LQR-kf+SR (tilt only),full2,0.85,True,rim,False,,87.8729,0,0.0789699,6.57002,
+R: LQR-kf+SR (tilt only),full2,0.9,True,rim,False,,87.6151,0,0.0788656,6.79973,
+R: LQR-kf+SR (tilt only),full2,0.95,True,rim,False,,88.0714,0,0.0775695,7.02944,
+R: LQR-kf+SR (tilt only),full2,1,True,rim,False,,88.0685,0,0.0737498,7.23939,
+R: LQR-kf+SR (tilt only),full2,1.05,True,rim,False,,87.8212,0,0.0670503,7.29158,
+R: LQR-kf+SR (tilt only),full2,1.1,True,rim,False,,87.5414,0,0.0574948,7.34378,
+R: LQR-kf+SR (tilt only),full2,1.15,True,rim,False,,88.552,0,0.048536,7.39598,
+R: LQR-kf+SR (tilt only),full2,1.2,True,rim,False,,87.7079,0,0.0434718,7.44818,
+R: LQR-kf+SR (tilt only),full2,1.25,True,rim,False,,88.5426,0,0.0352391,7.50038,
+R: LQR-kf+SR (tilt only),full2,1.3,True,rim,False,,87.5335,0,0.0268842,7.55258,
+A: joint LQR+SR,full2,0.1,False,,True,0.656,80,21.9985,0.0981433,4.48838,
+A: joint LQR+SR,full2,0.15,False,,True,0.636,80,12.7898,0.0510587,7.47293,
+A: joint LQR+SR,full2,0.2,False,,True,0.613,80,7.79377,0.0289454,8.04809,
+A: joint LQR+SR,full2,0.25,False,,True,0.59,80,14.0614,0.03802,5.74496,
+A: joint LQR+SR,full2,0.3,False,,True,0.562,80,24.0237,0.0479526,4.04489,
+A: joint LQR+SR,full2,0.35,False,,True,0.52,80,36.27,0.0590352,4.25813,
+A: joint LQR+SR,full2,0.4,False,,True,0.444,80,48.3764,0.118975,3.59668,
+A: joint LQR+SR,full2,0.45,False,,True,0.244,80,60.6822,0.10412,4.09826,
+A: joint LQR+SR,full2,0.5,False,,True,0.467,80,75.3106,0.11127,4.59984,
+A: joint LQR+SR,full2,0.55,False,,True,0.594,80,93.4666,0.133612,5.10143,
+A: joint LQR+SR,full2,0.6,False,,True,0.727,80,114.096,0.141381,5.40544,
+A: joint LQR+SR,full2,0.65,False,,True,0.797,80,140.86,0.143811,5.63515,
+A: joint LQR+SR,full2,0.7,False,,True,0.737,80,174.024,0.144669,5.86486,
+A: joint LQR+SR,full2,0.75,False,,True,1.063,80,179.2,0.145748,6.09457,
+A: joint LQR+SR,full2,0.8,True,rim,False,,87.6539,52.6928,0.147036,6.32428,
+A: joint LQR+SR,full2,0.85,True,rim,False,,87.7129,32.841,0.148525,6.554,
+A: joint LQR+SR,full2,0.9,True,rim,False,,87.6624,24.209,0.150193,6.78371,
+A: joint LQR+SR,full2,0.95,True,rim,False,,87.8042,19.025,0.152031,7.01342,
+A: joint LQR+SR,full2,1,True,rim,False,,87.9229,15.441,0.153021,7.23934,
+A: joint LQR+SR,full2,1.05,True,rim,False,,87.5703,12.681,0.149311,7.29154,
+A: joint LQR+SR,full2,1.1,True,rim,False,,88.1942,10.8,0.140478,7.34374,
+A: joint LQR+SR,full2,1.15,True,rim,False,,87.6196,9.081,0.122552,7.39594,
+A: joint LQR+SR,full2,1.2,True,rim,False,,87.9632,7.856,0.106122,7.44814,
+A: joint LQR+SR,full2,1.25,True,rim,False,,88.558,6.884,0.100406,7.50034,
+A: joint LQR+SR,full2,1.3,True,rim,False,,88.4296,5.984,0.081691,7.55254,
+F: friction-aware joint LQR+SR,full2,0.1,False,,True,0.656,80,21.9985,0.0981433,4.48838,0
+F: friction-aware joint LQR+SR,full2,0.15,False,,True,0.636,80,12.7898,0.0510587,7.47293,0
+F: friction-aware joint LQR+SR,full2,0.2,False,,True,0.613,80,7.79377,0.0289454,8.04809,0
+F: friction-aware joint LQR+SR,full2,0.25,False,,True,0.59,80,14.0614,0.03802,5.74496,0
+F: friction-aware joint LQR+SR,full2,0.3,False,,True,0.562,80,24.0237,0.0479526,4.04489,0
+F: friction-aware joint LQR+SR,full2,0.35,False,,True,0.52,80,36.27,0.0590352,4.25813,0
+F: friction-aware joint LQR+SR,full2,0.4,False,,True,0.442,80,48.5448,0.109787,3.89652,0.005
+F: friction-aware joint LQR+SR,full2,0.45,False,,True,0.244,80,60.6822,0.10412,4.09826,0
+F: friction-aware joint LQR+SR,full2,0.5,False,,True,0.467,80,75.3106,0.11127,4.59984,0
+F: friction-aware joint LQR+SR,full2,0.55,False,,True,0.594,80,93.4666,0.133612,5.10143,0
+F: friction-aware joint LQR+SR,full2,0.6,False,,True,0.727,80,114.096,0.141381,5.40544,0
+F: friction-aware joint LQR+SR,full2,0.65,False,,True,0.797,80,140.86,0.143811,5.63515,0
+F: friction-aware joint LQR+SR,full2,0.7,False,,True,0.737,80,174.024,0.144669,5.86486,0
+F: friction-aware joint LQR+SR,full2,0.75,False,,True,1.063,80,179.2,0.145748,6.09457,0
+F: friction-aware joint LQR+SR,full2,0.8,True,rim,False,,87.6539,52.6928,0.147036,6.32428,0
+F: friction-aware joint LQR+SR,full2,0.85,True,rim,False,,87.7129,32.841,0.148525,6.554,0
+F: friction-aware joint LQR+SR,full2,0.9,True,rim,False,,87.6624,24.209,0.150193,6.78371,0
+F: friction-aware joint LQR+SR,full2,0.95,True,rim,False,,87.8042,19.025,0.152031,7.01342,0
+F: friction-aware joint LQR+SR,full2,1,True,rim,False,,87.9229,15.441,0.153021,7.23934,0.1
+F: friction-aware joint LQR+SR,full2,1.05,True,rim,False,,87.5703,12.681,0.149311,7.29154,0.111111
+F: friction-aware joint LQR+SR,full2,1.1,True,rim,False,,88.1942,10.8,0.140478,7.34374,0
+F: friction-aware joint LQR+SR,full2,1.15,True,rim,False,,87.6196,9.081,0.122552,7.39594,0
+F: friction-aware joint LQR+SR,full2,1.2,True,rim,False,,87.9632,7.856,0.106122,7.44814,0
+F: friction-aware joint LQR+SR,full2,1.25,True,rim,False,,88.558,6.884,0.100406,7.50034,0
+F: friction-aware joint LQR+SR,full2,1.3,True,rim,False,,88.4296,5.984,0.081691,7.55254,0

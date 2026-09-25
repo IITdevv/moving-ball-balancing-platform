@@ -16,7 +16,10 @@ merged into `main` and never changes the frozen baseline (`python/bbp`, `matlab/
 | **Entry gate** | With the planned carriage the joint engine reproduces the frozen engine to ≤ 1e-12 m on 6 cases (both servo models, noise, dropouts, a t = 0⁺ failure) |
 | `python/bbp_int/controllers_joint.py` | Hierarchical planner (B) around the frozen tray controller; joint LQR (A) on [x, vx, Xc, Vc] with (alpha, a_c); both tell the frozen estimator the applied commands |
 | **E2 capture** (`e2_results.md`) | Joint LQR+SR captures 0.10–0.50 m/s under both servo models (tilt-only: 0.10–0.40 / 0.15–0.35) and settles faster, but raises max friction demand (0.144 vs 0.077; 0.178 vs 0.145). **Mixed against the pre-set rule**; hierarchical planner not robust |
-| Next | E2b (friction-aware joint weighting), E2c (estimator start-up), E1 transport, carriage level 1 |
+| E2c/E2b plan (`e2c_e2b_plan.md`) | Pre-registered before running (commit `1679ded`) |
+| **E2c** (`e2c_results.md`) | Fair two-frame start: tilt-only 0.60 / 0.55 m/s, joint LQR+SR 0.75 / 0.75; the coordinated advantage remains in full; A still **mixed** (friction criterion met only with the 2nd-order servo) |
+| **E2b** (`e2b_results.md`) | Friction-aware filter (μ ≤ 0.15, N/m ≥ 2): identical to the joint LQR (filter active ≤ 0.5 % of steps) because the unconstrained joint LQR already stays within budget after a fair start; **mixed** under the unchanged rule. The remaining friction difference is the physical price of extra deceleration |
+| Next | E1 coordinated transport (agreed order); optional E2d trade-off map (tighter budgets) |
 
 ## Run
 ```bash
