@@ -1,0 +1,301 @@
+controller,servo,v0,failed,fail_reason,captured,settle_5mm_s,peak_x_mm,travel_used_mm,Xc_final_mm,mu_req_max,N_min,tilt_peak_deg,ac_peak
+R: LQR-kf (tilt only),full,0.1,True,contact,False,,80,0,0,1e+06,-3.31617,0,0
+R: LQR-kf (tilt only),full,0.15,True,contact,False,,80,0,0,1e+06,-3.93455,0,0
+R: LQR-kf (tilt only),full,0.2,True,contact,False,,80,0,0,1e+06,-4.55292,0,0
+R: LQR-kf (tilt only),full,0.25,True,contact,False,,80,0,0,1e+06,-5.17129,0,0
+R: LQR-kf (tilt only),full,0.3,True,contact,False,,80,0,0,1e+06,-5.78966,0,0
+R: LQR-kf (tilt only),full,0.35,True,contact,False,,80,0,0,1e+06,-6.40803,0,0
+R: LQR-kf (tilt only),full,0.4,True,contact,False,,80,0,0,1e+06,-7.0264,0,0
+R: LQR-kf (tilt only),full,0.45,True,contact,False,,80,0,0,1e+06,-7.64477,0,0
+R: LQR-kf (tilt only),full,0.5,True,contact,False,,80,0,0,1e+06,-8.26314,0,0
+R: LQR-kf (tilt only),full,0.55,True,contact,False,,80,0,0,1e+06,-8.88151,0,0
+R: LQR-kf (tilt only),full,0.6,True,contact,False,,80,0,0,1e+06,-9.49988,0,0
+R: LQR-kf (tilt only),full,0.65,True,contact,False,,80,0,0,1e+06,-10.1183,0,0
+R: LQR-kf (tilt only),full,0.7,True,contact,False,,80,0,0,1e+06,-10.7366,0,0
+R: LQR-kf (tilt only),full,0.75,True,contact,False,,80,0,0,1e+06,-11.355,0,0
+R: LQR-kf (tilt only),full,0.8,True,contact,False,,80,0,0,1e+06,-11.9734,0,0
+R: LQR-kf (tilt only),full,0.85,True,contact,False,,80,0,0,1e+06,-12.5917,0,0
+R: LQR-kf (tilt only),full,0.9,True,contact,False,,80,0,0,1e+06,-13.2101,0,0
+R: LQR-kf (tilt only),full,0.95,True,contact,False,,80,0,0,1e+06,-13.8285,0,0
+R: LQR-kf (tilt only),full,1,True,contact,False,,80,0,0,1e+06,-14.4469,0,0
+R: LQR-kf (tilt only),full,1.05,True,contact,False,,80,0,0,1e+06,-15.0652,0,0
+R: LQR-kf (tilt only),full,1.1,True,contact,False,,80,0,0,1e+06,-15.6836,0,0
+R: LQR-kf (tilt only),full,1.15,True,contact,False,,80,0,0,1e+06,-16.302,0,0
+R: LQR-kf (tilt only),full,1.2,True,contact,False,,80,0,0,1e+06,-16.9203,0,0
+R: LQR-kf (tilt only),full,1.25,True,contact,False,,80,0,0,1e+06,-17.5387,0,0
+R: LQR-kf (tilt only),full,1.3,True,contact,False,,80,0,0,1e+06,-18.1571,0,0
+R: LQR-kf+SR (tilt only),full,0.1,False,,True,0.535,80,0,0,0.0498987,5.01686,8.86561,0
+R: LQR-kf+SR (tilt only),full,0.15,False,,True,0.548,80,0,0,0.049792,4.96094,9.66614,0
+R: LQR-kf+SR (tilt only),full,0.2,False,,True,0.765,80,0,0,0.0682158,4.96194,13.426,0
+R: LQR-kf+SR (tilt only),full,0.25,False,,True,0.857,80,0,0,0.0750088,5.16016,14.5905,0
+R: LQR-kf+SR (tilt only),full,0.3,False,,True,0.965,80,0,0,0.0764699,5.3615,14.9311,0
+R: LQR-kf+SR (tilt only),full,0.35,False,,True,1.065,80,0,0,0.0765535,5.57642,14.9682,0
+R: LQR-kf+SR (tilt only),full,0.4,False,,True,1.112,80.8251,0,0,0.0765973,5.88376,14.9917,0
+R: LQR-kf+SR (tilt only),full,0.45,True,rim,False,,87.5913,0,0,0.0766378,6.2898,14.943,0
+R: LQR-kf+SR (tilt only),full,0.5,True,rim,False,,87.5916,0,0,0.076627,6.34592,14.8206,0
+R: LQR-kf+SR (tilt only),full,0.55,True,rim,False,,87.8107,0,0,0.076039,6.25218,14.4043,0
+R: LQR-kf+SR (tilt only),full,0.6,True,rim,False,,87.907,0,0,0.0738583,6.15843,13.7069,0
+R: LQR-kf+SR (tilt only),full,0.65,True,rim,False,,87.9665,0,0,0.0686798,6.06468,12.7021,0
+R: LQR-kf+SR (tilt only),full,0.7,True,rim,False,,88.1757,0,0,0.05884,5.97093,11.3961,0
+R: LQR-kf+SR (tilt only),full,0.75,True,rim,False,,87.5052,0,0,0.0449571,5.87718,9.72986,0
+R: LQR-kf+SR (tilt only),full,0.8,True,rim,False,,88.2194,0,0,0.0316519,5.78344,8.16535,0
+R: LQR-kf+SR (tilt only),full,0.85,True,rim,False,,87.564,0,0,0.0192786,5.68969,6.54404,0
+R: LQR-kf+SR (tilt only),full,0.9,True,rim,False,,88.4481,0,0,0.0193077,5.59594,5.10241,0
+R: LQR-kf+SR (tilt only),full,0.95,True,rim,False,,88.4363,0,0,0.0193368,5.50219,3.88801,0
+R: LQR-kf+SR (tilt only),full,1,True,rim,False,,88.5394,0,0,0.0193659,5.40844,3.49564,0
+R: LQR-kf+SR (tilt only),full,1.05,True,rim,False,,87.835,0,0,0.019395,5.3147,3.49564,0
+R: LQR-kf+SR (tilt only),full,1.1,True,rim,False,,87.5431,0,0,0.0194241,5.22095,3.49564,0
+R: LQR-kf+SR (tilt only),full,1.15,True,rim,False,,87.7398,0,0,0.0194533,5.1272,3.49564,0
+R: LQR-kf+SR (tilt only),full,1.2,True,rim,False,,88.6087,0,0,0.0194824,5.03345,3.49564,0
+R: LQR-kf+SR (tilt only),full,1.25,True,rim,False,,87.7365,0,0,0.0195115,4.9397,3.49564,0
+R: LQR-kf+SR (tilt only),full,1.3,True,rim,False,,87.6257,0,0,0.0185399,4.97732,3.35261,0
+"B: hierarchical, LQR-kf",full,0.1,True,contact,False,,80,0,0,1e+06,-3.31617,0,0
+"B: hierarchical, LQR-kf",full,0.15,True,contact,False,,80,0,0,1e+06,-3.93455,0,0
+"B: hierarchical, LQR-kf",full,0.2,True,contact,False,,80,0,0,1e+06,-4.55292,0,0
+"B: hierarchical, LQR-kf",full,0.25,True,contact,False,,80,0,0,1e+06,-5.17129,0,0
+"B: hierarchical, LQR-kf",full,0.3,True,contact,False,,80,0,0,1e+06,-5.78966,0,0
+"B: hierarchical, LQR-kf",full,0.35,True,contact,False,,80,0,0,1e+06,-6.40803,0,0
+"B: hierarchical, LQR-kf",full,0.4,True,contact,False,,80,0,0,1e+06,-7.0264,0,0
+"B: hierarchical, LQR-kf",full,0.45,True,contact,False,,80,0,0,1e+06,-7.64477,0,0
+"B: hierarchical, LQR-kf",full,0.5,True,contact,False,,80,0,0,1e+06,-8.26314,0,0
+"B: hierarchical, LQR-kf",full,0.55,True,contact,False,,80,0,0,1e+06,-8.88151,0,0
+"B: hierarchical, LQR-kf",full,0.6,True,contact,False,,80,0,0,1e+06,-9.49988,0,0
+"B: hierarchical, LQR-kf",full,0.65,True,contact,False,,80,0,0,1e+06,-10.1183,0,0
+"B: hierarchical, LQR-kf",full,0.7,True,contact,False,,80,0,0,1e+06,-10.7366,0,0
+"B: hierarchical, LQR-kf",full,0.75,True,contact,False,,80,0,0,1e+06,-11.355,0,0
+"B: hierarchical, LQR-kf",full,0.8,True,contact,False,,80,0,0,1e+06,-11.9734,0,0
+"B: hierarchical, LQR-kf",full,0.85,True,contact,False,,80,0,0,1e+06,-12.5917,0,0
+"B: hierarchical, LQR-kf",full,0.9,True,contact,False,,80,0,0,1e+06,-13.2101,0,0
+"B: hierarchical, LQR-kf",full,0.95,True,contact,False,,80,0,0,1e+06,-13.8285,0,0
+"B: hierarchical, LQR-kf",full,1,True,contact,False,,80,0,0,1e+06,-14.4469,0,0
+"B: hierarchical, LQR-kf",full,1.05,True,contact,False,,80,0,0,1e+06,-15.0652,0,0
+"B: hierarchical, LQR-kf",full,1.1,True,contact,False,,80,0,0,1e+06,-15.6836,0,0
+"B: hierarchical, LQR-kf",full,1.15,True,contact,False,,80,0,0,1e+06,-16.302,0,0
+"B: hierarchical, LQR-kf",full,1.2,True,contact,False,,80,0,0,1e+06,-16.9203,0,0
+"B: hierarchical, LQR-kf",full,1.25,True,contact,False,,80,0,0,1e+06,-17.5387,0,0
+"B: hierarchical, LQR-kf",full,1.3,True,contact,False,,80,0,0,1e+06,-18.1571,0,0
+"B: hierarchical, LQR-kf+SR",full,0.1,False,,True,0.535,80,0,0,0.0498987,5.01686,8.86561,0
+"B: hierarchical, LQR-kf+SR",full,0.15,False,,True,0.548,80,0,0,0.049792,4.96094,9.66614,0
+"B: hierarchical, LQR-kf+SR",full,0.2,False,,True,0.765,80,0,0,0.0682158,4.96194,13.426,0
+"B: hierarchical, LQR-kf+SR",full,0.25,False,,True,0.857,80,0,0,0.0750088,5.16016,14.5905,0
+"B: hierarchical, LQR-kf+SR",full,0.3,False,,True,0.965,80,0,0,0.0764699,5.3615,14.9311,0
+"B: hierarchical, LQR-kf+SR",full,0.35,False,,True,1.065,80,0,0,0.0765535,5.57642,14.9682,0
+"B: hierarchical, LQR-kf+SR",full,0.4,False,,True,1.286,80,54.8705,0.756081,0.143318,5.88376,14.8988,2
+"B: hierarchical, LQR-kf+SR",full,0.45,False,,True,1.362,80,83.3123,1.09382,0.143585,6.2898,14.8794,2
+"B: hierarchical, LQR-kf+SR",full,0.5,False,,True,1.555,80,152.366,2.1711,0.143872,6.34592,14.9131,2
+"B: hierarchical, LQR-kf+SR",full,0.55,True,rim,False,,87.6069,20.121,20.121,0.144803,6.25218,14.7578,2
+"B: hierarchical, LQR-kf+SR",full,0.6,True,rim,False,,87.6773,12.681,12.681,0.14598,6.15843,14.1547,2
+"B: hierarchical, LQR-kf+SR",full,0.65,True,rim,False,,87.507,11.001,11.001,0.145843,6.06468,13.2976,2
+"B: hierarchical, LQR-kf+SR",full,0.7,True,rim,False,,87.6083,6.729,6.729,0.139921,5.97093,11.8981,2
+"B: hierarchical, LQR-kf+SR",full,0.75,True,rim,False,,87.5796,4.281,4.281,0.124588,5.87718,10.1554,2
+"B: hierarchical, LQR-kf+SR",full,0.8,True,rim,False,,87.8524,5.289,5.289,0.110334,5.78344,8.73978,2
+"B: hierarchical, LQR-kf+SR",full,0.85,True,rim,False,,87.6433,3.716,3.716,0.094074,5.68969,6.95688,2
+"B: hierarchical, LQR-kf+SR",full,0.9,True,rim,False,,87.5298,2.649,2.649,0.0711114,5.59594,5.27907,2
+"B: hierarchical, LQR-kf+SR",full,0.95,True,rim,False,,88.0621,1.9488,1.9488,0.0583022,5.50219,4.01836,1.6
+"B: hierarchical, LQR-kf+SR",full,1,True,rim,False,,87.5536,1.38,1.38,0.0421164,5.40844,3.49564,1.6
+"B: hierarchical, LQR-kf+SR",full,1.05,True,rim,False,,88.404,2.3208,2.3208,0.0489482,5.3147,3.49564,1.6
+"B: hierarchical, LQR-kf+SR",full,1.1,True,rim,False,,88.5854,1.8112,1.8112,0.0407748,5.22095,3.49564,1.6
+"B: hierarchical, LQR-kf+SR",full,1.15,True,rim,False,,87.9761,1.38,1.38,0.0306436,5.1272,3.49564,1.6
+"B: hierarchical, LQR-kf+SR",full,1.2,True,rim,False,,87.8434,1.0726,1.0726,0.0260721,5.03345,3.49564,1.2
+"B: hierarchical, LQR-kf+SR",full,1.25,True,rim,False,,88.4336,0.8536,0.8536,0.0224567,4.9397,3.49564,1.2
+"B: hierarchical, LQR-kf+SR",full,1.3,True,rim,False,,88.5077,0.6646,0.6646,0.0193877,4.97732,3.35261,1.2
+A: joint LQR,full,0.1,False,,True,0.603,80,23.1606,0.16853,0.125533,1.68388,5.44249,1.6
+A: joint LQR,full,0.15,False,,True,0.495,80,20.2641,0.168767,0.161804,1.30641,5.14155,1.6
+A: joint LQR,full,0.2,True,slip,False,,80,0,0,0.22755,0.92895,0,0.4
+A: joint LQR,full,0.25,True,slip,False,,80,0,0,0.383297,0.551485,0,0.4
+A: joint LQR,full,0.3,True,slip,False,,80,0,0,1.21471,0.17402,0,0.4
+A: joint LQR,full,0.35,True,contact,False,,80,0,0,1e+06,-0.203445,0,0.4
+A: joint LQR,full,0.4,True,contact,False,,80,0,0,1e+06,-0.58091,0,0.4
+A: joint LQR,full,0.45,True,contact,False,,80,0,0,1e+06,-0.958375,0,0.4
+A: joint LQR,full,0.5,True,contact,False,,80,0,0,1e+06,-1.33584,0,0.4
+A: joint LQR,full,0.55,True,contact,False,,80,0,0,1e+06,-1.71331,0,0.4
+A: joint LQR,full,0.6,True,contact,False,,80,0,0,1e+06,-2.09077,0,0.4
+A: joint LQR,full,0.65,True,contact,False,,80,0,0,1e+06,-2.46824,0,0.4
+A: joint LQR,full,0.7,True,contact,False,,80,0,0,1e+06,-2.8457,0,0.4
+A: joint LQR,full,0.75,True,contact,False,,80,0,0,1e+06,-3.22317,0,0.4
+A: joint LQR,full,0.8,True,contact,False,,80,0,0,1e+06,-3.60063,0,0.4
+A: joint LQR,full,0.85,True,contact,False,,80,0,0,1e+06,-3.9781,0,0.4
+A: joint LQR,full,0.9,True,contact,False,,80,0,0,1e+06,-4.35556,0,0.4
+A: joint LQR,full,0.95,True,contact,False,,80,0,0,1e+06,-4.73303,0,0.4
+A: joint LQR,full,1,True,contact,False,,80,0,0,1e+06,-5.11049,0,0.4
+A: joint LQR,full,1.05,True,contact,False,,80,0,0,1e+06,-5.48796,0,0.4
+A: joint LQR,full,1.1,True,contact,False,,80,0,0,1e+06,-5.86542,0,0.4
+A: joint LQR,full,1.15,True,contact,False,,80,0,0,1e+06,-6.24289,0,0.4
+A: joint LQR,full,1.2,True,contact,False,,80,0,0,1e+06,-6.62035,0,0.4
+A: joint LQR,full,1.25,True,contact,False,,80,0,0,1e+06,-6.99782,0,0.4
+A: joint LQR,full,1.3,True,contact,False,,80,0,0,1e+06,-7.37528,0,0.4
+A: joint LQR+SR,full,0.1,False,,True,0.56,80,24.5826,0.166467,0.0888124,6.04414,5.69921,1.6
+A: joint LQR+SR,full,0.15,False,,True,0.401,80,20.0915,0.165442,0.0847325,6.2332,5.0537,1.60678
+A: joint LQR+SR,full,0.2,False,,True,0.271,80,19.9364,0.165988,0.0932944,6.45021,6.90068,2
+A: joint LQR+SR,full,0.25,False,,True,0.479,80,24.1535,0.163593,0.102595,6.68085,8.51472,2
+A: joint LQR+SR,full,0.3,False,,True,0.547,80,38.0156,0.160226,0.114016,6.69962,10.3146,2
+A: joint LQR+SR,full,0.35,False,,True,0.635,80,55.6588,0.154734,0.12873,6.60587,12.6859,2
+A: joint LQR+SR,full,0.4,False,,True,0.688,80,78.9773,0.140535,0.14177,6.51212,14.3579,2
+A: joint LQR+SR,full,0.45,False,,True,0.84,80,99.2062,0.127283,0.143429,6.41837,14.7638,2
+A: joint LQR+SR,full,0.5,False,,True,0.752,80,135.152,0.0831706,0.144332,6.32463,14.9473,2
+A: joint LQR+SR,full,0.55,True,rim,False,,87.6645,8.42,4.353,0.145538,6.23088,14.4873,2
+A: joint LQR+SR,full,0.6,True,rim,False,,87.785,7.74723,-1.70371,0.146195,6.13713,13.6062,2
+A: joint LQR+SR,full,0.65,True,rim,False,,87.6721,6.00748,-1.13692,0.143707,6.04338,12.5842,2
+A: joint LQR+SR,full,0.7,True,rim,False,,87.6768,4.6226,-0.179389,0.136395,5.94963,11.3048,2
+A: joint LQR+SR,full,0.75,True,rim,False,,87.8242,3.54244,0.719273,0.122871,5.85589,9.84027,2
+A: joint LQR+SR,full,0.8,True,rim,False,,87.8583,2.71899,1.57736,0.107299,5.81847,8.47823,2
+A: joint LQR+SR,full,0.85,True,rim,False,,87.5931,2.5066,0.8,0.097119,5.89669,7.4031,2
+A: joint LQR+SR,full,0.9,True,rim,False,,88.2095,2.5066,-0.22,0.0881794,5.98276,6.43934,2
+A: joint LQR+SR,full,0.95,True,rim,False,,87.7704,2.5066,-1.04,0.0793019,6.07667,5.66148,2
+A: joint LQR+SR,full,1,True,rim,False,,88.2182,2.5066,-1.552,0.0658478,6.17841,4.97931,2
+A: joint LQR+SR,full,1.05,True,rim,False,,87.8425,2.5066,-1.9392,0.0597551,6.288,4.37815,1.6
+A: joint LQR+SR,full,1.1,True,rim,False,,87.7775,2.5066,-2.1912,0.0514219,6.40544,4.02193,1.6
+A: joint LQR+SR,full,1.15,True,rim,False,,88.1342,2.5066,-2.3448,0.0427562,6.53071,3.63108,1.6
+A: joint LQR+SR,full,1.2,True,rim,False,,87.9019,2.5066,-2.4426,0.0417505,6.66383,3.32859,1.2
+A: joint LQR+SR,full,1.25,True,rim,False,,88.3704,2.5066,-2.4896,0.0376573,6.82162,3.29799,1.2
+A: joint LQR+SR,full,1.3,True,rim,False,,88.3115,2.5066,-2.5066,0.0342415,7.17707,3.4806,1.2
+R: LQR-kf (tilt only),full2,0.1,True,slip,False,,80,0,0,0.630014,0.393698,4.0023,0
+R: LQR-kf (tilt only),full2,0.15,True,contact,False,,80,0,0,1e+06,-1.06445,4.00185,0
+R: LQR-kf (tilt only),full2,0.2,True,contact,False,,80,0,0,1e+06,-2.48889,4.0014,0
+R: LQR-kf (tilt only),full2,0.25,True,contact,False,,80,0,0,1e+06,-3.87963,4.00096,0
+R: LQR-kf (tilt only),full2,0.3,True,contact,False,,80,0,0,1e+06,-5.23666,4.00051,0
+R: LQR-kf (tilt only),full2,0.35,True,contact,False,,80,0,0,1e+06,-6.55999,4.00006,0
+R: LQR-kf (tilt only),full2,0.4,True,contact,False,,80,0,0,1e+06,-7.84961,3.99962,0
+R: LQR-kf (tilt only),full2,0.45,True,contact,False,,80,0,0,1e+06,-9.10553,3.99917,0
+R: LQR-kf (tilt only),full2,0.5,True,contact,False,,80,0,0,1e+06,-10.3277,3.99872,0
+R: LQR-kf (tilt only),full2,0.55,True,contact,False,,80,0,0,1e+06,-11.5162,3.99827,0
+R: LQR-kf (tilt only),full2,0.6,True,contact,False,,80,0,0,1e+06,-12.6711,3.99783,0
+R: LQR-kf (tilt only),full2,0.65,True,contact,False,,80,0,0,1e+06,-13.7922,3.99738,0
+R: LQR-kf (tilt only),full2,0.7,True,contact,False,,80,0,0,1e+06,-14.8795,3.99693,0
+R: LQR-kf (tilt only),full2,0.75,True,contact,False,,80,0,0,1e+06,-15.9332,3.99649,0
+R: LQR-kf (tilt only),full2,0.8,True,contact,False,,80,0,0,1e+06,-16.9532,3.99604,0
+R: LQR-kf (tilt only),full2,0.85,True,contact,False,,80,0,0,1e+06,-17.9395,3.99559,0
+R: LQR-kf (tilt only),full2,0.9,True,contact,False,,80,0,0,1e+06,-18.8921,3.99515,0
+R: LQR-kf (tilt only),full2,0.95,True,contact,False,,80,0,0,1e+06,-19.8109,3.9947,0
+R: LQR-kf (tilt only),full2,1,True,contact,False,,80,0,0,1e+06,-20.6961,3.99425,0
+R: LQR-kf (tilt only),full2,1.05,True,slip,False,,80,0,0,0.301359,0.5677,3.74483,0
+R: LQR-kf (tilt only),full2,1.1,True,slip,False,,80,0,0,0.218197,0.839117,3.48426,0
+R: LQR-kf (tilt only),full2,1.15,True,slip,False,,80,0,0,0.476555,0.372434,3.48426,0
+R: LQR-kf (tilt only),full2,1.2,True,slip,False,,80,0,0,0.254804,0.739568,3.22439,0
+R: LQR-kf (tilt only),full2,1.25,True,slip,False,,80,0,0,0.694943,0.263585,3.22439,0
+R: LQR-kf (tilt only),full2,1.3,True,slip,False,,80,0,0,0.2584,0.746507,2.96596,0
+R: LQR-kf+SR (tilt only),full2,0.1,True,slip,False,,80,0,0,0.239616,1.70258,9.38577,0
+R: LQR-kf+SR (tilt only),full2,0.15,False,,True,0.352,80,0,0,0.141857,2.89059,10.4035,0
+R: LQR-kf+SR (tilt only),full2,0.2,False,,True,0.74,80,0,0,0.105336,4.14442,14.2928,0
+R: LQR-kf+SR (tilt only),full2,0.25,False,,True,0.851,80,0,0,0.0937587,4.87772,14.9086,0
+R: LQR-kf+SR (tilt only),full2,0.3,False,,True,0.999,80,0,0,0.145056,4.87212,14.9954,0
+R: LQR-kf+SR (tilt only),full2,0.35,False,,True,1.089,80,0,0,0.131995,5.01045,14.9989,0
+R: LQR-kf+SR (tilt only),full2,0.4,True,slip,False,,81.4732,0,0,0.28495,2.47474,14.9999,0
+R: LQR-kf+SR (tilt only),full2,0.45,True,rim,False,,87.5657,0,0,0.0781617,6.5235,14.9958,0
+R: LQR-kf+SR (tilt only),full2,0.5,True,rim,False,,87.7839,0,0,0.0786286,6.63006,14.9689,0
+R: LQR-kf+SR (tilt only),full2,0.55,True,rim,False,,87.5099,0,0,0.0799967,6.83298,14.7537,0
+R: LQR-kf+SR (tilt only),full2,0.6,True,rim,False,,87.6932,0,0,0.0815417,7.0359,14.1664,0
+R: LQR-kf+SR (tilt only),full2,0.65,True,rim,False,,88.015,0,0,0.0759634,7.23882,13.0911,0
+R: LQR-kf+SR (tilt only),full2,0.7,True,rim,False,,87.9289,0,0,0.0514984,7.44175,11.5034,0
+R: LQR-kf+SR (tilt only),full2,0.75,True,rim,False,,87.7815,0,0,0.0334986,7.54888,9.68249,0
+R: LQR-kf+SR (tilt only),full2,0.8,True,rim,False,,88.3551,0,0,0.0221962,7.48768,7.92853,0
+R: LQR-kf+SR (tilt only),full2,0.85,True,rim,False,,87.5591,0,0,0.0216848,7.42313,6.07787,0
+R: LQR-kf+SR (tilt only),full2,0.9,True,rim,False,,88.3839,0,0,0.0211986,7.35622,4.61768,0
+R: LQR-kf+SR (tilt only),full2,0.95,True,rim,False,,88.2876,0,0,0.0207357,7.28341,3.79964,0
+R: LQR-kf+SR (tilt only),full2,1,True,rim,False,,88.3381,0,0,0.020501,7.20856,3.79964,0
+R: LQR-kf+SR (tilt only),full2,1.05,True,rim,False,,87.6153,0,0,0.0205236,7.12961,3.79964,0
+R: LQR-kf+SR (tilt only),full2,1.1,True,rim,False,,88.4433,0,0,0.0205461,7.047,3.79964,0
+R: LQR-kf+SR (tilt only),full2,1.15,True,rim,False,,88.6803,0,0,0.0205686,6.96172,3.79964,0
+R: LQR-kf+SR (tilt only),full2,1.2,True,rim,False,,88.3536,0,0,0.020591,6.87173,3.79964,0
+R: LQR-kf+SR (tilt only),full2,1.25,True,rim,False,,88.7604,0,0,0.0206134,6.77991,3.79964,0
+R: LQR-kf+SR (tilt only),full2,1.3,True,rim,False,,88.6985,0,0,0.0194697,6.80385,3.59891,0
+"B: hierarchical, LQR-kf",full2,0.1,True,slip,False,,80,0,0,0.630014,0.393698,4.0023,0
+"B: hierarchical, LQR-kf",full2,0.15,True,contact,False,,80,0,0,1e+06,-1.06445,4.00185,0
+"B: hierarchical, LQR-kf",full2,0.2,True,contact,False,,80,0,0,1e+06,-2.48889,4.0014,0
+"B: hierarchical, LQR-kf",full2,0.25,True,contact,False,,80,0,0,1e+06,-3.87963,4.00096,0
+"B: hierarchical, LQR-kf",full2,0.3,True,contact,False,,80,0,0,1e+06,-5.23666,4.00051,0
+"B: hierarchical, LQR-kf",full2,0.35,True,contact,False,,80,0,0,1e+06,-6.55999,4.00006,0
+"B: hierarchical, LQR-kf",full2,0.4,True,contact,False,,80,0,0,1e+06,-7.84961,3.99962,0
+"B: hierarchical, LQR-kf",full2,0.45,True,contact,False,,80,0,0,1e+06,-9.10553,3.99917,0
+"B: hierarchical, LQR-kf",full2,0.5,True,contact,False,,80,0,0,1e+06,-10.3277,3.99872,0
+"B: hierarchical, LQR-kf",full2,0.55,True,contact,False,,80,0,0,1e+06,-11.5162,3.99827,0
+"B: hierarchical, LQR-kf",full2,0.6,True,contact,False,,80,0,0,1e+06,-12.6711,3.99783,0
+"B: hierarchical, LQR-kf",full2,0.65,True,contact,False,,80,0,0,1e+06,-13.7922,3.99738,0
+"B: hierarchical, LQR-kf",full2,0.7,True,contact,False,,80,0,0,1e+06,-14.8795,3.99693,0
+"B: hierarchical, LQR-kf",full2,0.75,True,contact,False,,80,0,0,1e+06,-15.9332,3.99649,0
+"B: hierarchical, LQR-kf",full2,0.8,True,contact,False,,80,0,0,1e+06,-16.9532,3.99604,0
+"B: hierarchical, LQR-kf",full2,0.85,True,contact,False,,80,0,0,1e+06,-17.9395,3.99559,0
+"B: hierarchical, LQR-kf",full2,0.9,True,contact,False,,80,0,0,1e+06,-18.8921,3.99515,0
+"B: hierarchical, LQR-kf",full2,0.95,True,contact,False,,80,0,0,1e+06,-19.8109,3.9947,0
+"B: hierarchical, LQR-kf",full2,1,True,contact,False,,80,0,0,1e+06,-20.6961,3.99425,0
+"B: hierarchical, LQR-kf",full2,1.05,True,slip,False,,80,0,0,0.301359,0.5677,3.74483,0
+"B: hierarchical, LQR-kf",full2,1.1,True,slip,False,,80,0,0,0.218197,0.839117,3.48426,0
+"B: hierarchical, LQR-kf",full2,1.15,True,slip,False,,80,0,0,0.476555,0.372434,3.48426,0
+"B: hierarchical, LQR-kf",full2,1.2,True,slip,False,,80,0,0,0.254804,0.739568,3.22439,0
+"B: hierarchical, LQR-kf",full2,1.25,True,slip,False,,80,0,0,0.694943,0.263585,3.22439,0
+"B: hierarchical, LQR-kf",full2,1.3,True,slip,False,,80,0,0,0.2584,0.746507,2.96596,0
+"B: hierarchical, LQR-kf+SR",full2,0.1,True,slip,False,,80,0,0,0.239616,1.70258,9.38577,0
+"B: hierarchical, LQR-kf+SR",full2,0.15,False,,True,0.352,80,0,0,0.141857,2.89059,10.4035,0
+"B: hierarchical, LQR-kf+SR",full2,0.2,False,,True,0.74,80,0,0,0.105336,4.14442,14.2928,0
+"B: hierarchical, LQR-kf+SR",full2,0.25,False,,True,0.851,80,0,0,0.0937587,4.87772,14.9086,0
+"B: hierarchical, LQR-kf+SR",full2,0.3,False,,True,0.999,80,0,0,0.145056,4.87212,14.9954,0
+"B: hierarchical, LQR-kf+SR",full2,0.35,False,,True,1.089,80,0,0,0.131995,5.01045,14.9989,0
+"B: hierarchical, LQR-kf+SR",full2,0.4,True,slip,False,,80,15.0164,15.0164,0.22982,4.03495,14.9909,2
+"B: hierarchical, LQR-kf+SR",full2,0.45,True,slip,False,,80,20.6808,20.6808,0.201646,5.78582,14.9947,2
+"B: hierarchical, LQR-kf+SR",full2,0.5,True,slip,False,,80,33.5608,33.5608,0.341521,3.38126,14.9926,2
+"B: hierarchical, LQR-kf+SR",full2,0.55,True,rim,False,,87.6679,18.489,18.489,0.153881,6.83298,14.94,2
+"B: hierarchical, LQR-kf+SR",full2,0.6,True,rim,False,,87.57,12.036,12.036,0.158354,7.0359,14.5607,2
+"B: hierarchical, LQR-kf+SR",full2,0.65,True,rim,False,,87.8345,10.8,10.8,0.163218,7.23882,13.7741,2
+"B: hierarchical, LQR-kf+SR",full2,0.7,True,rim,False,,87.5552,6.576,6.576,0.14071,7.44175,12.1137,2
+"B: hierarchical, LQR-kf+SR",full2,0.75,True,rim,False,,87.9127,4.281,4.281,0.112653,7.54888,10.2079,2
+"B: hierarchical, LQR-kf+SR",full2,0.8,True,rim,False,,88.0255,5.289,5.289,0.0818251,7.48768,8.53038,2
+"B: hierarchical, LQR-kf+SR",full2,0.85,True,rim,False,,87.6744,3.716,3.716,0.0603506,7.42313,6.5633,2
+"B: hierarchical, LQR-kf+SR",full2,0.9,True,rim,False,,88.3821,2.736,2.736,0.0477997,7.35622,4.93214,2
+"B: hierarchical, LQR-kf+SR",full2,0.95,True,rim,False,,87.9244,1.9488,1.9488,0.0334422,7.28341,3.79964,1.6
+"B: hierarchical, LQR-kf+SR",full2,1,True,rim,False,,88.3904,1.4368,1.4368,0.0242449,7.20856,3.79964,1.6
+"B: hierarchical, LQR-kf+SR",full2,1.05,True,rim,False,,88.2055,2.3208,2.3208,0.0317261,7.12961,3.79964,1.6
+"B: hierarchical, LQR-kf+SR",full2,1.1,True,rim,False,,88.3243,1.8112,1.8112,0.0211485,7.047,3.79964,1.6
+"B: hierarchical, LQR-kf+SR",full2,1.15,True,rim,False,,87.6959,1.38,1.38,0.0205686,6.96172,3.79964,1.6
+"B: hierarchical, LQR-kf+SR",full2,1.2,True,rim,False,,87.5887,1.0726,1.0726,0.020591,6.87173,3.79964,1.2
+"B: hierarchical, LQR-kf+SR",full2,1.25,True,rim,False,,88.1518,0.8536,0.8536,0.0206134,6.77991,3.79964,1.2
+"B: hierarchical, LQR-kf+SR",full2,1.3,True,rim,False,,88.2245,0.6646,0.6646,0.0194697,6.80385,3.59891,1.2
+A: joint LQR,full2,0.1,True,slip,False,,80,0.4246,-0.4246,0.270467,1.95831,4.86893,1.2
+A: joint LQR,full2,0.15,True,slip,False,,80,0.4246,-0.4246,0.546613,0.976013,4.79848,1.2
+A: joint LQR,full2,0.2,True,slip,False,,80,0.4246,-0.4246,7.46314,0.0719061,4.72803,1.2
+A: joint LQR,full2,0.25,True,contact,False,,80,0.4246,-0.4246,1e+06,-0.754039,4.65758,1.2
+A: joint LQR,full2,0.3,True,slip,False,,80,0.0884,-0.0884,0.224936,0.871133,2.44213,0.8
+A: joint LQR,full2,0.35,True,contact,False,,80,0.0884,-0.0884,1e+06,-0.000345886,2.44183,0.8
+A: joint LQR,full2,0.4,True,contact,False,,80,0.0884,-0.0884,1e+06,-0.849247,2.44153,0.8
+A: joint LQR,full2,0.45,True,contact,False,,80,0.0884,-0.0884,1e+06,-1.67557,2.44123,0.8
+A: joint LQR,full2,0.5,True,contact,False,,80,0.0884,-0.0884,1e+06,-2.47932,2.44093,0.8
+A: joint LQR,full2,0.55,True,contact,False,,80,0.0884,-0.0884,1e+06,-3.26048,2.44064,0.8
+A: joint LQR,full2,0.6,True,contact,False,,80,0.0884,-0.0884,1e+06,-4.01908,2.44034,0.8
+A: joint LQR,full2,0.65,True,contact,False,,80,0.0884,-0.0884,1e+06,-4.75509,2.44004,0.8
+A: joint LQR,full2,0.7,True,contact,False,,80,0.0884,-0.0884,1e+06,-5.46852,2.43974,0.8
+A: joint LQR,full2,0.75,True,contact,False,,80,0.0884,-0.0884,1e+06,-6.15938,2.43944,0.8
+A: joint LQR,full2,0.8,True,contact,False,,80,0.0884,-0.0884,1e+06,-6.82766,2.43914,0.8
+A: joint LQR,full2,0.85,True,contact,False,,80,0.0884,-0.0884,1e+06,-7.47337,2.43884,0.8
+A: joint LQR,full2,0.9,True,contact,False,,80,0.0884,-0.0884,1e+06,-8.09649,2.43854,0.8
+A: joint LQR,full2,0.95,True,contact,False,,80,0.0884,-0.0884,1e+06,-8.69704,2.43824,0.8
+A: joint LQR,full2,1,True,contact,False,,80,0.0884,-0.0884,1e+06,-9.27501,2.43794,0.8
+A: joint LQR,full2,1.05,True,contact,False,,80,0.0884,-0.0884,1e+06,-9.8304,2.43764,0.8
+A: joint LQR,full2,1.1,True,contact,False,,80,0.0884,-0.0884,1e+06,-10.3632,2.43734,0.8
+A: joint LQR,full2,1.15,True,contact,False,,80,0.0884,-0.0884,1e+06,-10.8735,2.43704,0.8
+A: joint LQR,full2,1.2,True,contact,False,,80,0.0884,-0.0884,1e+06,-11.3611,2.43674,0.8
+A: joint LQR,full2,1.25,True,contact,False,,80,0.0884,-0.0884,1e+06,-11.8262,2.43644,0.8
+A: joint LQR,full2,1.3,True,contact,False,,80,0.0884,-0.0884,1e+06,-12.2687,2.43614,0.8
+A: joint LQR+SR,full2,0.1,False,,True,0.577,80,24.5603,0.175603,0.14359,3.26492,6.08642,1.6
+A: joint LQR+SR,full2,0.15,False,,True,0.408,80,20.0825,0.174283,0.102665,3.60958,5.37165,1.62422
+A: joint LQR+SR,full2,0.2,False,,True,0.27,80,19.9361,0.174479,0.0976165,4.0798,7.33246,2
+A: joint LQR+SR,full2,0.25,False,,True,0.462,80,23.9424,0.17154,0.105457,4.64954,9.01904,2
+A: joint LQR+SR,full2,0.3,False,,True,0.523,80,38.4445,0.167242,0.119077,5.11856,10.9354,2
+A: joint LQR+SR,full2,0.35,False,,True,0.6,80,57.0912,0.160078,0.147942,5.64272,13.3827,2
+A: joint LQR+SR,full2,0.4,False,,True,0.697,80,78.7848,0.146695,0.173432,6.16754,14.7762,2
+A: joint LQR+SR,full2,0.45,False,,True,0.765,80,103.909,0.125283,0.178397,5.48368,14.9726,2
+A: joint LQR+SR,full2,0.5,False,,True,0.763,80,135.154,0.0867704,0.171346,5.08827,14.997,2
+A: joint LQR+SR,full2,0.55,True,rim,False,,87.6428,8.42,3.465,0.156763,6.86079,14.8004,2
+A: joint LQR+SR,full2,0.6,True,rim,False,,87.667,7.68426,-1.87712,0.16163,7.06739,14.0629,2
+A: joint LQR+SR,full2,0.65,True,rim,False,,87.7127,5.95672,-1.16077,0.158784,7.20996,12.9502,2
+A: joint LQR+SR,full2,0.7,True,rim,False,,88.074,4.5823,-0.0845229,0.123126,7.49313,11.5034,2
+A: joint LQR+SR,full2,0.75,True,rim,False,,88.0547,3.51159,0.802962,0.102294,7.47844,9.81757,2
+A: joint LQR+SR,full2,0.8,True,rim,False,,87.9539,2.69657,1.64927,0.0842215,7.47828,8.27779,2
+A: joint LQR+SR,full2,0.85,True,rim,False,,87.639,2.5066,0.8,0.063879,7.46886,7.03768,2
+A: joint LQR+SR,full2,0.9,True,rim,False,,88.2065,2.5066,-0.22,0.0660538,7.4859,6.03894,2
+A: joint LQR+SR,full2,0.95,True,rim,False,,87.6909,2.5066,-1.04,0.0449762,7.54267,5.08963,2
+A: joint LQR+SR,full2,1,True,rim,False,,88.116,2.5066,-1.552,0.0441547,7.63914,4.38346,2
+A: joint LQR+SR,full2,1.05,True,rim,False,,87.7246,2.5066,-1.9392,0.037313,7.77532,3.80082,1.6
+A: joint LQR+SR,full2,1.1,True,rim,False,,87.6203,2.5066,-2.1912,0.0349954,7.87204,3.31125,1.6
+A: joint LQR+SR,full2,1.15,True,rim,False,,87.984,2.5066,-2.3448,0.0347689,7.90303,2.96956,1.6
+A: joint LQR+SR,full2,1.2,True,rim,False,,87.7541,2.5066,-2.4426,0.0344974,7.94201,2.70982,1.2
+A: joint LQR+SR,full2,1.25,True,rim,False,,88.1973,2.5066,-2.4896,0.034117,7.97991,2.58099,1.2
+A: joint LQR+SR,full2,1.3,True,rim,False,,88.1471,2.5066,-2.5066,0.0331751,7.91729,2.745,1.2

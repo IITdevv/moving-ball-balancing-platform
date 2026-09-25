@@ -1,0 +1,140 @@
+{
+ "R: LQR-kf (tilt only)": {
+  "full": {
+   "envelope_m_s": 0.0,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "contact": 25
+   },
+   "max_travel_used_mm": null,
+   "max_mu_req_captured": null,
+   "min_N_captured": null
+  },
+  "full2": {
+   "envelope_m_s": 0.0,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "contact": 18,
+    "slip": 7
+   },
+   "max_travel_used_mm": null,
+   "max_mu_req_captured": null,
+   "min_N_captured": null
+  }
+ },
+ "R: LQR-kf+SR (tilt only)": {
+  "full": {
+   "envelope_m_s": 0.4,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "rim": 18
+   },
+   "max_travel_used_mm": 0.0,
+   "max_mu_req_captured": 0.07659726385854662,
+   "min_N_captured": 4.960943940785909
+  },
+  "full2": {
+   "envelope_m_s": 0.0,
+   "any_capture_above_envelope": true,
+   "failure_reasons": {
+    "rim": 18,
+    "slip": 2
+   },
+   "max_travel_used_mm": 0.0,
+   "max_mu_req_captured": 0.14505566891420804,
+   "min_N_captured": 2.8905858033473404
+  }
+ },
+ "B: hierarchical, LQR-kf": {
+  "full": {
+   "envelope_m_s": 0.0,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "contact": 25
+   },
+   "max_travel_used_mm": null,
+   "max_mu_req_captured": null,
+   "min_N_captured": null
+  },
+  "full2": {
+   "envelope_m_s": 0.0,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "contact": 18,
+    "slip": 7
+   },
+   "max_travel_used_mm": null,
+   "max_mu_req_captured": null,
+   "min_N_captured": null
+  }
+ },
+ "B: hierarchical, LQR-kf+SR": {
+  "full": {
+   "envelope_m_s": 0.5,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "rim": 16
+   },
+   "max_travel_used_mm": 152.3658430086714,
+   "max_mu_req_captured": 0.1438715624521049,
+   "min_N_captured": 4.960943940785909
+  },
+  "full2": {
+   "envelope_m_s": 0.0,
+   "any_capture_above_envelope": true,
+   "failure_reasons": {
+    "rim": 16,
+    "slip": 4
+   },
+   "max_travel_used_mm": 0.0,
+   "max_mu_req_captured": 0.14505566891420804,
+   "min_N_captured": 2.8905858033473404
+  }
+ },
+ "A: joint LQR": {
+  "full": {
+   "envelope_m_s": 0.15,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "contact": 20,
+    "slip": 3
+   },
+   "max_travel_used_mm": 23.16056696304172,
+   "max_mu_req_captured": 0.1618035228091193,
+   "min_N_captured": 1.3064146124406975
+  },
+  "full2": {
+   "envelope_m_s": 0.0,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "contact": 21,
+    "slip": 4
+   },
+   "max_travel_used_mm": null,
+   "max_mu_req_captured": null,
+   "min_N_captured": null
+  }
+ },
+ "A: joint LQR+SR": {
+  "full": {
+   "envelope_m_s": 0.5,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "rim": 16
+   },
+   "max_travel_used_mm": 135.15195199165683,
+   "max_mu_req_captured": 0.14433171471518272,
+   "min_N_captured": 6.044138300180297
+  },
+  "full2": {
+   "envelope_m_s": 0.5,
+   "any_capture_above_envelope": false,
+   "failure_reasons": {
+    "rim": 16
+   },
+   "max_travel_used_mm": 135.15379023975464,
+   "max_mu_req_captured": 0.17839697125573942,
+   "min_N_captured": 3.2649227415622573
+  }
+ }
+}

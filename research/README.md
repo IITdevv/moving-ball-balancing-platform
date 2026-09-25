@@ -14,7 +14,9 @@ merged into `main` and never changes the frozen baseline (`python/bbp`, `matlab/
 | `python/bbp_int/carriage.py` | Planned carriage (level 0 on a profile), acceleration-commanded carriage (level 0 ideal, level 1 first-order), command limiter (a, discrete jerk, look-ahead velocity and travel guard) |
 | `python/bbp_int/simulate_joint.py` | Engine with a commanded carriage; logs ac_cmd, ac, ac_meas, X_c, V_c |
 | **Entry gate** | With the planned carriage the joint engine reproduces the frozen engine to ≤ 1e-12 m on 6 cases (both servo models, noise, dropouts, a t = 0⁺ failure) |
-| E2 capture controllers (hierarchical B, joint LQR A) | Next |
+| `python/bbp_int/controllers_joint.py` | Hierarchical planner (B) around the frozen tray controller; joint LQR (A) on [x, vx, Xc, Vc] with (alpha, a_c); both tell the frozen estimator the applied commands |
+| **E2 capture** (`e2_results.md`) | Joint LQR+SR captures 0.10–0.50 m/s under both servo models (tilt-only: 0.10–0.40 / 0.15–0.35) and settles faster, but raises max friction demand (0.144 vs 0.077; 0.178 vs 0.145). **Mixed against the pre-set rule**; hierarchical planner not robust |
+| Next | E2b (friction-aware joint weighting), E2c (estimator start-up), E1 transport, carriage level 1 |
 
 ## Run
 ```bash
