@@ -1,7 +1,7 @@
 [project]
 name = "bbp"
 version = "0.1.0"
-description = "Moving ball-balancing platform: models, controllers, estimators, simulation (MMAE 543)"
+description = "Moving ball-balancing platform: models, controllers, estimators, simulation"
 requires-python = ">=3.11"
 dependencies = ["numpy", "scipy", "matplotlib", "sympy", "pandas", "control", "pytest", "pillow"]
 

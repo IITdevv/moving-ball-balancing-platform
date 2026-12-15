@@ -4,7 +4,7 @@ Slides: `report/presentation.pdf` (12 main slides, 4 backup slides). Demo video:
 `report/demo_feedforward_comparison.mp4` (7 s, H.264). Every number below is on a slide and comes from
 the generated results; nothing here is a hardware measurement.
 
-Speak to the idea on each slide, not the text. The "why" column is what the professor should remember.
+Speak to the idea on each slide, not the text. The "why" column is what the audience should remember.
 
 | Slide | Time | Say (key points) | Why it matters |
 |---|---|---|---|

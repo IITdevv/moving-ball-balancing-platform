@@ -1,7 +1,7 @@
 # Prototype workspace (physical ball-balancing platform)
 
-This folder is the **physical-prototype workstream**. It is separate from the MMAE 543 simulation
-submission (`report/`, `docs/`), which stays simulation-only.
+This folder is the **physical-prototype workstream**. It is separate from the simulation
+study (`report/`, `docs/`), which stays simulation-only.
 
 ## Rules
 1. **The simulation baseline is frozen** at git tag `sim-v1.0` (`f7e7721`). Code here may import

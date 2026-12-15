@@ -1,7 +1,7 @@
 # Simulation-to-hardware transition checklist
 
-This file belongs to the **prototype workstream**. It is not part of the MMAE 543 simulation
-submission (`report/`). Every number below is either a simulation result under the nominal (assumed)
+This file belongs to the **prototype workstream**. It is not part of the simulation
+study (`report/`). Every number below is either a simulation result under the nominal (assumed)
 parameters or a design assumption. None of them is a measured hardware value.
 
 ## A. Simulation completion gate
@@ -74,6 +74,6 @@ Stationary first; the carriage only after reliable stationary balancing.
 
 | Workstream | Location |
 |---|---|
-| MMAE 543 simulation submission | `report/`, `docs/model_derivation.md`, `docs/verification_changelog.md`, `results/` |
+| Simulation study | `report/`, `docs/model_derivation.md`, `docs/verification_changelog.md`, `results/` |
 | Prototype development | this file, `docs/hardware_feasibility.md`, `docs/actuator_recommendation.md` |
 | Experimental results (once they exist) | a new `experiments/` folder, raw data unedited, each result labelled measured / identified / simulated / assumed |

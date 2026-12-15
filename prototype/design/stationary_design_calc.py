@@ -1,4 +1,4 @@
-"""Stationary two-axis tray: engineering design calculations (prototype workstream, not the MMAE 543 report).
+"""Stationary two-axis tray: engineering design calculations (prototype workstream, not the simulation report).
 
 Reads the frozen simulation baseline (sim-v1.0) read-only: parameters from config/parameters.json,
 kinematics and virtual-work torques from python/bbp/{mechanism,hardware}.py, and the simulated loads in
