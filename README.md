@@ -1,4 +1,4 @@
-# Moving Ball-Balancing Platform (MMAE 543)
+# Moving Ball-Balancing Platform
 
 This project models, controls and simulates a two-axis ball-on-plate tray on a belt-driven linear
 carriage. MATLAB is the primary environment and Python is an independent re-implementation. Both

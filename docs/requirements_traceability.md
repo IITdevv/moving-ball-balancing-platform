@@ -1,4 +1,7 @@
-# Course requirement traceability (MMAE 543 final project)
+# Course-topic traceability (MMAE 543 topics)
+
+This study was scoped against the MMAE 543 topic list while the author took the course. It is an
+independent project and was not the project submitted for the course.
 
 The requirements are taken from the project guide's summary of the syllabus (guide §3). All evidence
 is simulation-based.
