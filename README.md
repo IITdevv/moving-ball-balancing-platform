@@ -16,7 +16,7 @@ Started as the MMAE 543 (Modern Control Systems, Fall 2026) course project.
 
 | Workstream | Status | Where |
 |---|---|---|
-| **1. Simulation study (MMAE 543)** | **Complete and frozen** at tag `sim-v1.0` (`39faffc`) | `matlab/`, `python/`, `config/`, `report/`, `results/`, `docs/` |
+| **1. Simulation study (MMAE 543)** | **Complete and frozen** at tag `sim-v1.0` (`f7e7721`) | `matlab/`, `python/`, `config/`, `report/`, `results/`, `docs/` |
 | **2. Physical prototype** | Design stage: stationary-tray layout, pivot-offset study, bench-test protocols. Nothing built or measured | `prototype/` |
 | **3. Integrated carriage–tray control** | Research extension (the carriage becomes a controlled input). Separate branch; not part of the course submission | branch `research/integrated-control` |
 | **4. Experimental validation** | Future work, after stationary balancing works on hardware | — |
@@ -115,7 +115,6 @@ demo video is attached to the GitHub release rather than committed.
 | `report/` | IEEE paper and slides (LaTeX sources, figures, generated tables) |
 | `docs/` | Model derivation, decision log, verification change log, consistency report, presentation script, viva preparation, simulation-to-hardware checklist |
 | `prototype/` | Physical-prototype workspace: design studies, experimental model (pivot offset), bench-test protocols |
-| `Moving_Ball_Balancing_Project_Master_Guide.pdf` | Project specification used at the start (provenance to be reviewed before any public release) |
 
 ## Branches and tags
 
