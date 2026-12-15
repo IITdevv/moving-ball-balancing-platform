@@ -4,7 +4,7 @@ This folder is the **physical-prototype workstream**. It is separate from the MM
 submission (`report/`, `docs/`), which stays simulation-only.
 
 ## Rules
-1. **The simulation baseline is frozen** at git tag `sim-v1.0` (`39faffc`). Code here may import
+1. **The simulation baseline is frozen** at git tag `sim-v1.0` (`f7e7721`). Code here may import
    `python/bbp` and read `config/` and `results/`, but never edits them.
 2. **Measured values never overwrite assumptions.** They go into a versioned experimental model in
    `model/` (`exp-v0.0` = the baseline with no changes).

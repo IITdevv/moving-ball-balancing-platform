@@ -2,7 +2,7 @@
 
 **Status:** draft, 2026-09-24. Nothing has been bought, built or measured. Every mass, dimension and
 friction value below is an **assumption** carried from the frozen simulation baseline `sim-v1.0`
-(`39faffc`), and every load is a **requirement** derived from simulation. None of it is a
+(`f7e7721`), and every load is a **requirement** derived from simulation. None of it is a
 manufacturer specification or a measurement.
 
 **Reproduce:** `.venv/bin/python prototype/design/stationary_design_calc.py` writes every number here
