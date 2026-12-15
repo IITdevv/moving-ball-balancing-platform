@@ -1,6 +1,6 @@
 # Final technical consistency report (2026-09-24)
 
-Scope: the MMAE 543 simulation submission (`report/ieee_report.pdf`, `report/presentation.pdf`, demo
+Scope: the simulation study (`report/ieee_report.pdf`, `report/presentation.pdf`, demo
 video) checked against the code and the generated results. The report stays simulation-only. The
 prototype workstream is kept separately in `docs/simulation_to_hardware_checklist.md`.
 
@@ -68,7 +68,7 @@ slide statements on regulation and estimation.
 
 ## 4. Remaining issues, classified
 
-**Must correct before submission:** none open. Items 1–17 are resolved.
+**Must correct before release:** none open. Items 1–17 are resolved.
 
 **Documented as limitations (in the report):**
 - All physical parameters are nominal; μ_s = 0.2 is assumed, and valid runs reach μ_req = 0.185.
