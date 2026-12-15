@@ -1,4 +1,4 @@
-"""E1: coordinated transport (pre-registered in research/e1_plan.md, commit 1eaf1bf).
+"""E1: coordinated transport (pre-registered in research/e1_plan.md, commit aba3128).
 
 R1 = frozen LQR-kf+FFp+SR with the planned carriage (reference); R0 = LQR-kf+FFp (context);
 J = joint transport controller (E2 weights, preview FF, +SR) with planned-plus-correction carriage;

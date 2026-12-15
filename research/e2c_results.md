@@ -1,7 +1,7 @@
 # E2c: capture with a fair estimator start-up (result)
 
 **Status:** research result, 2026-09-24. **Python-only**; simulation with assumed parameters.
-Pre-registered in `e2c_e2b_plan.md` (commit `1679ded`, before the run). The original E2 result
+Pre-registered in `e2c_e2b_plan.md` (commit `ef718c2`, before the run). The original E2 result
 (`e2_results.md`) is unchanged and remains **mixed**.
 
 **Reproduce:** `.venv/bin/python research/e2c_e2b_capture.py e2c` → `research/results/e2c/`.

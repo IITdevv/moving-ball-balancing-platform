@@ -1,7 +1,7 @@
 # E1: coordinated transport (result)
 
 **Status:** research result, 2026-09-24. **Python-only**. Pre-registered in `e1_plan.md` (commit
-`1eaf1bf`, before the run).
+`aba3128`, before the run).
 
 **Reproduce:** `.venv/bin/python research/e1_transport.py` → `research/results/e1/`.
 

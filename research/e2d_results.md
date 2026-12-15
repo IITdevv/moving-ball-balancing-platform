@@ -1,7 +1,7 @@
 # E2d: capture envelope vs friction limit (result: the map could not be produced as intended)
 
 **Status:** research result, 2026-09-24. **Python-only**. Pre-registered in `e2d_plan.md` (commit
-`9c293b1`) as a mapping experiment with no pass rule. E2, E2c and E2b are unchanged; E2's criterion
+`bcee34d`) as a mapping experiment with no pass rule. E2, E2c and E2b are unchanged; E2's criterion
 is not reinterpreted.
 
 **Reproduce:** `.venv/bin/python research/e2d_tradeoff.py` → `research/results/e2d/`.

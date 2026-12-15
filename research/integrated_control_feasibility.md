@@ -246,8 +246,8 @@ E1 on transport time.
 ## 8. Reversible Git and worktree plan
 
 Confirmed (read-only):
-- Tag `sim-v1.0` → `39faffc` (annotated), unchanged.
-- `main` is at `9b49904`: `sim-v1.0` plus the prototype commit only.
+- Tag `sim-v1.0` → `f7e7721` (annotated), unchanged.
+- `main` is at `8947853`: `sim-v1.0` plus the prototype commit only.
 
 ```bash
 git worktree add ../bbp-integrated -b research/integrated-control sim-v1.0

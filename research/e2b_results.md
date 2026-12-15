@@ -1,7 +1,7 @@
 # E2b: friction-aware joint controller (result)
 
 **Status:** research result, 2026-09-24. **Python-only**; simulation with assumed parameters.
-Pre-registered in `e2c_e2b_plan.md` (commit `1679ded`, before the run). E2 remains **mixed**, and
+Pre-registered in `e2c_e2b_plan.md` (commit `ef718c2`, before the run). E2 remains **mixed**, and
 E2c's verdict is unchanged.
 
 **Reproduce:** `.venv/bin/python research/e2c_e2b_capture.py e2b` → `research/results/e2b/`.
