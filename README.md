@@ -4,8 +4,18 @@ A two-axis ball-on-plate tray mounted on a belt-driven linear carriage: modeling
 state estimation and simulation-based validation, with an ongoing physical prototype and a research
 extension on coordinated carriage–tray control.
 
+**[▶ Try the live demo](https://iitdevv.github.io/moving-ball-balancing-platform/)**: the carriage runs along its
+track while the tray keeps the ball centered. You can drive it yourself.
+
+![Simulated carriage move at 2 m/s²: without control the ball leaves the tray; feedback recovers it; feedback plus preview feedforward keeps it almost still](docs/media/moving_carriage.gif)
+
+*The same carriage move three ways, drawn from logged simulation states: no control, feedback only, and
+feedback with preview feedforward. [Full video](https://github.com/IITdevv/moving-ball-balancing-platform/releases/tag/sim-v1.0).*
+
 **Author:** Devarshi Patel, M.S. Autonomous Systems and Robotics, Illinois Institute of Technology.
-Started as the MMAE 543 (Modern Control Systems, Fall 2026) course project.
+An independent project that grew out of my MMAE 543 (Modern Control Systems, Fall 2026) coursework. It is
+not the project I submitted for that course: that one is the fixed-base
+[ball-and-plate controller](https://github.com/IITdevv/Stationary-Plate-ball-CONTROL).
 
 > **Read this first.** Every numerical result in this repository is a **simulation result obtained
 > with nominal (assumed) physical parameters**. No hardware experiment has been performed yet.
@@ -16,12 +26,12 @@ Started as the MMAE 543 (Modern Control Systems, Fall 2026) course project.
 
 | Workstream | Status | Where |
 |---|---|---|
-| **1. Simulation study (MMAE 543)** | **Complete and frozen** at tag `sim-v1.0` (`f7e7721`) | `matlab/`, `python/`, `config/`, `report/`, `results/`, `docs/` |
-| **2. Physical prototype** | Design stage: stationary-tray layout, pivot-offset study, bench-test protocols. Nothing built or measured | `prototype/` |
-| **3. Integrated carriage–tray control** | Research extension (the carriage becomes a controlled input). Separate branch; not part of the course submission | branch `research/integrated-control` |
+| **1. Simulation study** (tray on the moving carriage) | **Complete and frozen** at tag `sim-v1.0` (`f7e7721`) | `matlab/`, `python/`, `config/`, `report/`, `results/`, `docs/` |
+| **2. Physical prototype** | Design stage; nothing built or measured. Stage 1 balances the ball with the tray standing still (`stationary-tray` documents). Stage 2 mounts it on the moving carriage and track | `prototype/` |
+| **3. Integrated carriage–tray control** | Research extension (the carriage becomes a controlled input). Separate branch | branch `research/integrated-control` |
 | **4. Experimental validation** | Future work, after stationary balancing works on hardware | — |
 
-The course report and presentation (`report/`) cover workstream 1 only and are not changed by later
+The report and presentation (`report/`) cover workstream 1 only and are not changed by later
 work.
 
 ## The problem
@@ -120,7 +130,7 @@ demo video is attached to the GitHub release rather than committed.
 
 | Ref | Meaning |
 |---|---|
-| tag `sim-v1.0` | Verified simulation baseline (course submission). Never moved |
+| tag `sim-v1.0` | Verified simulation baseline. Never moved |
 | `main` | `sim-v1.0` plus prototype design work and repository documentation |
 | `research/integrated-control` | Coordinated carriage–tray control research, branched from `sim-v1.0`; never merged into the baseline |
 
