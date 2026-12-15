@@ -8,7 +8,7 @@
     kfPos:.386565262385225, kfVel:4.699324478489761, noise:.001 };
   const S = {x:0,y:0,vx:0,vy:0,a:0,b:0,ac:0,vc:0,xc:0,est:[0,0,0,0],lastU:[0,0],lastAc:0,
     elapsed:0,controlAccum:0,plotAccum:0,command:0,impulses:[],samples:[],paused:false,shuttle:false,braking:false,
-    rng:90210,latestNoise:[0,0],failed:false};
+    rng:90210,latestNoise:[0,0],failed:false,aCmdLog:0};
   let lastFrame=performance.now(), anim;
 
   function random(){ S.rng ^= S.rng << 13; S.rng ^= S.rng >>> 17; S.rng ^= S.rng << 5; return (S.rng>>>0)/4294967296; }
@@ -45,6 +45,7 @@
     if(Math.abs(S.xc)>=C.travel-.004 && S.xc*wanted>0) wanted=-Math.sign(S.xc)*C.amax;
     if(Math.abs(S.xc)+dstop>=C.travel-.004 && S.vc*outward>0) wanted=-outward*C.amax;
     if(Math.abs(S.vc)>=C.vmax-.005 && S.vc*wanted>0) wanted=0;
+    S.aCmdLog=wanted;
     const old=S.ac, maxDelta=C.jmax*h;
     S.ac += clamp(wanted-S.ac,-maxDelta,maxDelta);
     S.ac=clamp(S.ac,-C.amax,C.amax);
@@ -82,7 +83,7 @@
     }
     let u=[0,0];
     const mode=$('controller').value;
-    if(mode!=='off'){
+    if($('autoBalance').checked){
       u=[-(C.kx*S.est[0]+C.kv*S.est[2]),-(C.kx*S.est[1]+C.kv*S.est[3])];
       if(mode==='ff')u[0]+=Math.atan(S.ac/C.g);
       u=u.map(v=>clamp(v,-C.tilt,C.tilt));
@@ -94,7 +95,7 @@
     S.controlAccum+=h;
     if(S.controlAccum>=C.Ts-1e-9){S.controlAccum-=C.Ts;controlTick();}
     rkStep(h); S.elapsed+=h;
-    if(S.plotAccum>=.04){S.plotAccum=0;S.samples.push({t:S.elapsed,x:S.x,y:S.y});if(S.samples.length>650)S.samples.shift();}
+    if(S.plotAccum>=.04){S.plotAccum=0;S.samples.push({t:S.elapsed,x:S.x,y:S.y,a:S.a,b:S.b,xc:S.xc,ac:S.ac,acCmd:S.aCmdLog});if(S.samples.length>800)S.samples.shift();}
     S.plotAccum+=h;
     if(Math.abs(S.x)>=C.rim||Math.abs(S.y)>=C.rim){S.failed=true;S.paused=true;$('event').textContent='Ball reached the modeled tray-edge limit. Reset to run another trial.';$('event').classList.add('alert');$('runLabel').textContent='EDGE LIMIT';$('runDot').classList.add('paused');}
   }
@@ -121,24 +122,64 @@
     ctx.restore();
   }
   function drawPlot(){
-    const {w,h}=resize(plot,pctx);pctx.clearRect(0,0,w,h);const left=32,right=8,top=8,bottom=19,iw=w-left-right,ih=h-top-bottom;
-    const maxT=Math.max(8,S.elapsed),ymax=90;
-    pctx.strokeStyle='#f0787855';pctx.setLineDash([4,4]);for(const y of [C.rim*1000,-C.rim*1000]){const py=top+(ymax-y)/(2*ymax)*ih;pctx.beginPath();pctx.moveTo(left,py);pctx.lineTo(w-right,py);pctx.stroke();}pctx.setLineDash([]);
-    pctx.strokeStyle='#344751';pctx.beginPath();pctx.moveTo(left,top);pctx.lineTo(left,top+ih);pctx.lineTo(w-right,top+ih);pctx.stroke();
-    pctx.fillStyle='#84969c';pctx.font='9px ui-monospace,monospace';pctx.fillText('+87',2,top+5);pctx.fillText('0',16,top+ih/2+3);pctx.fillText('−87',2,top+ih-1);pctx.fillText('0',left, h-3);pctx.fillText(`${maxT.toFixed(0)} s`,w-right-30,h-3);
-    const t0=Math.max(0,S.elapsed-8),pts=S.samples.filter(s=>s.t>=t0);for(const [key,color] of [['x','#69d1c5'],['y','#ffbe6b']]){pctx.strokeStyle=color;pctx.lineWidth=1.7;pctx.beginPath();pts.forEach((s,i)=>{const x=left+(s.t-t0)/Math.max(8,maxT-t0)*iw,y=top+(ymax-s[key]*1000)/(2*ymax)*ih;i?pctx.lineTo(x,y):pctx.moveTo(x,y);});pctx.stroke();}
+    const {w,h}=resize(plot,pctx);pctx.clearRect(0,0,w,h);
+    const left=52,right=10,top=7,bottom=17,gap=8,rows=4,rowH=(h-top-bottom-gap*(rows-1))/rows,iw=w-left-right;
+    const t0=Math.max(0,S.elapsed-8),t1=Math.max(8,S.elapsed),span=Math.max(8,t1-t0),pts=S.samples.filter(s=>s.t>=t0);
+    const groups=[
+      {label:'BALL · mm',range:90,series:[['x','#69d1c5',s=>s.x*1000],['y','#ffbe6b',s=>s.y*1000]],limit:C.rim*1000,unit:'mm'},
+      {label:'TRAY · deg',range:17,series:[['α','#69d1c5',s=>s.a*180/Math.PI],['β','#ffbe6b',s=>s.b*180/Math.PI]],limit:15,unit:'°'},
+      {label:'CART · m',range:.24,series:[['x_c','#69d1c5',s=>s.xc]],limit:C.travel,unit:'m'},
+      {label:'ACC · m/s²',range:2.2,series:[['actual','#69d1c5',s=>s.ac],['command','#ffbe6b',s=>s.acCmd]],limit:C.amax,unit:'m/s²'}
+    ];
+    groups.forEach((g,index)=>{
+      const y0=top+index*(rowH+gap),mid=y0+rowH/2;
+      pctx.fillStyle='#aab9bc';pctx.font='9px ui-monospace,monospace';pctx.fillText(g.label,2,y0+10);
+      pctx.strokeStyle='#344751';pctx.lineWidth=1;pctx.beginPath();pctx.moveTo(left,y0);pctx.lineTo(w-right,y0);pctx.lineTo(w-right,y0+rowH);pctx.lineTo(left,y0+rowH);pctx.stroke();
+      pctx.strokeStyle='#42545d';pctx.setLineDash([2,4]);pctx.beginPath();pctx.moveTo(left,mid);pctx.lineTo(w-right,mid);pctx.stroke();pctx.setLineDash([]);
+      const limitY1=mid-rowH*(g.limit/g.range)/2,limitY2=mid+rowH*(g.limit/g.range)/2;
+      pctx.strokeStyle='#f0787866';pctx.setLineDash([3,3]);pctx.beginPath();pctx.moveTo(left,limitY1);pctx.lineTo(w-right,limitY1);pctx.moveTo(left,limitY2);pctx.lineTo(w-right,limitY2);pctx.stroke();pctx.setLineDash([]);
+      pctx.fillStyle='#81949a';pctx.font='8px ui-monospace,monospace';pctx.fillText(g.range.toFixed(g.range<1?2:0),left-35,y0+8);pctx.fillText((-g.range).toFixed(g.range<1?2:0),left-35,y0+rowH-1);
+      for(const [name,color,value] of g.series){
+        pctx.strokeStyle=color;pctx.lineWidth=1.5;pctx.beginPath();
+        pts.forEach((s,i)=>{const px=left+(s.t-t0)/span*iw,py=mid-value(s)/g.range*(rowH/2);i?pctx.lineTo(px,py):pctx.moveTo(px,py);});pctx.stroke();
+      }
+    });
+    pctx.fillStyle='#84969c';pctx.font='8px ui-monospace,monospace';pctx.fillText(`${t0.toFixed(1)} s`,left,h-3);pctx.fillText(`${t1.toFixed(1)} s`,w-right-31,h-3);
   }
   function updateReadouts(){
     $('readX').innerHTML=`${(S.x*1000).toFixed(1)} <small>mm</small>`;$('readY').innerHTML=`${(S.y*1000).toFixed(1)} <small>mm</small>`;
     $('readTilt').innerHTML=`${(S.a*180/Math.PI).toFixed(2)}° <small>/ ${(S.b*180/Math.PI).toFixed(2)}°</small>`;$('readCart').innerHTML=`${S.xc.toFixed(3)} <small>m</small> · ${S.vc.toFixed(2)} <small>m/s</small>`;
+    $('actualAccel').textContent=`Actual belt acceleration: ${S.ac.toFixed(2)} m/s² (command ${S.aCmdLog.toFixed(2)}).`;
   }
   function frame(now){const elapsed=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(!S.paused&&!S.failed){let remain=elapsed;while(remain>0){const h=Math.min(C.dt,remain);simulate(h);remain-=h;}}drawScene();drawPlot();updateReadouts();anim=requestAnimationFrame(frame);}
-  function reset(){S.command=0;$('accel').value='0';$('accelOut').textContent='0.00 m/s²';Object.assign(S,{x:0,y:0,vx:0,vy:0,a:0,b:0,ac:0,vc:0,xc:0,est:[0,0,0,0],lastU:[0,0],lastAc:0,elapsed:0,controlAccum:0,plotAccum:0,shuttle:$('scenario').value==='shuttle',braking:false,paused:false,rng:90210,latestNoise:[0,0],failed:false,initialized:false,targetA:0,targetB:0,impulses:[],samples:[{t:0,x:0,y:0}]});controlTick();$('event').textContent=S.shuttle?'Smooth out-and-back carriage move started.':'Ball starts centered. Choose a motion or apply a disturbance.';$('event').classList.remove('alert');$('runLabel').textContent='RUNNING';$('runDot').classList.remove('paused');$('pause').textContent='Pause';}
+  function reset(){S.command=0;$('accel').value='0';$('accelOut').textContent='0.00 m/s²';Object.assign(S,{x:0,y:0,vx:0,vy:0,a:0,b:0,ac:0,vc:0,xc:0,est:[0,0,0,0],lastU:[0,0],lastAc:0,elapsed:0,controlAccum:0,plotAccum:0,shuttle:$('scenario').value==='shuttle',braking:false,paused:false,rng:90210,latestNoise:[0,0],failed:false,initialized:false,targetA:0,targetB:0,aCmdLog:0,impulses:[],samples:[{t:0,x:0,y:0,a:0,b:0,xc:0,ac:0,acCmd:0}]});controlTick();$('event').textContent=S.shuttle?'Smooth out-and-back carriage move started.':'Ball starts centered. Choose a motion or apply a disturbance.';$('event').classList.remove('alert');$('runLabel').textContent='RUNNING';$('runDot').classList.remove('paused');$('pause').textContent='Pause';}
   function applyTap(axis){S.impulses.push({axis,amount:.22,at:S.elapsed,done:false});$('event').textContent=`${axis.toUpperCase()}-direction +0.22 m/s ball-velocity impulse applied.`;$('event').classList.add('alert');}
+  function applyDisturbance(){
+    const kind=$('disturbance').value;
+    if(kind==='release'){
+      S.x=-.040;S.y=0;S.vx=.20;S.vy=.025;S.est=[S.x,S.y,S.vx,S.vy];S.initialized=true;
+      $('event').textContent='Rolling-entry initial condition: ball starts 40 mm from center at 0.20 m/s in +x (not a drop or flight).';
+    }else if(kind==='tapx'||kind==='tapy') applyTap(kind==='tapx'?'x':'y');
+    else {
+      if(Math.abs(S.vc)<.01&&Math.abs(S.ac)<.05){$('event').textContent='Carriage is nearly stationary. Start a manual or shuttle move before applying unexpected braking.';$('event').classList.remove('alert');return;}
+      S.shuttle=false;S.command=0;$('scenario').value='manual';$('accel').disabled=false;$('accel').value='0';$('accelOut').textContent='0.00 m/s²';S.braking=true;
+      $('event').textContent='Unexpected braking: the carriage acceleration command reverses subject to the modeled jerk and acceleration limits.';$('event').classList.add('alert');
+    }
+  }
+  const held=new Set();
+  function keyboardDrive(event,down){
+    const key=event.key.toLowerCase();if(!['arrowleft','arrowright','a','d'].includes(key))return;
+    const target=event.target;if(target instanceof HTMLElement&&(/INPUT|SELECT|BUTTON|TEXTAREA/.test(target.tagName)||target.isContentEditable))return;
+    event.preventDefault();if(down)held.add(key);else held.delete(key);
+    const right=held.has('arrowright')||held.has('d'),left=held.has('arrowleft')||held.has('a');
+    S.shuttle=false;S.braking=false;$('scenario').value='manual';$('accel').disabled=false;
+    S.command=right===left?0:(right?1.5:-1.5);$('accel').value=String(S.command);$('accelOut').textContent=`${S.command.toFixed(2)} m/s²`;
+  }
   $('scenario').addEventListener('change',()=>{const manual=$('scenario').value==='manual';$('accel').disabled=!manual;if(!manual)reset();else{S.shuttle=false;$('event').textContent='Manual mode. Move the acceleration slider to drive the carriage.';}});
   $('accel').addEventListener('input',()=>{$('accelOut').textContent=`${Number($('accel').value).toFixed(2)} m/s²`;S.command=Number($('accel').value);});
-  $('tapX').addEventListener('click',()=>applyTap('x'));$('tapY').addEventListener('click',()=>applyTap('y'));
-  $('brake').addEventListener('click',()=>{S.shuttle=false;S.command=0;$('scenario').value='manual';$('accel').disabled=false;$('accel').value='0';$('accelOut').textContent='0.00 m/s²';S.braking=true;$('event').textContent='Unexpected braking applied; the jerk-limited carriage controller brings the belt to rest.';$('event').classList.add('alert');});
+  $('applyDisturbance').addEventListener('click',applyDisturbance);
+  $('autoBalance').addEventListener('change',()=>{$('event').textContent=$('autoBalance').checked?'Automatic tray balance enabled.':'Automatic tray balance disabled; the ball will move under gravity and carriage acceleration.';$('event').classList.toggle('alert',!$('autoBalance').checked);});
+  window.addEventListener('keydown',event=>keyboardDrive(event,true));window.addEventListener('keyup',event=>keyboardDrive(event,false));window.addEventListener('blur',()=>{held.clear();if($('scenario').value==='manual'){S.command=0;$('accel').value='0';$('accelOut').textContent='0.00 m/s²';}});
   $('pause').addEventListener('click',()=>{S.paused=!S.paused;$('pause').textContent=S.paused?'Resume':'Pause';$('runLabel').textContent=S.paused?'PAUSED':'RUNNING';$('runDot').classList.toggle('paused',S.paused);lastFrame=performance.now();});$('reset').addEventListener('click',reset);
   window.addEventListener('resize',()=>{drawScene();drawPlot();});
   reset();$('accelOut').textContent='0.00 m/s²';anim=requestAnimationFrame(frame);
