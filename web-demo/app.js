@@ -16,17 +16,20 @@
   function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
   function resize(canvas,context){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(r.width*d)||canvas.height!==Math.round(r.height*d)){canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);}context.setTransform(d,0,0,d,0,0);return {w:r.width,h:r.height};}
 
-  function shuttleCommand(t){
-    const one=(tt,from,to,T)=>{const u=clamp(tt/T,0,1);return (to-from)*(60*u-180*u*u+120*u*u*u)/(T*T);};
-    if(t<1.4)return one(t,0,.14,1.4);
-    if(t<1.65)return 0;
-    if(t<3.05)return one(t-1.65,.14,0,1.4);
-    if(t<3.4)return 0;
-    if(t<4.8)return one(t-3.4,0,-.14,1.4);
-    if(t<5.05)return 0;
-    if(t<6.45)return one(t-5.05,-.14,0,1.4);
-    return 0;
+  // Repeating out-and-back move along the track: minimum-jerk legs of 0.14 m in 1.4 s with short rests.
+  const LEGS=[[0,1.4,0,.14],[1.65,1.4,.14,0],[3.4,1.4,0,-.14],[5.05,1.4,-.14,0]],CYCLE=6.8;
+  function shuttlePlan(time){
+    const t=time%CYCLE;let x=0;
+    for(const [t0,T,from,to] of LEGS){
+      if(t<t0)break;
+      const d=to-from,u=(t-t0)/T;
+      if(u<1)return {x:from+d*(10*u**3-15*u**4+6*u**5),v:d*(30*u*u-60*u**3+30*u**4)/T,a:d*(60*u-180*u*u+120*u**3)/(T*T)};
+      x=to;
+    }
+    return {x,v:0,a:0};
   }
+  // Planned acceleration plus a small belt-position correction, so the repeats do not drift along the track.
+  function shuttleCommand(time){const p=shuttlePlan(time),w=4;return p.a+2*w*(p.v-S.vc)+w*w*(p.x-S.xc);}
   function desiredAcceleration(){
     if(S.braking){
       const direction=Math.sign(S.vc||S.ac);
@@ -100,30 +103,68 @@
     if(Math.abs(S.x)>=C.rim||Math.abs(S.y)>=C.rim){S.failed=true;S.paused=true;$('event').textContent='Ball reached the modeled tray-edge limit. Reset to run another trial.';$('event').classList.add('alert');$('runLabel').textContent='EDGE LIMIT';$('runDot').classList.add('paused');}
   }
 
-  function project(x,y,z,w,h){const scale=Math.min(w/0.47,h/0.34);return [w*.50+scale*(x-.52*y),h*.54+scale*(.21*x+.21*y-z)];}
+  // Isometric view sized so the whole track, the carriage at both ends and the tilted tray stay in frame.
+  function project(x,y,z,w,h){const scale=Math.min(w/.84,(h-34)/.42);return [w*.5+scale*(x-.52*y),(h-30)*.64+scale*(.21*x+.21*y-z)];}
   function rotation(a,b,v){const [x,y,z]=v,cb=Math.cos(b),sb=Math.sin(b),ca=Math.cos(a),sa=Math.sin(a);const y1=cb*y+sb*z,z1=-sb*y+cb*z;return [ca*x+sa*z1,y1,-sa*x+ca*z1];}
   function path(points,fill,stroke,line=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}}
+  function box(x0,x1,y0,y1,z0,z1,w,h,top,front,side,edge){
+    const P=(x,y,z)=>project(x,y,z,w,h);
+    path([P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)],front,edge);
+    path([P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1)],side,edge);
+    path([P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)],top,edge);
+  }
+  function segment(p,q,color,line){ctx.strokeStyle=color;ctx.lineWidth=line;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.lineCap='butt';}
+  function drawTrack(w,h,k,font){
+    const P=(x,y,z)=>project(x,y,z,w,h),end=.345;
+    path([P(-end,-.075,0),P(end,-.075,0),P(end,.075,0),P(-end,.075,0)],'#16262f','#2c424d');
+    for(let i=0;i<=12;i++){const x=-.3+i*.05;segment(P(x,-.07,0),P(x,.07,0),'#263a45',2*k);}
+    // Timing belt: its teeth move with the carriage.
+    const pitch=.02,shift=((S.xc%pitch)+pitch)%pitch;
+    segment(P(-end+.02,0,.006),P(end-.02,0,.006),'#0c151b',7*k);
+    for(let x=-end+.025+shift;x<end-.02;x+=pitch)segment(P(x,-.008,.006),P(x,.008,.006),'#4f6873',1.6*k);
+    for(const y of [-.055,.055]){segment(P(-end,y,.008),P(end,y,.008),'#3f5560',7*k);segment(P(-end,y,.012),P(end,y,.012),'#9fb4bb',2.4*k);}
+    for(const x of [-end,end-.016])box(x,x+.016,-.075,.075,0,.03,w,h,'#41555f','#2d3f49','#263741','#5b717b');
+    // Position scale along the front edge of the track.
+    ctx.font=font;ctx.textAlign='center';
+    for(const x of [-.2,-.1,0,.1,.2]){const p=P(x,.078,0),q=P(x,.092,0);segment(p,q,'#7c9199',1.2);ctx.fillStyle='#a9bac0';const t=P(x,.092,0);ctx.fillText(x===0?'0':(x>0?'+':'−')+Math.abs(x).toFixed(1)+' m',t[0]-4*k,t[1]+12);}
+    ctx.textAlign='left';
+  }
   function drawScene(){
-    const {w,h}=resize(scene,ctx);ctx.clearRect(0,0,w,h);ctx.save();
-    const floor=project(0,0,0,w,h), railL=project(-.34,0,.015,w,h),railR=project(.34,0,.015,w,h),railL2=project(-.34,.07,.015,w,h),railR2=project(.34,.07,.015,w,h);
-    ctx.strokeStyle='#586c75';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(...railL);ctx.lineTo(...railR);ctx.moveTo(...railL2);ctx.lineTo(...railR2);ctx.stroke();
-    for(let i=0;i<13;i++){const x=-.30+i*.05;const p=project(x,.035,0,w,h);ctx.fillStyle='#42555e';ctx.beginPath();ctx.arc(p[0],p[1]+5,2.5,0,Math.PI*2);ctx.fill();}
-    const base=project(S.xc,0,.04,w,h);ctx.fillStyle='#344751';ctx.strokeStyle='#70838a';ctx.lineWidth=1;ctx.fillRect(base[0]-42,base[1]-6,84,21);ctx.strokeRect(base[0]-42,base[1]-6,84,21);
-    const pivot=[S.xc,0,.15], corners=[[-.1,-.1,0],[.1,-.1,0],[.1,.1,0],[-.1,.1,0]].map(v=>{const q=rotation(S.a,S.b,v);return project(pivot[0]+q[0],pivot[1]+q[1],pivot[2]+q[2],w,h);});
-    // Servo-driven push rods (red/orange) visibly create the two plate tilts; the center is a passive pivot.
-    const motorA=project(S.xc-.066,-.04,.063,w,h),motorB=project(S.xc+.066,-.04,.063,w,h);
-    [motorA,motorB].forEach((m,i)=>{ctx.fillStyle='#d65e5e';ctx.beginPath();ctx.roundRect(m[0]-11,m[1]-5,22,13,3);ctx.fill();ctx.fillStyle='#f5a46a';ctx.beginPath();ctx.arc(m[0],m[1],3,0,Math.PI*2);ctx.fill();const tip=project(pivot[0]+rotation(S.a,S.b,i===0?[-.085,0,0]:[0,.085,0])[0],pivot[1]+rotation(S.a,S.b,i===0?[-.085,0,0]:[0,.085,0])[1],pivot[2]+rotation(S.a,S.b,i===0?[-.085,0,0]:[0,.085,0])[2],w,h);ctx.strokeStyle='#f07878';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(m[0],m[1]+2);ctx.lineTo(tip[0],tip[1]);ctx.stroke();});
-    const center=project(...pivot,w,h);ctx.strokeStyle='#d2dedc';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(center[0],center[1]-12);ctx.lineTo(center[0],center[1]+10);ctx.moveTo(center[0]-8,center[1]);ctx.lineTo(center[0]+8,center[1]);ctx.stroke();ctx.fillStyle='#dce6e4';ctx.beginPath();ctx.arc(center[0],center[1],4,0,Math.PI*2);ctx.fill();
-    const order=[0,1,2,3],platePts=order.map(i=>corners[i]);path(platePts,'rgba(72,137,169,.38)','#83c1d2',2);
-    // Inner usable rim line.
-    const rimCorners=[[-C.rim,-C.rim,0],[C.rim,-C.rim,0],[C.rim,C.rim,0],[-C.rim,C.rim,0]].map(v=>{const q=rotation(S.a,S.b,v);return project(pivot[0]+q[0],pivot[1]+q[1],pivot[2]+q[2]+.001,w,h);});path(rimCorners,null,'rgba(218,231,226,.48)',1);
-    const ballLocal=rotation(S.a,S.b,[S.x,S.y,C.radius]);const bp=project(pivot[0]+ballLocal[0],pivot[1]+ballLocal[1],pivot[2]+ballLocal[2],w,h);const rr=Math.max(5,Math.min(12,w*.022));ctx.shadowColor='#ffbe6b88';ctx.shadowBlur=15;const grd=ctx.createRadialGradient(bp[0]-rr*.35,bp[1]-rr*.4,1,bp[0],bp[1],rr);grd.addColorStop(0,'#ffe2ad');grd.addColorStop(.48,'#ffbe6b');grd.addColorStop(1,'#bd703d');ctx.fillStyle=grd;ctx.beginPath();ctx.arc(bp[0],bp[1],rr,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-    ctx.fillStyle='#cbd8d8';ctx.font='10px ui-monospace,monospace';ctx.fillText('PASSIVE GIMBAL',center[0]+10,center[1]+23);ctx.fillStyle='#f08c7b';ctx.fillText('MOTOR SUPPORTS',base[0]-49,base[1]+34);
+    const {w,h}=resize(scene,ctx);ctx.clearRect(0,0,w,h);ctx.save();ctx.lineJoin='round';
+    const k=clamp(w/720,.55,1.15),fs=Math.round(clamp(w/62,9,12)),font=fs+'px ui-monospace,SFMono-Regular,Menlo,monospace';
+    const P=(x,y,z)=>project(x,y,z,w,h),xc=S.xc,deck=.052,zp=.15;
+    drawTrack(w,h,k,font);
+    // Carriage: wheels on the rails, body, and the post that carries the tray's passive gimbal.
+    path([P(xc-.085,-.07,.001),P(xc+.085,-.07,.001),P(xc+.085,.085,.001),P(xc-.085,.085,.001)],'rgba(4,10,14,.45)');
+    for(const x of [-.05,.05]){const p=P(xc+x,.06,.016);ctx.fillStyle='#0d161c';ctx.strokeStyle='#9fb4bb';ctx.lineWidth=1.5*k;ctx.beginPath();ctx.arc(p[0],p[1],7*k,0,Math.PI*2);ctx.fill();ctx.stroke();}
+    box(xc-.08,xc+.08,-.062,.062,.02,deck,w,h,'#2f7f78','#22635e','#1b504c','#69d1c5');
+    const onTray=v=>{const q=rotation(S.a,S.b,v);return P(xc+q[0],q[1],zp+q[2]);};
+    segment(P(xc,0,deck),P(xc,0,zp),'#8fa5ad',6*k);segment(P(xc,0,deck),P(xc,0,zp),'#dfe9e8',2*k);
+    // Two servo-driven push rods tilt the tray (schematic, not CAD).
+    for(const [m,t] of [[[0,.045],[0,.085,0]],[[.055,0],[.085,0,0]]]){
+      const base=P(xc+m[0],m[1],deck+.012),tip=onTray(t);
+      box(xc+m[0]-.014,xc+m[0]+.014,m[1]-.01,m[1]+.01,deck,deck+.02,w,h,'#e07a6c','#b95549','#9c443a','#f5a096');
+      segment(base,tip,'#f07878',3*k);ctx.fillStyle='#ffd0c6';for(const q of [base,tip]){ctx.beginPath();ctx.arc(q[0],q[1],3*k,0,Math.PI*2);ctx.fill();}
+    }
+    const square=(r,z)=>[[-r,-r,z],[r,-r,z],[r,r,z],[-r,r,z]].map(onTray);
+    path(square(C.half,0),'rgba(86,158,192,.5)','#9ad7e8',2*k);
+    path(square(C.rim,.001),null,'rgba(226,238,234,.5)',1);
+    const c0=onTray([-.012,0,.001]),c1=onTray([.012,0,.001]),c2=onTray([0,-.012,.001]),c3=onTray([0,.012,.001]);segment(c0,c1,'#e7f1ef',1.2);segment(c2,c3,'#e7f1ef',1.2);
+    const sh=onTray([S.x,S.y,.001]),bp=onTray([S.x,S.y,C.radius]),rr=clamp(Math.min(w/.84,(h-34)/.42)*C.radius,5,14);
+    ctx.fillStyle='rgba(5,14,20,.45)';ctx.beginPath();ctx.ellipse(sh[0],sh[1],rr,rr*.45,0,0,Math.PI*2);ctx.fill();
+    ctx.shadowColor='#ffbe6b88';ctx.shadowBlur=14*k;const grd=ctx.createRadialGradient(bp[0]-rr*.35,bp[1]-rr*.4,1,bp[0],bp[1],rr);grd.addColorStop(0,'#ffe9c2');grd.addColorStop(.48,'#ffbe6b');grd.addColorStop(1,'#bd703d');ctx.fillStyle=grd;ctx.beginPath();ctx.arc(bp[0],bp[1],rr,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    // Carriage name on its front face, sheared to lie along the track.
+    const face=P(xc,.062,.036);ctx.save();ctx.transform(1,.21,0,1,face[0],face[1]);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 '+font;ctx.fillStyle='#e9fffb';ctx.fillText('CARRIAGE',0,0);ctx.restore();
+    // Direction and speed of travel.
+    if(Math.abs(S.vc)>.008){
+      const d=Math.sign(S.vc),len=.03+.28*Math.abs(S.vc),s=P(xc+d*.1,.062,.034),e=P(xc+d*(.1+len),.062,.034),u=Math.atan2(e[1]-s[1],e[0]-s[0]);
+      segment(s,e,'#ffbe6b',3*k);ctx.fillStyle='#ffbe6b';ctx.beginPath();ctx.moveTo(e[0]+9*k*Math.cos(u),e[1]+9*k*Math.sin(u));ctx.lineTo(e[0]+6*k*Math.cos(u+2.1),e[1]+6*k*Math.sin(u+2.1));ctx.lineTo(e[0]+6*k*Math.cos(u-2.1),e[1]+6*k*Math.sin(u-2.1));ctx.fill();
+    }
     ctx.restore();
   }
   function drawPlot(){
     const {w,h}=resize(plot,pctx);pctx.clearRect(0,0,w,h);
-    const left=52,right=10,top=7,bottom=17,gap=8,rows=4,rowH=(h-top-bottom-gap*(rows-1))/rows,iw=w-left-right;
+    const left=36,right=10,top=7,bottom=17,gap=8,rows=4,rowH=(h-top-bottom-gap*(rows-1))/rows,iw=w-left-right;
     const t0=Math.max(0,S.elapsed-8),t1=Math.max(8,S.elapsed),span=Math.max(8,t1-t0),pts=S.samples.filter(s=>s.t>=t0);
     const groups=[
       {label:'BALL · mm',range:90,series:[['x','#69d1c5',s=>s.x*1000],['y','#ffbe6b',s=>s.y*1000]],limit:C.rim*1000,unit:'mm'},
@@ -133,12 +174,12 @@
     ];
     groups.forEach((g,index)=>{
       const y0=top+index*(rowH+gap),mid=y0+rowH/2;
-      pctx.fillStyle='#aab9bc';pctx.font='9px ui-monospace,monospace';pctx.fillText(g.label,2,y0+10);
+      pctx.fillStyle='#aab9bc';pctx.font='9px ui-monospace,monospace';pctx.fillText(g.label,left+6,y0+11);
       pctx.strokeStyle='#344751';pctx.lineWidth=1;pctx.beginPath();pctx.moveTo(left,y0);pctx.lineTo(w-right,y0);pctx.lineTo(w-right,y0+rowH);pctx.lineTo(left,y0+rowH);pctx.stroke();
       pctx.strokeStyle='#42545d';pctx.setLineDash([2,4]);pctx.beginPath();pctx.moveTo(left,mid);pctx.lineTo(w-right,mid);pctx.stroke();pctx.setLineDash([]);
       const limitY1=mid-rowH*(g.limit/g.range)/2,limitY2=mid+rowH*(g.limit/g.range)/2;
       pctx.strokeStyle='#f0787866';pctx.setLineDash([3,3]);pctx.beginPath();pctx.moveTo(left,limitY1);pctx.lineTo(w-right,limitY1);pctx.moveTo(left,limitY2);pctx.lineTo(w-right,limitY2);pctx.stroke();pctx.setLineDash([]);
-      pctx.fillStyle='#81949a';pctx.font='8px ui-monospace,monospace';pctx.fillText(g.range.toFixed(g.range<1?2:0),left-35,y0+8);pctx.fillText((-g.range).toFixed(g.range<1?2:0),left-35,y0+rowH-1);
+      pctx.fillStyle='#81949a';pctx.font='8px ui-monospace,monospace';const dp=g.range<1?2:0;pctx.textAlign='right';pctx.fillText(g.range.toFixed(dp),left-5,y0+8);pctx.fillText('−'+g.range.toFixed(dp),left-5,y0+rowH-1);pctx.textAlign='left';
       for(const [name,color,value] of g.series){
         pctx.strokeStyle=color;pctx.lineWidth=1.5;pctx.beginPath();
         pts.forEach((s,i)=>{const px=left+(s.t-t0)/span*iw,py=mid-value(s)/g.range*(rowH/2);i?pctx.lineTo(px,py):pctx.moveTo(px,py);});pctx.stroke();
@@ -152,7 +193,7 @@
     $('actualAccel').textContent=`Actual belt acceleration: ${S.ac.toFixed(2)} m/s² (command ${S.aCmdLog.toFixed(2)}).`;
   }
   function frame(now){const elapsed=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;if(!S.paused&&!S.failed){let remain=elapsed;while(remain>0){const h=Math.min(C.dt,remain);simulate(h);remain-=h;}}drawScene();drawPlot();updateReadouts();anim=requestAnimationFrame(frame);}
-  function reset(){S.command=0;$('accel').value='0';$('accelOut').textContent='0.00 m/s²';Object.assign(S,{x:0,y:0,vx:0,vy:0,a:0,b:0,ac:0,vc:0,xc:0,est:[0,0,0,0],lastU:[0,0],lastAc:0,elapsed:0,controlAccum:0,plotAccum:0,shuttle:$('scenario').value==='shuttle',braking:false,paused:false,rng:90210,latestNoise:[0,0],failed:false,initialized:false,targetA:0,targetB:0,aCmdLog:0,impulses:[],samples:[{t:0,x:0,y:0,a:0,b:0,xc:0,ac:0,acCmd:0}]});controlTick();$('event').textContent=S.shuttle?'Smooth out-and-back carriage move started.':'Ball starts centered. Choose a motion or apply a disturbance.';$('event').classList.remove('alert');$('runLabel').textContent='RUNNING';$('runDot').classList.remove('paused');$('pause').textContent='Pause';}
+  function reset(){S.command=0;$('accel').value='0';$('accelOut').textContent='0.00 m/s²';Object.assign(S,{x:0,y:0,vx:0,vy:0,a:0,b:0,ac:0,vc:0,xc:0,est:[0,0,0,0],lastU:[0,0],lastAc:0,elapsed:0,controlAccum:0,plotAccum:0,shuttle:$('scenario').value==='shuttle',braking:false,paused:false,rng:90210,latestNoise:[0,0],failed:false,initialized:false,targetA:0,targetB:0,aCmdLog:0,impulses:[],samples:[{t:0,x:0,y:0,a:0,b:0,xc:0,ac:0,acCmd:0}]});controlTick();$('event').textContent=S.shuttle?'The carriage is running back and forth along the track. Switch to manual to drive it yourself.':'Ball starts centered. Choose a motion or apply a disturbance.';$('event').classList.remove('alert');$('runLabel').textContent='RUNNING';$('runDot').classList.remove('paused');$('pause').textContent='Pause';}
   function applyTap(axis){S.impulses.push({axis,amount:.22,at:S.elapsed,done:false});$('event').textContent=`${axis.toUpperCase()}-direction +0.22 m/s ball-velocity impulse applied.`;$('event').classList.add('alert');}
   function applyDisturbance(){
     const kind=$('disturbance').value;
@@ -161,7 +202,7 @@
       $('event').textContent='Rolling-entry initial condition: ball starts 40 mm from center at 0.20 m/s in +x (not a drop or flight).';
     }else if(kind==='tapx'||kind==='tapy') applyTap(kind==='tapx'?'x':'y');
     else {
-      if(Math.abs(S.vc)<.01&&Math.abs(S.ac)<.05){$('event').textContent='Carriage is nearly stationary. Start a manual or shuttle move before applying unexpected braking.';$('event').classList.remove('alert');return;}
+      if(Math.abs(S.vc)<.01&&Math.abs(S.ac)<.05){$('event').textContent='Carriage is nearly stationary. Wait until it is moving, or start a manual move, before applying unexpected braking.';$('event').classList.remove('alert');return;}
       S.shuttle=false;S.command=0;$('scenario').value='manual';$('accel').disabled=false;$('accel').value='0';$('accelOut').textContent='0.00 m/s²';S.braking=true;
       $('event').textContent='Unexpected braking: the carriage acceleration command reverses subject to the modeled jerk and acceleration limits.';$('event').classList.add('alert');
     }
@@ -182,5 +223,7 @@
   window.addEventListener('keydown',event=>keyboardDrive(event,true));window.addEventListener('keyup',event=>keyboardDrive(event,false));window.addEventListener('blur',()=>{held.clear();if($('scenario').value==='manual'){S.command=0;$('accel').value='0';$('accelOut').textContent='0.00 m/s²';}});
   $('pause').addEventListener('click',()=>{S.paused=!S.paused;$('pause').textContent=S.paused?'Resume':'Pause';$('runLabel').textContent=S.paused?'PAUSED':'RUNNING';$('runDot').classList.toggle('paused',S.paused);lastFrame=performance.now();});$('reset').addEventListener('click',reset);
   window.addEventListener('resize',()=>{drawScene();drawPlot();});
+  // Open with the carriage already travelling, unless the visitor's device asks for reduced motion.
+  $('scenario').value=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'manual':'shuttle';$('accel').disabled=$('scenario').value!=='manual';
   reset();$('accelOut').textContent='0.00 m/s²';anim=requestAnimationFrame(frame);
 })();

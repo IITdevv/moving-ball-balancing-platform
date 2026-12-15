@@ -13,7 +13,7 @@
 <body>
   <main class="shell">
     <header class="masthead">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">B</span><span>CONTROL LAB <i>/</i> MMAE 543</span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">B</span><span>CONTROL LAB <i>/</i> MOVING BALL BALANCER</span></div>
       <span class="baseline">SIM-V1.0 REFERENCE</span>
     </header>
 
@@ -21,7 +21,7 @@
       <div>
         <p class="eyebrow">INTERACTIVE ENGINEERING DEMO <span class="live-dot"></span></p>
         <h1 id="page-title">Keep the ball.<br><em>Move the base.</em></h1>
-        <p class="lede">Drive the carriage, disturb the ball, and watch the two-axis tray respond. The model runs in this page—no install or download.</p>
+        <p class="lede">The tray rides a carriage along a belt-driven track and tilts to keep the ball centered while it moves. Drive it yourself, or disturb the ball. Runs right here, with nothing to install.</p>
       </div>
       <div class="model-note"><span class="note-icon">i</span><span><strong>What you’re seeing</strong><br>A reduced rolling model with the project’s LQR and Kalman-filter gains. Educational interactive model—not the full research plant or hardware.</span></div>
     </section>
@@ -29,10 +29,10 @@
     <section class="workspace" aria-label="Interactive simulation">
       <div class="sim-panel">
         <div class="panel-head">
-          <div><span class="section-kicker">01 / LIVE PLANT</span><h2>Tray and carriage</h2></div>
+          <div><span class="section-kicker">01 / LIVE PLANT</span><h2>Tray on a moving carriage</h2></div>
           <div class="run-state"><span id="runDot" class="state-dot"></span><span id="runLabel">RUNNING</span></div>
         </div>
-        <div class="canvas-wrap"><canvas id="scene" aria-label="Animated isometric view of a ball on a tilting tray, its two motor-driven support linkages, and a moving carriage"></canvas><div class="scene-caption"><span><b class="legend-ball"></b> BALL</span><span><b class="legend-tray"></b> TRAY</span><span><b class="legend-motor"></b> MOTOR-DRIVEN SUPPORTS · SCHEMATIC</span><span><b class="legend-pivot"></b> PASSIVE PIVOT</span></div></div>
+        <div class="canvas-wrap"><canvas id="scene" aria-label="Animated isometric view of a carriage travelling along a belt-driven track, carrying a two-axis tilting tray that keeps a ball centered"></canvas><div class="scene-caption"><span><b class="legend-ball"></b> BALL</span><span><b class="legend-tray"></b> TRAY</span><span><b class="legend-motor"></b> SERVO RODS</span><span><b class="legend-carriage"></b> CARRIAGE</span><span><b class="legend-pivot"></b> TRACK</span></div></div>
         <div class="readouts" aria-live="polite">
           <div><span>BALL X</span><strong id="readX">0.0 <small>mm</small></strong></div>
           <div><span>BALL Y</span><strong id="readY">0.0 <small>mm</small></strong></div>
@@ -46,8 +46,8 @@
         <div class="panel-head control-title"><div><span class="section-kicker">02 / EXPERIMENT</span><h2>Set the motion</h2></div></div>
         <label class="field-label" for="scenario">CARRIAGE INPUT</label>
         <select id="scenario">
-          <option value="manual">Manual acceleration</option>
-          <option value="shuttle">Smooth out-and-back move</option>
+          <option value="shuttle" selected>Back and forth along the track (repeats)</option>
+          <option value="manual">Manual: drive it yourself</option>
         </select>
         <div class="range-head"><label class="field-label" for="accel">ACCELERATION COMMAND</label><output id="accelOut">0.00 m/s²</output></div>
         <input id="accel" type="range" min="-2" max="2" value="0" step="0.05" aria-label="Carriage acceleration command">
@@ -74,7 +74,7 @@
         <button id="applyDisturbance" class="button disturbance-apply" type="button">Apply selected disturbance <span aria-hidden="true">↗</span></button>
         <div class="divider"></div>
         <div class="button-row"><button id="pause" class="button secondary" type="button">Pause</button><button id="reset" class="button primary" type="button">Reset experiment <span aria-hidden="true">↺</span></button></div>
-        <div id="event" class="event" role="status">Ball starts centered. Choose a motion or apply a disturbance.</div>
+        <div id="event" class="event" role="status">The carriage is running back and forth along the track.</div>
       </aside>
     </section>
 
